@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.2.4"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.2.5"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#26262b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:flex;height:100dvh;--red:#ee4345;--line:#e6e6ea}button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:8px;padding:7px 10px;min-width:0}button{cursor:pointer;white-space:nowrap}button:hover{background:#00000009}aside{background:#f5f5f7;width:235px;flex:none;padding:22px 17px;display:flex;flex-direction:column;overflow:auto;border-right:1px solid var(--line)}header,.row{display:flex;align-items:center;gap:6px}.row{justify-content:space-between}strong{font-size:19px}.logo{background:white;border-radius:9px;box-shadow:0 1px 5px #0002;border-top:7px solid var(--red);width:31px;text-align:center;line-height:24px;margin-right:5px}main{flex:1;min-width:0;display:flex;flex-direction:column}header{padding:17px 24px;border-bottom:1px solid var(--line)}input,select,textarea{background:#eeeef1}.box{background:white;box-shadow:0 1px 4px #0002}.primary,.primary:hover{background:var(--red);color:white}.primary:hover{filter:brightness(.95)}#search{margin-left:auto;width:clamp(80px,17vw,230px);background:#f4f4f6}.toolbar{padding:20px 25px}h1{font-size:29px;margin:0;letter-spacing:-1px}h1 span{font-weight:400;color:#777780}.arrow{font-size:22px;line-height:18px}hr{border:0;border-top:1px solid #dddde2;width:100%}small{color:#84848d;font-size:12px}.project{display:flex;align-items:center;gap:7px;padding:3px 0}.project label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.project input{width:16px;height:16px;flex:none;cursor:pointer}.project button{padding:5px;color:#888}.foot{margin-top:auto;padding-top:25px}.foot button{font-size:13px;color:#64646b}#view{flex:1;overflow:auto}.drop{background:#fff4f1!important}dialog{border:0;border-radius:18px;width:min(420px,94vw);padding:23px;box-shadow:0 16px 70px #0003;color:inherit}dialog::backdrop{background:#20203040}form{display:grid;gap:14px}form label{display:grid;gap:6px;color:#64646b;font-size:13px}form input,select,textarea{width:100%;font-size:15px;padding:10px;color:#222;background:#f5f5f7}textarea{resize:vertical}.menu{display:none}.danger{color:var(--red)}#hint{font-size:12px;color:#888;padding:9px 21px;border-top:1px solid var(--line)}
 @media(max-width:850px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:2;box-shadow:5px 0 30px #0002}.show,.menu{display:flex}header,.toolbar{padding:12px 8px}h1{font-size:21px}.wide{display:none}.menu{padding:6px}#hint{padding:8px}.arrow{padding:7px}}
@@ -1895,13 +1895,13 @@ function refreshPanel(){
   <div class="row" style="margin-top:16px"><b>待完成　<small>${todo.length} 项</small></b></div>
   <div class="panelList">${todo.map(item=>`<div class="subRow" draggable="true" data-quick-id="${item.id}" ondragstart="onQuickDragStart(event,'${item.id}')" ondragend="onQuickDragEnd()" ondragover="onQuickItemDragOver(event,'${item.id}')" ondrop="onQuickItemDrop(event,'${item.day}','${item.id}')">
    <button class="taskCheck" draggable="false" role="checkbox" aria-checked="false" aria-label="${esc(item.title)}" onclick="toggleQuickTask('${item.id}')"></button>
-   <div class="subName" role="button" tabindex="0" onclick="if(!hasTextSelection())openQuickModal('${item.id}',this)"><span>${esc(item.title)}</span><small>${esc(item.day)}</small>${item.note?'<small class="subNote">'+esc(item.note)+'</small>':''}</div>
-   <button class="editSub" onclick="removeQuickTask('${item.id}')">删除</button></div>`).join('')||'<p class="empty">暂无待办快速任务</p>'}</div>
+   <div class="subName" role="button" tabindex="0" onclick="if(!hasTextSelection())openTaskDrawer('quick','${item.id}')"><span>${esc(item.title)}${(item.logs||[]).length?'<span class="tdProgBadge">· '+item.logs.length+'条进展</span>':''}</span><small>${esc(item.day)}</small>${item.note?'<small class="subNote">'+esc(item.note)+'</small>':''}</div>
+   <button class="editSub" onclick="openQuickModal('${item.id}',this)">编辑</button></div>`).join('')||'<p class="empty">暂无待办快速任务</p>'}</div>
   <div class="row" style="margin-top:20px"><b>已完成　<small>${done.length} 项</small></b></div>
   <div class="panelList">${done.map(item=>`<div class="subRow" data-quick-id="${item.id}">
    <button class="taskCheck" role="checkbox" aria-checked="true" aria-label="${esc(item.title)}" onclick="toggleQuickTask('${item.id}')">✓</button>
-   <div class="subName" role="button" tabindex="0" onclick="if(!hasTextSelection())openQuickModal('${item.id}',this)"><span>${esc(item.title)}</span>${item.note?'<small class="subNote">'+esc(item.note)+'</small>':''}</div>
-   <button class="editSub" onclick="removeQuickTask('${item.id}')">删除</button></div>`).join('')||'<p class="empty">还没有已完成的快速任务</p>'}</div>`
+   <div class="subName" role="button" tabindex="0" onclick="if(!hasTextSelection())openTaskDrawer('quick','${item.id}')"><span>${esc(item.title)}${(item.logs||[]).length?'<span class="tdProgBadge">· '+item.logs.length+'条进展</span>':''}</span>${item.note?'<small class="subNote">'+esc(item.note)+'</small>':''}</div>
+   <button class="editSub" onclick="openQuickModal('${item.id}',this)">编辑</button></div>`).join('')||'<p class="empty">还没有已完成的快速任务</p>'}</div>`
   panel.scrollTop=pos
   return
  }
@@ -1917,10 +1917,13 @@ function refreshPanel(){
  ${p.description?'<p class="memo">'+esc(p.description)+'</p>':''}
  <div class="row panelActions"><button class="editP" onclick="project(selectedProject)">编辑项目</button><button id="finishProject" class="primary" onclick="setCompleted(selectedProject,${!p.completedAt})">${p.completedAt?'恢复到排期':'完成项目'}</button><button class="removeProject" onclick="removeProjects(selectedProject)">删除项目</button></div>
  <div class="row"><b>子任务　<small>${done} / ${list.length} 完成</small></b><button class="addSub" onclick="quick(selectedProject,panelDay,this)">＋ 添加子任务</button></div>
- <div class="panelList">${list.map(t=>`<div class="subRow" data-task-id="${t.id}">
+ <div class="panelList">${list.map(t=>{
+  const logN=(t.logs||[]).length,latest=logN?t.logs[0]:null
+  return `<div class="subRow" data-task-id="${t.id}">
  <button class="taskCheck" role="checkbox" aria-checked="${t.status===2}" aria-label="${esc(t.title)}" onclick="toggleTask('${t.id}')">${t.status===2?'✓':''}</button>
- <div class="subName" role="button" tabindex="0" onclick="if(!hasTextSelection())edit('${t.id}')"><span>${esc(t.title)}</span><small>${stateBadge(t)}${esc(schedule(t))}</small>${t.note?'<small class="subNote">'+esc(t.note)+'</small>':''}</div>
- <button class="editSub" onclick="edit('${t.id}')">编辑</button></div>`).join('')||'<p class="empty">还没有子任务</p>'}</div>`
+ <div class="subName" role="button" tabindex="0" onclick="if(!hasTextSelection())openTaskDrawer('task','${t.id}')"><span>${esc(t.title)}${logN?'<span class="tdProgBadge">· '+logN+'条进展</span>':''}</span><small>${stateBadge(t)}${esc(schedule(t))}</small>${t.note?'<small class="subNote">'+esc(t.note)+'</small>':''}${latest&&latest.text?'<small class="subNote" style="color:#4a675a">'+esc(latest.text.slice(0,50))+(latest.text.length>50?'…':'')+'</small>':''}</div>
+ <button class="editSub" onclick="edit('${t.id}')">编辑</button></div>`
+ }).join('')||'<p class="empty">还没有子任务</p>'}</div>`
  panel.scrollTop=pos
 }
 function applyStatus(t,status){
