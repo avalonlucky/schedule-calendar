@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.2.10"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.2.11"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#26262b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:flex;height:100dvh;--red:#ee4345;--line:#e6e6ea}button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:8px;padding:7px 10px;min-width:0}button{cursor:pointer;white-space:nowrap}button:hover{background:#00000009}aside{background:#f5f5f7;width:235px;flex:none;padding:22px 17px;display:flex;flex-direction:column;overflow:auto;border-right:1px solid var(--line)}header,.row{display:flex;align-items:center;gap:6px}.row{justify-content:space-between}strong{font-size:19px}.logo{background:white;border-radius:9px;box-shadow:0 1px 5px #0002;border-top:7px solid var(--red);width:31px;text-align:center;line-height:24px;margin-right:5px}main{flex:1;min-width:0;display:flex;flex-direction:column}header{padding:17px 24px;border-bottom:1px solid var(--line)}input,select,textarea{background:#eeeef1}.box{background:white;box-shadow:0 1px 4px #0002}.primary,.primary:hover{background:var(--red);color:white}.primary:hover{filter:brightness(.95)}#search{margin-left:auto;width:clamp(80px,17vw,230px);background:#f4f4f6}.toolbar{padding:20px 25px}h1{font-size:29px;margin:0;letter-spacing:-1px}h1 span{font-weight:400;color:#777780}.arrow{font-size:22px;line-height:18px}hr{border:0;border-top:1px solid #dddde2;width:100%}small{color:#84848d;font-size:12px}.project{display:flex;align-items:center;gap:7px;padding:3px 0}.project label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.project input{width:16px;height:16px;flex:none;cursor:pointer}.project button{padding:5px;color:#888}.foot{margin-top:auto;padding-top:25px}.foot button{font-size:13px;color:#64646b}#view{flex:1;overflow:auto}.drop{background:#fff4f1!important}dialog{border:0;border-radius:18px;width:min(420px,94vw);padding:23px;box-shadow:0 16px 70px #0003;color:inherit}dialog::backdrop{background:#20203040}form{display:grid;gap:14px}form label{display:grid;gap:6px;color:#64646b;font-size:13px}form input,select,textarea{width:100%;font-size:15px;padding:10px;color:#222;background:#f5f5f7}textarea{resize:vertical}.menu{display:none}.danger{color:var(--red)}#hint{font-size:12px;color:#888;padding:9px 21px;border-top:1px solid var(--line)}
 @media(max-width:850px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:2;box-shadow:5px 0 30px #0002}.show,.menu{display:flex}header,.toolbar{padding:12px 8px}h1{font-size:21px}.wide{display:none}.menu{padding:6px}#hint{padding:8px}.arrow{padding:7px}}
@@ -640,7 +640,7 @@ body.colResizing,body.colResizing *{cursor:col-resize!important;user-select:none
 .logComposerRow{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .logTimeInp{width:132px;padding:0;font-size:12px;background:transparent;border:none;border-radius:0;color:#7f8c85;font-variant-numeric:tabular-nums}
 .logTimeInp:focus{outline:none;color:#2b3a33}
-.logComposer textarea{width:100%;background:transparent;border:none;border-radius:0;padding:4px 0;font-size:13.5px;line-height:1.65;color:#222c27}
+.logComposer textarea{width:100%;background:transparent;border:none;border-radius:0;padding:4px 0;font-size:13.5px;line-height:1.65;color:#222c27;overflow:hidden}
 .logComposer textarea:focus{outline:none}
 .logThumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
 .logThumbWrap{position:relative;width:54px;height:54px;border-radius:6px;overflow:hidden;border:1px solid #e2e7e4;background:white}
@@ -1776,7 +1776,7 @@ function openLogComposer(logId=null){
  draftLogKind=existing?.kind||(drawerFilter==='all'?'progress':drawerFilter)
  draftLogImages=existing?.images?[...existing.images]:[]
  refreshPanel()
- requestAnimationFrame(()=>panel.querySelector('#logTextInp')?.focus())
+ requestAnimationFrame(()=>{const el=panel.querySelector('#logTextInp');if(el){autoGrowTextarea(el);el.focus()}})
 }
 function closeLogComposer(){
  logComposerOpen=false;editingLogId=null;draftLogImages=[]
@@ -1826,10 +1826,99 @@ function previewLogImage(src){
  $('imgViewerPic').src=src
  if(!$('imgViewer').open)$('imgViewer').showModal()
 }
+function autoGrowTextarea(el){
+ if(!el)return
+ el.style.height='auto'
+ el.style.height=Math.max(72,el.scrollHeight)+'px'
+}
+function handleLogKeydown(e){
+ if(e.isComposing||e.keyCode===229||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return
+ const el=e.currentTarget
+ const start=el.selectionStart,end=el.selectionEnd
+ if(start!==end)return
+ const val=el.value
+ const lineStart=val.lastIndexOf('\n',start-1)+1
+ const lineEndIdx=val.indexOf('\n',start)
+ const lineEnd=lineEndIdx<0?val.length:lineEndIdx
+ const line=val.slice(lineStart,lineEnd)
+ const beforeCursor=val.slice(lineStart,start)
+
+ if(e.key==='Backspace'){
+  if(/^[ \t]*(?:•|-|\*)[ \t]+$/.test(beforeCursor)&&start===lineEnd){
+   e.preventDefault()
+   el.value=val.slice(0,lineStart)+val.slice(start)
+   el.selectionStart=el.selectionEnd=lineStart
+   autoGrowTextarea(el)
+  }
+  return
+ }
+ if(e.key!=='Enter')return
+
+ const bulletMatch=line.match(/^([ \t]*)(•|-|\*)[ \t]+(.*)$/)
+ const numMatch=line.match(/^([ \t]*)(\d+)([.、])[ \t]*(.*)$/)
+ if(bulletMatch){
+  e.preventDefault()
+  const indent=bulletMatch[1],content=bulletMatch[3]
+  if(!content.trim()){
+   // 空列表项再按回车：退出列表
+   el.value=val.slice(0,lineStart)+val.slice(lineEnd)
+   el.selectionStart=el.selectionEnd=lineStart
+  }else{
+   const insert='\n'+indent+'• '
+   el.value=val.slice(0,start)+insert+val.slice(end)
+   el.selectionStart=el.selectionEnd=start+insert.length
+  }
+  autoGrowTextarea(el)
+  return
+ }
+ if(numMatch){
+  e.preventDefault()
+  const indent=numMatch[1],nextNum=Number(numMatch[2])+1,sep=numMatch[3],content=numMatch[4]
+  if(!content.trim()){
+   el.value=val.slice(0,lineStart)+val.slice(lineEnd)
+   el.selectionStart=el.selectionEnd=lineStart
+  }else{
+   const insert='\n'+indent+nextNum+sep+(sep==='.'?' ':'')
+   el.value=val.slice(0,start)+insert+val.slice(end)
+   el.selectionStart=el.selectionEnd=start+insert.length
+  }
+  autoGrowTextarea(el)
+  return
+ }
+ if(line.trim()){
+  // 普通文字行按回车：自动转为无序列表并开启下一条
+  e.preventDefault()
+  const indent=(line.match(/^([ \t]*)/)||['',''])[1]
+  const prefix='• '
+  const afterIndent=lineStart+indent.length
+  const newVal=val.slice(0,afterIndent)+prefix+val.slice(afterIndent,start)+'\n'+indent+prefix+val.slice(end)
+  const newPos=start+prefix.length+1+indent.length+prefix.length
+  el.value=newVal
+  el.selectionStart=el.selectionEnd=newPos
+  autoGrowTextarea(el)
+ }
+}
+function handleLogInput(el){
+ // 输入 "- " 或 "* " 自动美化为 "• "
+ const pos=el.selectionStart
+ if(pos===el.selectionEnd&&pos>=2){
+  const val=el.value
+  const lineStart=val.lastIndexOf('\n',pos-1)+1
+  const seg=val.slice(lineStart,pos)
+  const m=seg.match(/^([ \t]*)[-*] $/)
+  if(m){
+   const rep=m[1]+'• '
+   el.value=val.slice(0,lineStart)+rep+val.slice(pos)
+   el.selectionStart=el.selectionEnd=lineStart+rep.length
+  }
+ }
+ autoGrowTextarea(el)
+}
 function submitLogForm(form){
  const item=getDrawerItem()
  if(!item)return
- const text=(form.elements.text?.value||'').trim()
+ const rawText=(form.elements.text?.value||'')
+ const text=rawText.replace(/(?:\n|^)[ \t]*•[ \t]*$/,'').trim()
  const timeLabel=(form.elements.timeLabel?.value||'').trim()
  if(!text&&!draftLogImages.length){form.elements.text?.focus();return}
  if(!Array.isArray(item.logs))item.logs=[]
@@ -1883,7 +1972,7 @@ function renderTaskDrawer(){
   <div class="logComposerRow">
    <input type="text" name="timeLabel" class="logTimeInp" value="${esc(existingEdit?.timeLabel||shortLogTime())}" placeholder="时间，如 12/29 14:30" aria-label="进展时间">
   </div>
-  <textarea id="logTextInp" name="text" rows="3" placeholder="写下最新进展（可 ⌘V 粘贴截图，⌘Enter 保存）" onpaste="if(event.clipboardData?.files?.length){event.preventDefault();attachLogFiles(event.clipboardData.files)}">${esc(existingEdit?.text||'')}</textarea>
+  <textarea id="logTextInp" name="text" rows="3" placeholder="写下最新进展（回车自动无序列表，可 ⌘V 粘贴截图，⌘Enter 保存）" onkeydown="handleLogKeydown(event)" oninput="handleLogInput(this)" onpaste="if(event.clipboardData?.files?.length){event.preventDefault();attachLogFiles(event.clipboardData.files)}">${esc(existingEdit?.text||'')}</textarea>
   <div id="draftThumbs" class="logThumbs">${draftLogImages.map((src,idx)=>`<div class="logThumbWrap"><img src="${src}" alt="附图" onclick="previewLogImage(this.src)"><button type="button" class="logThumbDel" aria-label="移除图片" onclick="draftLogImages.splice(${idx},1);renderDraftThumbs()">✕</button></div>`).join('')}</div>
   <div class="logComposerFoot">
    <label class="logImgBtn" style="cursor:pointer">＋ 附图<input type="file" accept="image/*" multiple hidden onchange="attachLogFiles(this.files);this.value=''"></label>
