@@ -1,7 +1,7 @@
 {
-  "version": "2.2.13",
-  "notes": "已完成快速任务列表显示完成日期",
+  "version": "2.2.14",
+  "notes": "一键清空升级为口令输入二次验证，输入「确认清空全部日程」一致后才可清空",
   "updatedAt": "2026-12-29",
   "htmlFile": "项目日历.html",
-  "sha256": "4a6d7ce2d28a7b4d04799bdd1152e9f5f9b284285670de6abbcc59969e8a5b98"
+  "sha256": "3c3c96f83980bd35b8a2b725c0386a0f909b3aba6ead349d4e260b31f510b493"
 }
