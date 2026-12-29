@@ -1,7 +1,7 @@
 {
-  "version": "2.3.0",
-  "notes": "新增左下角齿轮收纳菜单，支持新建/打开/另存为与最近文件管理，并支持双击 .schedule 数据文件直接打开",
+  "version": "2.3.1",
+  "notes": "左上角新增文件图标收纳新建/打开/另存为与最近文件，左下角齿轮聚焦设置、使用说明与更新",
   "updatedAt": "2026-12-29",
   "htmlFile": "项目日历.html",
-  "sha256": "b457c6c82982d60ad823342f37713efe089cda788afd794ac1ca3bf13a24a505"
+  "sha256": "f28df2feb27d54ff2f5965d8b22ad2f43411dbfe60cbc34dea9ad78ddc920911"
 }

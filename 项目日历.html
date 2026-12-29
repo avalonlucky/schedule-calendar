@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.3.0"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.3.1"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#26262b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:flex;height:100dvh;--red:#ee4345;--line:#e6e6ea}button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:8px;padding:7px 10px;min-width:0}button{cursor:pointer;white-space:nowrap}button:hover{background:#00000009}aside{background:#f5f5f7;width:235px;flex:none;padding:22px 17px;display:flex;flex-direction:column;overflow:auto;border-right:1px solid var(--line)}header,.row{display:flex;align-items:center;gap:6px}.row{justify-content:space-between}strong{font-size:19px}.logo{background:white;border-radius:9px;box-shadow:0 1px 5px #0002;border-top:7px solid var(--red);width:31px;text-align:center;line-height:24px;margin-right:5px}main{flex:1;min-width:0;display:flex;flex-direction:column}header{padding:17px 24px;border-bottom:1px solid var(--line)}input,select,textarea{background:#eeeef1}.box{background:white;box-shadow:0 1px 4px #0002}.primary,.primary:hover{background:var(--red);color:white}.primary:hover{filter:brightness(.95)}#search{margin-left:auto;width:clamp(80px,17vw,230px);background:#f4f4f6}.toolbar{padding:20px 25px}h1{font-size:29px;margin:0;letter-spacing:-1px}h1 span{font-weight:400;color:#777780}.arrow{font-size:22px;line-height:18px}hr{border:0;border-top:1px solid #dddde2;width:100%}small{color:#84848d;font-size:12px}.project{display:flex;align-items:center;gap:7px;padding:3px 0}.project label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.project input{width:16px;height:16px;flex:none;cursor:pointer}.project button{padding:5px;color:#888}.foot{margin-top:auto;padding-top:25px}.foot button{font-size:13px;color:#64646b}#view{flex:1;overflow:auto}.drop{background:#fff4f1!important}dialog{border:0;border-radius:18px;width:min(420px,94vw);padding:23px;box-shadow:0 16px 70px #0003;color:inherit}dialog::backdrop{background:#20203040}form{display:grid;gap:14px}form label{display:grid;gap:6px;color:#64646b;font-size:13px}form input,select,textarea{width:100%;font-size:15px;padding:10px;color:#222;background:#f5f5f7}textarea{resize:vertical}.menu{display:none}.danger{color:var(--red)}#hint{font-size:12px;color:#888;padding:9px 21px;border-top:1px solid var(--line)}
 @media(max-width:850px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:2;box-shadow:5px 0 30px #0002}.show,.menu{display:flex}header,.toolbar{padding:12px 8px}h1{font-size:21px}.wide{display:none}.menu{padding:6px}#hint{padding:8px}.arrow{padding:7px}}
@@ -254,6 +254,8 @@ border-radius:0;outline:none;box-shadow:none;padding:5px 2px;
 @media(max-width:1120px){main>header .brand{display:none}main>header{gap:5px}.toolbar h1{font-size:18px}main{padding:0 12px}}
 @media(max-width:930px){
 main>header{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px;padding:9px 0}
+main>header .fileMenuWrap{grid-column:1;grid-row:1}
+main>header #searchBox{grid-column:2/-1;grid-row:1}
 main>header .toolbar{grid-column:1/4;grid-row:2;gap:0}
 main>header nav{grid-column:4;grid-row:2;justify-self:end}
 main>header #search{width:100%;margin:0}
@@ -694,36 +696,41 @@ dialog::backdrop,#modal.quick::backdrop,#storageSetup::backdrop{backdrop-filter:
 #storageSetup::backdrop{background:#18223026}
 .quickItem{transition:none}
 
-/* 左下角齿轮收纳菜单（素白无阴影极简风） */
+/* 左上角文件菜单 & 左下角齿轮菜单（素白无阴影极简风） */
 .backups{justify-content:flex-start;gap:10px;padding:6px 0 max(8px,env(safe-area-inset-bottom));position:relative}
-.gearWrap{position:relative;display:inline-flex;align-items:center}
-#gearBtn{width:30px;height:30px;padding:0;border-radius:8px;color:#5a6575;display:grid;place-items:center;position:relative}
-#gearBtn:hover,#gearBtn[aria-expanded=true]{background:#eef2f7;color:#1d2735}
+.gearWrap,.fileMenuWrap{position:relative;display:inline-flex;align-items:center}
+#fileMenuBtn,#gearBtn{width:30px;height:30px;padding:0;border-radius:8px;color:#5a6575;display:grid;place-items:center;position:relative;flex:none}
+#fileMenuBtn:hover,#fileMenuBtn[aria-expanded=true],#gearBtn:hover,#gearBtn[aria-expanded=true]{background:#eef2f7;color:#1d2735}
 #gearBtn.hasUpdate::after{content:'';position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:#1967d2}
 #folderBtn{font-size:12.5px;color:#6e7887;padding:4px 8px;border-radius:7px;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #folderBtn:hover{background:#f2f4f8;color:#233042}
-#gearMenu{position:fixed;z-index:70;width:236px;max-height:min(76dvh,520px);overflow:auto;padding:6px;background:#ffffff;border:1px solid #e6eaf0;border-radius:11px;box-shadow:none}
-#gearMenu[hidden]{display:none}
-#gearMenu .gmSection{font-size:11px;color:#8e97a6;padding:6px 10px 3px;letter-spacing:.2px}
-#gearMenu button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:7px 10px;border-radius:7px;font-size:13px;color:#273140}
-#gearMenu button:hover:not(:disabled){background:#f2f5fa;color:#1559b8}
-#gearMenu button:disabled{opacity:.42;cursor:default}
-#gearMenu button.dangerItem{color:#be3434}
-#gearMenu button.dangerItem:hover:not(:disabled){background:#fff2f2;color:#a52222}
-#gearMenu button .gmSub{font-size:11px;color:#8d96a6;font-variant-numeric:tabular-nums}
-#gearMenu hr{border:0;border-top:1px solid #eef1f5;margin:5px 4px}
-#gearMenu .gmRecentItem{font-size:12.5px;color:#4a5668;padding:5px 10px}
-#gearMenu .gmRecentItem .gmRecentName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
-#gearMenu .gmRecentItem.active{color:#1559b8;font-weight:500}
+.popMenu{position:fixed;z-index:70;width:236px;max-height:min(76dvh,520px);overflow:auto;padding:6px;background:#ffffff;border:1px solid #e6eaf0;border-radius:11px;box-shadow:none}
+.popMenu[hidden]{display:none}
+.popMenu .gmSection{font-size:11px;color:#8e97a6;padding:6px 10px 3px;letter-spacing:.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.popMenu button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:7px 10px;border-radius:7px;font-size:13px;color:#273140}
+.popMenu button:hover:not(:disabled){background:#f2f5fa;color:#1559b8}
+.popMenu button:disabled{opacity:.42;cursor:default}
+.popMenu button.dangerItem{color:#be3434}
+.popMenu button.dangerItem:hover:not(:disabled){background:#fff2f2;color:#a52222}
+.popMenu button .gmSub{font-size:11px;color:#8d96a6;font-variant-numeric:tabular-nums}
+.popMenu hr{border:0;border-top:1px solid #eef1f5;margin:5px 4px}
+.popMenu .gmRecentItem{font-size:12.5px;color:#4a5668;padding:5px 10px}
+.popMenu .gmRecentItem .gmRecentName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.popMenu .gmRecentItem.active{color:#1559b8;font-weight:500}
 </style>
 <main inert><header>
+<div class="fileMenuWrap">
+ <button id="fileMenuBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="文件菜单" title="文件（新建、打开、另存为）">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+ </button>
+</div>
 <strong class="brand">日程管理</strong>
 <div class="toolbar"><button class="todayBtn" onclick="focusDay=now();switchView(3)">今天</button><button class="arrow" aria-label="上一页" onclick="move(-1)">‹</button><button class="arrow" aria-label="下一页" onclick="move(1)">›</button><h1 id="heading" role="button" tabindex="0" title="点击快速跳转到任意年月或日期（快捷键 G）" onclick="openJumpModal()"></h1><button id="backTodayBtn" onclick="goToday()" aria-keyshortcuts="t">回到今天</button></div>
 <div id="searchBox"><input type="text" autocomplete="off" id="search" placeholder="搜索任务" aria-label="搜索任务"><button aria-label="清空搜索" onclick="$('search').value='';render();$('search').focus()">×</button></div>
 <nav aria-label="视图"><button onclick="switchView(0)">排期</button><button onclick="switchView(1)">月历</button><button onclick="switchView(2)">周历</button></nav>
-</header><div id="updateBar" hidden><span class="updateText" id="updateText"></span><div class="updateActions"><button type="button" id="updateNowBtn" class="updateNow">立即更新</button><button type="button" id="updateLaterBtn" class="updateLater">暂不更新</button></div></div><div id="resumeFolder" hidden><span id="resumeText"></span><button id="resumeAction">授权编辑</button></div><div id="view"></div><div id="hint"></div><footer class="backups" aria-label="工具与文件菜单">
+</header><div id="updateBar" hidden><span class="updateText" id="updateText"></span><div class="updateActions"><button type="button" id="updateNowBtn" class="updateNow">立即更新</button><button type="button" id="updateLaterBtn" class="updateLater">暂不更新</button></div></div><div id="resumeFolder" hidden><span id="resumeText"></span><button id="resumeAction">授权编辑</button></div><div id="view"></div><div id="hint"></div><footer class="backups" aria-label="设置与状态">
 <div class="gearWrap">
- <button id="gearBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="菜单与设置" title="文件、设置与使用说明">
+ <button id="gearBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="设置与使用说明" title="设置、使用说明与更新">
   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
  </button>
 </div>
@@ -731,28 +738,29 @@ dialog::backdrop,#modal.quick::backdrop,#storageSetup::backdrop{backdrop-filter:
 <small id="save" role="status"></small>
 <input hidden type="file" id="file" accept=".schedule,.json">
 </footer></main>
-<div id="gearMenu" role="menu" hidden>
- <div id="gmFileGroup">
-  <div class="gmSection">数据文件</div>
-  <button type="button" id="gmNewFile" onclick="closeGearMenu();newDataFile()"><span>新建数据文件…</span></button>
-  <button type="button" id="gmOpenFile" onclick="closeGearMenu();openDataFile()"><span>打开数据文件…</span></button>
-  <button type="button" id="gmSaveAs" onclick="closeGearMenu();saveAsDataFile()"><span>另存为…</span></button>
-  <button type="button" id="gmRevealFile" onclick="closeGearMenu();revealCurrentFile()"><span>在访达中显示</span></button>
+<div id="fileMenu" class="popMenu" role="menu" hidden>
+ <div id="fmFileGroup">
+  <div class="gmSection" id="fmCurrentLabel">文件</div>
+  <button type="button" id="gmNewFile" onclick="closePopMenus();newDataFile()"><span>新建…</span></button>
+  <button type="button" id="gmOpenFile" onclick="closePopMenus();openDataFile()"><span>打开…</span></button>
+  <button type="button" id="gmSaveAs" onclick="closePopMenus();saveAsDataFile()"><span>另存为…</span></button>
+  <button type="button" id="gmRevealFile" onclick="closePopMenus();revealCurrentFile()"><span>在访达中显示</span></button>
   <div id="gmRecentWrap" hidden>
    <div class="gmSection">最近打开</div>
    <div id="gmRecentList"></div>
   </div>
   <hr>
  </div>
- <div class="gmSection">编辑与备份</div>
- <button type="button" id="undoBtn" disabled onclick="closeGearMenu();undoChange()"><span>撤销上一步</span><span class="gmSub">⌘Z</span></button>
- <button type="button" onclick="closeGearMenu();backup()"><span>导出副本</span></button>
- <button type="button" onclick="closeGearMenu();$('file').click()"><span>导入备份</span></button>
- <button type="button" id="clearAll" class="dangerItem" onclick="closeGearMenu();removeProjects()"><span>一键清空</span></button>
+ <div class="gmSection">备份</div>
+ <button type="button" onclick="closePopMenus();backup()"><span>导出副本</span></button>
+ <button type="button" onclick="closePopMenus();$('file').click()"><span>导入备份</span></button>
+</div>
+<div id="gearMenu" class="popMenu" role="menu" hidden>
+ <button type="button" id="undoBtn" disabled onclick="closePopMenus();undoChange()"><span>撤销上一步</span><span class="gmSub">⌘Z</span></button>
+ <button type="button" onclick="closePopMenus();$('keysHelp').showModal()"><span>使用说明</span></button>
+ <button type="button" id="updateBtn" hidden onclick="closePopMenus();checkForUpdates(true)"><span>检查更新</span></button>
  <hr>
- <div class="gmSection">说明与更新</div>
- <button type="button" onclick="closeGearMenu();$('keysHelp').showModal()"><span>使用说明</span></button>
- <button type="button" id="updateBtn" hidden onclick="closeGearMenu();checkForUpdates(true)"><span>检查更新</span></button>
+ <button type="button" id="clearAll" class="dangerItem" onclick="closePopMenus();removeProjects()"><span>一键清空</span></button>
 </div>
 <dialog id="keysHelp" aria-label="使用说明">
 <div class="helpHead"><strong>使用说明</strong><button aria-label="关闭" onclick="$('keysHelp').close()">✕</button></div>
@@ -794,7 +802,8 @@ dialog::backdrop,#modal.quick::backdrop,#storageSetup::backdrop{backdrop-filter:
  <details name="helpAccordion">
   <summary>进展、文件与设置菜单</summary>
   <div class="helpList">
-   <div class="helpRow"><span class="helpKey">左下角 ⚙ 齿轮</span><span class="helpDesc">新建 / 打开 / 另存为数据文件、切换最近文件、备份、清空与检查更新</span></div>
+   <div class="helpRow"><span class="helpKey">左上角文件图标</span><span class="helpDesc">新建、打开、另存为数据文件、切换最近打开文件以及导出 / 导入备份</span></div>
+   <div class="helpRow"><span class="helpKey">左下角 ⚙ 齿轮</span><span class="helpDesc">撤销上一步、查看使用说明、检查更新与一键清空</span></div>
    <div class="helpRow"><span class="helpKey">双击 .schedule 文件</span><span class="helpDesc">直接唤起并打开对应日程管理面板，默认记住最新修改或新建的文件</span></div>
    <div class="helpRow"><span class="helpKey">点击子任务 / 快速任务</span><span class="helpDesc">右侧查看信息与进展时间线，回车自动无序列表并支持粘贴附图</span></div>
    <div class="helpRow"><span class="helpKey">双击弹窗外空白</span><span class="helpDesc">快速关闭弹窗或右侧面板（单击防误关）</span></div>
@@ -2970,20 +2979,29 @@ function renderRecentMenu(){
  wrap.hidden=false
  listEl.innerHTML=items.map(r=>{
   const active=r.path===serverFilePath
-  return `<button type="button" class="gmRecentItem ${active?'active':''}" title="${esc(r.path)}" onclick="closeGearMenu();switchToDataFile(${esc(JSON.stringify(r.path))})"><span class="gmRecentName">${esc(r.name)}</span>${active?'<span class="gmSub">当前</span>':''}</button>`
+  return `<button type="button" class="gmRecentItem ${active?'active':''}" title="${esc(r.path)}" onclick="closePopMenus();switchToDataFile(${esc(JSON.stringify(r.path))})"><span class="gmRecentName">${esc(r.name)}</span>${active?'<span class="gmSub">当前</span>':''}</button>`
  }).join('')
 }
-function closeGearMenu(){
- const menu=$('gearMenu'),btn=$('gearBtn')
- if(menu)menu.hidden=true
- if(btn)btn.setAttribute('aria-expanded','false')
+function closePopMenus(){
+ for(const [mid,bid] of [['fileMenu','fileMenuBtn'],['gearMenu','gearBtn']]){
+  const menu=$(mid),btn=$(bid)
+  if(menu)menu.hidden=true
+  if(btn)btn.setAttribute('aria-expanded','false')
+ }
 }
-function toggleGearMenu(){
- const menu=$('gearMenu'),btn=$('gearBtn')
+function toggleFileMenu(){
+ const menu=$('fileMenu'),btn=$('fileMenuBtn')
  if(!menu||!btn)return
- if(!menu.hidden){closeGearMenu();return}
- $('gmFileGroup').hidden=!serverMode
+ const wasOpen=!menu.hidden
+ closePopMenus()
+ if(wasOpen)return
+ $('fmFileGroup').hidden=!serverMode
  if(serverMode){
+  const lbl=$('fmCurrentLabel')
+  if(lbl){
+   lbl.textContent=serverFileName?('当前 · '+serverFileName):'文件'
+   lbl.title=serverFilePath||''
+  }
   $('gmRevealFile').textContent=serverPlatform==='windows'?'在资源管理器中显示':'在访达中显示'
   $('gmSaveAs').disabled=!serverFilePath
   $('gmRevealFile').disabled=!serverFilePath
@@ -2992,16 +3010,32 @@ function toggleGearMenu(){
  menu.hidden=false
  btn.setAttribute('aria-expanded','true')
  const r=btn.getBoundingClientRect()
+ const mw=menu.offsetWidth
+ menu.style.left=Math.max(8,Math.min(innerWidth-mw-8,r.left))+'px'
+ menu.style.top=Math.min(innerHeight-menu.offsetHeight-8,r.bottom+6)+'px'
+}
+function toggleGearMenu(){
+ const menu=$('gearMenu'),btn=$('gearBtn')
+ if(!menu||!btn)return
+ const wasOpen=!menu.hidden
+ closePopMenus()
+ if(wasOpen)return
+ menu.hidden=false
+ btn.setAttribute('aria-expanded','true')
+ const r=btn.getBoundingClientRect()
  const mw=menu.offsetWidth,mh=menu.offsetHeight
  menu.style.left=Math.max(8,Math.min(innerWidth-mw-8,r.left))+'px'
  menu.style.top=Math.max(8,r.top-mh-8)+'px'
 }
+$('fileMenuBtn').onclick=e=>{e.stopPropagation();toggleFileMenu()}
 $('gearBtn').onclick=e=>{e.stopPropagation();toggleGearMenu()}
 document.addEventListener('pointerdown',e=>{
- const menu=$('gearMenu')
- if(menu&&!menu.hidden&&!menu.contains(e.target)&&!$('gearBtn').contains(e.target))closeGearMenu()
+ const fm=$('fileMenu'),gm=$('gearMenu')
+ const inFile=(fm&&!fm.hidden&&(fm.contains(e.target)||$('fileMenuBtn').contains(e.target)))
+ const inGear=(gm&&!gm.hidden&&(gm.contains(e.target)||$('gearBtn').contains(e.target)))
+ if(((fm&&!fm.hidden)||(gm&&!gm.hidden))&&!inFile&&!inGear)closePopMenus()
 },true)
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gearMenu').hidden)closeGearMenu()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(!$('fileMenu').hidden||!$('gearMenu').hidden))closePopMenus()})
 
 reportFolder(window.showDirectoryPicker?'未选择存储位置':'请通过启动器打开')
 function rememberFolder(handle){
