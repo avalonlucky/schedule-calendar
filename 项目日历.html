@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.1.15"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.1.16"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#26262b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:flex;height:100dvh;--red:#ee4345;--line:#e6e6ea}button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:8px;padding:7px 10px;min-width:0}button{cursor:pointer;white-space:nowrap}button:hover{background:#00000009}aside{background:#f5f5f7;width:235px;flex:none;padding:22px 17px;display:flex;flex-direction:column;overflow:auto;border-right:1px solid var(--line)}header,.row{display:flex;align-items:center;gap:6px}.row{justify-content:space-between}strong{font-size:19px}.logo{background:white;border-radius:9px;box-shadow:0 1px 5px #0002;border-top:7px solid var(--red);width:31px;text-align:center;line-height:24px;margin-right:5px}main{flex:1;min-width:0;display:flex;flex-direction:column}header{padding:17px 24px;border-bottom:1px solid var(--line)}input,select,textarea{background:#eeeef1}.box{background:white;box-shadow:0 1px 4px #0002}.primary,.primary:hover{background:var(--red);color:white}.primary:hover{filter:brightness(.95)}#search{margin-left:auto;width:clamp(80px,17vw,230px);background:#f4f4f6}.toolbar{padding:20px 25px}h1{font-size:29px;margin:0;letter-spacing:-1px}h1 span{font-weight:400;color:#777780}.arrow{font-size:22px;line-height:18px}hr{border:0;border-top:1px solid #dddde2;width:100%}small{color:#84848d;font-size:12px}.project{display:flex;align-items:center;gap:7px;padding:3px 0}.project label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.project input{width:16px;height:16px;flex:none;cursor:pointer}.project button{padding:5px;color:#888}.foot{margin-top:auto;padding-top:25px}.foot button{font-size:13px;color:#64646b}#view{flex:1;overflow:auto}.drop{background:#fff4f1!important}dialog{border:0;border-radius:18px;width:min(420px,94vw);padding:23px;box-shadow:0 16px 70px #0003;color:inherit}dialog::backdrop{background:#20203040}form{display:grid;gap:14px}form label{display:grid;gap:6px;color:#64646b;font-size:13px}form input,select,textarea{width:100%;font-size:15px;padding:10px;color:#222;background:#f5f5f7}textarea{resize:vertical}.menu{display:none}.danger{color:var(--red)}#hint{font-size:12px;color:#888;padding:9px 21px;border-top:1px solid var(--line)}
 @media(max-width:850px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:2;box-shadow:5px 0 30px #0002}.show,.menu{display:flex}header,.toolbar{padding:12px 8px}h1{font-size:21px}.wide{display:none}.menu{padding:6px}#hint{padding:8px}.arrow{padding:7px}}
@@ -477,6 +477,7 @@ header .todayBtn[aria-pressed=true]::after,header nav button[aria-pressed=true]:
 .sheet tr.quickRow td.weekend,.sheet tr.quickRow:hover td.weekend{background:#edf4f0}
 .sheet tr.quickRow td.current,.sheet tr.quickRow:hover td.current{background:#eaf3ee;box-shadow:inset 1px 0 #cfe2d7,inset -1px 0 #cfe2d7}
 .sheet tr.quickRow td[data-day]:hover{background:#e6f0ea!important}
+.sheet tr.quickRow td[data-day]:empty:hover:before{display:none}
 .sheet tr.quickRow td[data-day]:hover:after,.sheet tr.quickRow td[data-day]:has(.quickItem):hover:after{color:#558b72}
 .sheet tr.quickRow td.pin,.sheet tr.quickRow:hover td.pin{background:#f2f7f4;vertical-align:middle;padding:8px 10px 8px 12px}
 .sheet tr.quickRow.collapsed td,.sheet tr.quickRow.collapsed:hover td{min-height:0;height:26px;vertical-align:middle;padding:0 5px;cursor:pointer}
@@ -565,6 +566,15 @@ header .todayBtn[aria-pressed=true]::after,header nav button[aria-pressed=true]:
 .sheet tr.projectCollapsed .plaque b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}
 .sheet tr.projectCollapsed td:not(.pin){cursor:pointer}
 .sheet tr.projectCollapsed td:not(.pin):hover:after,.sheet tr.projectCollapsed td:not(.pin):hover:before{display:none}
+/* 左侧项目分割线与全视图可拖拽列宽 */
+.sheet th.pin,.sheet td.pin{border-right:1px solid #dfe4ec!important;box-shadow:none}
+.sheet th[data-date]:not(:last-child){box-shadow:inset -1px 0 #edf0f4}
+.calendar .dow:not(:nth-child(7n)){box-shadow:inset -1px 0 #edf0f4}
+body.colResizeHover,body.colResizeHover *{cursor:col-resize!important}
+body.colResizing,body.colResizing *{cursor:col-resize!important;user-select:none!important}
+#colResizeGuide{position:fixed;z-index:55;pointer-events:none;width:2px;background:#4b89e8;opacity:.75}
+#colResizeGuide[hidden]{display:none}
+.sheet .plaque b,.sheet .quickTitleBtn b,.sheet .quickText,.calendar .quickText{overflow-wrap:anywhere;word-break:break-word}
 /* 极简去阴影与去多余过渡 */
 dialog,#modal,#modal.quick,#notice,#storageSetup,#keysHelp,#projectMenu,#taskHover{box-shadow:none!important;border:1px solid #dce2ea}
 #projectPanel{box-shadow:none!important;border-left:1px solid #e2e6ee}
@@ -591,7 +601,7 @@ dialog::backdrop,#modal.quick::backdrop,#storageSetup::backdrop{backdrop-filter:
 <button onclick="$('file').click()">导入备份</button>
 <input hidden type="file" id="file" accept=".json">
 </footer></main>
-<div id="taskHover" role="tooltip" hidden></div><div id="dragLayer" aria-hidden="true"></div><div id="dragLabel"></div><div hidden id="projectGhost"></div><dialog id="projectPanel" aria-label="项目详情"></dialog><dialog id="modal"><form id="form" novalidate></form></dialog>
+<div id="taskHover" role="tooltip" hidden></div><div id="dragLayer" aria-hidden="true"></div><div id="dragLabel"></div><div id="colResizeGuide" hidden></div><div hidden id="projectGhost"></div><dialog id="projectPanel" aria-label="项目详情"></dialog><dialog id="modal"><form id="form" novalidate></form></dialog>
 <div id="projectMenu" popover></div>
 <dialog id="storageSetup" aria-labelledby="setupTitle">
 <h2 id="setupTitle">选择日程存储位置</h2>
@@ -1271,22 +1281,174 @@ if(weekly)$('heading').textContent=fmt(start)+' – '+fmt(end)
 const scheduled=db.p.filter(p=>p.start&&p.due&&p.start<=p.due&&p.name.toLowerCase().includes(q)&&!db.t.some(t=>t.p===p.id))
 const weeks=Array.from({length:rows},(_,i)=>taskBars(tasks,key(add(start,i*7)),key(add(start,i*7+6)),false,scheduled))
 let count=0
-view.innerHTML=`<div class="calendar ${weekly?'weekly':''}" style="--rows:${rows}">${week.map(w=>'<div class="dow">周'+w+'</div>').join('')}${Array.from({length:rows*7},(_,i)=>{
+const calColStyle=calColWeights?`grid-template-columns:${calColWeights.map(w=>`minmax(0,${w.toFixed(4)}fr)`).join(' ')};`:''
+view.innerHTML=`<div class="calendar ${weekly?'weekly':''}" style="--rows:${rows};${calColStyle}">${week.map((w,idx)=>'<div class="dow" data-cal-col="'+idx+'">周'+w+'</div>').join('')}${Array.from({length:rows*7},(_,i)=>{
 let d=add(start,i),day=key(d),list=tasks.filter(t=>covers(t,day))
 let starts=db.p.filter(p=>p.start===day&&!scheduled.includes(p)&&!list.some(t=>t.p===p.id)&&p.name.toLowerCase().includes(q))
 let qList=quickItemsForDay(day,q)
 count+=list.length+starts.length+qList.length+scheduled.filter(p=>p.start<=day&&day<=p.due).length
-return `<div class="cell ${!weekly&&d.getMonth()!==base.getMonth()?'outside':''}" data-day="${day}" ondragover="onQuickCellDragOver(event)" ondrop="onQuickCellDrop(event,'${day}')" onclick="createAt('${day}',this)"><button class="date ${day===today?'today':''}" aria-label="${day} 新建项目或快速任务">${weekly?'<span class=mobileDay>周'+week[i]+' </span>':''}${d.getDate()}</button>${weeks[Math.floor(i/7)](day)}${starts.map(p=>`<div class="startRow"><button class="projectStart" data-project-id="${p.id}" style="--c:${p.color}" aria-label="项目开始 ${esc(p.name)}" onclick="event.stopPropagation();details('${p.id}','${day}')"> ${esc(p.name)}</button>${addButton(p.id,day)}</div>`).join('')}${qList.length?'<div class="quickCalList">'+qList.map(quickItemHtml).join('')+'</div>':''}</div>`
+return `<div class="cell ${!weekly&&d.getMonth()!==base.getMonth()?'outside':''}" data-day="${day}" data-cal-col="${i%7}" ondragover="onQuickCellDragOver(event)" ondrop="onQuickCellDrop(event,'${day}')" onclick="createAt('${day}',this)"><button class="date ${day===today?'today':''}" aria-label="${day} 新建项目或快速任务">${weekly?'<span class=mobileDay>周'+week[i]+' </span>':''}${d.getDate()}</button>${weeks[Math.floor(i/7)](day)}${starts.map(p=>`<div class="startRow"><button class="projectStart" data-project-id="${p.id}" style="--c:${p.color}" aria-label="项目开始 ${esc(p.name)}" onclick="event.stopPropagation();details('${p.id}','${day}')"> ${esc(p.name)}</button>${addButton(p.id,day)}</div>`).join('')}${qList.length?'<div class="quickCalList">'+qList.map(quickItemHtml).join('')+'</div>':''}</div>`
 }).join('')}</div>`
 $('hint').textContent=q&&!count?'当前日期范围没有匹配的任务':''
 }
+const leftWidthKey=storage+'.colLeftWidth',dayWidthKey=storage+'.colDayWidth',calColsKey=storage+'.calColWeights'
+let customLeftWidth=(()=>{try{const v=Number(localStorage.getItem(leftWidthKey));return Number.isFinite(v)&&v>=110&&v<=520?v:null}catch{return null}})()
+let customDayWidth=(()=>{try{const v=Number(localStorage.getItem(dayWidthKey));return Number.isFinite(v)&&v>=46&&v<=240?v:null}catch{return null}})()
+let calColWeights=(()=>{try{const arr=JSON.parse(localStorage.getItem(calColsKey)||'null');return Array.isArray(arr)&&arr.length===7&&arr.every(n=>Number.isFinite(n)&&n>0)?arr:null}catch{return null}})()
+if(customLeftWidth)document.body.style.setProperty('--left',customLeftWidth+'px')
 function fitColumns(){
 let table=view.querySelector('.sheet');if(!table)return
 let left=table.querySelector('th.pin').offsetWidth,room=view.clientWidth-left
 let n=table.querySelectorAll('th[data-date]').length
+if(customDayWidth){table.style.width=(left+n*customDayWidth)+'px';return}
 if(room>0&&view.clientWidth>=850){table.style.width=(left+n*room/15)+'px';return}
 if(room>0)table.style.width=(left+n*room/Math.min(n,Math.max(1,Math.floor(room/61))))+'px'
 }
+let colResize=null
+const resizeGuide=$('colResizeGuide')
+function hideColGuide(){
+ resizeGuide.hidden=true
+ document.body.classList.remove('colResizeHover')
+}
+function showColGuide(x){
+ const vr=view.getBoundingClientRect()
+ const table=view.querySelector('.sheet,.calendar')
+ const bottom=table?Math.min(vr.bottom,table.getBoundingClientRect().bottom):vr.bottom
+ resizeGuide.style.left=Math.round(x-1)+'px'
+ resizeGuide.style.top=Math.round(vr.top)+'px'
+ resizeGuide.style.height=Math.max(0,Math.round(bottom-vr.top))+'px'
+ resizeGuide.hidden=false
+}
+function hitColDivider(e){
+ if(drag||projectDrag||pan||document.querySelector('dialog[open]'))return null
+ const target=e.target
+ if(!view.contains(target)||target.closest?.('#archive,.chip,.quickItem,input,textarea'))return null
+ const edge=6
+ if(mode===0){
+  const pin=target.closest('.sheet th.pin,.sheet td.pin')
+  if(pin){
+   const r=pin.getBoundingClientRect()
+   if(Math.abs(e.clientX-r.right)<=edge)return {kind:'left',x:r.right}
+  }
+  const dayCell=target.closest('.sheet th[data-date],.sheet td[data-day]')
+  if(dayCell){
+   const r=dayCell.getBoundingClientRect()
+   if(Math.abs(e.clientX-r.left)<=edge&&dayCell.cellIndex===1)return {kind:'left',x:r.left}
+   if(Math.abs(e.clientX-r.right)<=edge)return {kind:'day',x:r.right,colIndex:dayCell.cellIndex}
+  }
+ }else if(mode===1||mode===2){
+  const calCell=target.closest('.calendar .dow,.calendar .cell')
+  if(calCell){
+   const idx=Number(calCell.dataset.calCol)
+   const r=calCell.getBoundingClientRect()
+   if(idx<6&&Math.abs(e.clientX-r.right)<=edge)return {kind:'cal',col:idx,x:r.right}
+   if(idx>0&&Math.abs(e.clientX-r.left)<=edge)return {kind:'cal',col:idx-1,x:r.left}
+  }
+ }
+ return null
+}
+$('view').addEventListener('pointermove',e=>{
+ if(colResize||e.buttons)return
+ const hit=hitColDivider(e)
+ if(hit){
+  document.body.classList.add('colResizeHover')
+  showColGuide(hit.x)
+ }else hideColGuide()
+})
+$('view').addEventListener('pointerleave',()=>{if(!colResize)hideColGuide()})
+$('view').addEventListener('dblclick',e=>{
+ const hit=hitColDivider(e)
+ if(!hit)return
+ e.preventDefault();e.stopPropagation()
+ if(hit.kind==='left'){
+  customLeftWidth=null
+  document.body.style.removeProperty('--left')
+  try{localStorage.removeItem(leftWidthKey)}catch{}
+  fitColumns()
+ }else if(hit.kind==='day'){
+  customDayWidth=null
+  try{localStorage.removeItem(dayWidthKey)}catch{}
+  fitColumns()
+ }else if(hit.kind==='cal'){
+  calColWeights=null
+  try{localStorage.removeItem(calColsKey)}catch{}
+  const cal=view.querySelector('.calendar')
+  if(cal)cal.style.removeProperty('grid-template-columns')
+ }
+ hideColGuide()
+},true)
+$('view').addEventListener('pointerdown',e=>{
+ if(e.button!==0||e.pointerType==='touch')return
+ const hit=hitColDivider(e)
+ if(!hit)return
+ e.preventDefault();e.stopImmediatePropagation()
+ hideTaskHover()
+ const table=view.querySelector('.sheet')
+ const cal=view.querySelector('.calendar')
+ if(hit.kind==='left'){
+  const startW=table.querySelector('th.pin').getBoundingClientRect().width
+  colResize={kind:'left',startX:e.clientX,startW}
+ }else if(hit.kind==='day'){
+  const colW=table.querySelector('th[data-date]').getBoundingClientRect().width
+  colResize={kind:'day',startX:e.clientX,startW:colW,colIndex:hit.colIndex||1}
+ }else if(hit.kind==='cal'&&cal){
+  const dows=[...cal.querySelectorAll('.dow')]
+  const widths=dows.map(el=>el.getBoundingClientRect().width)
+  const total=widths.reduce((a,b)=>a+b,0)||1
+  colResize={kind:'cal',col:hit.col,startX:e.clientX,widths,total}
+ }
+ document.body.classList.add('colResizing')
+ showColGuide(hit.x)
+},true)
+window.addEventListener('pointermove',e=>{
+ if(!colResize)return
+ e.preventDefault()
+ const dx=e.clientX-colResize.startX
+ if(colResize.kind==='left'){
+  const next=Math.round(Math.max(110,Math.min(520,colResize.startW+dx)))
+  customLeftWidth=next
+  document.body.style.setProperty('--left',next+'px')
+  fitColumns()
+  const pin=view.querySelector('.sheet th.pin')
+  if(pin)showColGuide(pin.getBoundingClientRect().right)
+ }else if(colResize.kind==='day'){
+  const delta=dx/Math.max(1,Math.min(4,colResize.colIndex))
+  const next=Math.round(Math.max(46,Math.min(240,colResize.startW+delta)))
+  customDayWidth=next
+  fitColumns()
+  const th=view.querySelectorAll('.sheet th[data-date]')[colResize.colIndex-1]
+  if(th)showColGuide(th.getBoundingClientRect().right)
+ }else if(colResize.kind==='cal'){
+  const cal=view.querySelector('.calendar')
+  if(!cal)return
+  const i=colResize.col,minW=Math.max(54,colResize.total*0.06)
+  const pair=colResize.widths[i]+colResize.widths[i+1]
+  const wA=Math.max(minW,Math.min(pair-minW,colResize.widths[i]+dx))
+  const wB=pair-wA
+  const nextWidths=colResize.widths.slice()
+  nextWidths[i]=wA;nextWidths[i+1]=wB
+  calColWeights=nextWidths.map(w=>w/colResize.total*7)
+  cal.style.gridTemplateColumns=calColWeights.map(w=>`minmax(0,${w.toFixed(4)}fr)`).join(' ')
+  const dow=cal.querySelectorAll('.dow')[i]
+  if(dow)showColGuide(dow.getBoundingClientRect().right)
+ }
+},true)
+function finishColResize(){
+ if(!colResize)return
+ const kind=colResize.kind
+ colResize=null
+ document.body.classList.remove('colResizing')
+ hideColGuide()
+ suppress=true;setTimeout(()=>suppress=false,80)
+ try{
+  if(kind==='left'&&customLeftWidth)localStorage.setItem(leftWidthKey,String(customLeftWidth))
+  if(kind==='day'&&customDayWidth)localStorage.setItem(dayWidthKey,String(customDayWidth))
+  if(kind==='cal'&&calColWeights)localStorage.setItem(calColsKey,JSON.stringify(calColWeights))
+ }catch{}
+}
+window.addEventListener('pointerup',finishColResize,true)
+window.addEventListener('blur',finishColResize)
+window.addEventListener('pointercancel',finishColResize)
 window.addEventListener('resize',()=>{if(!mode)reveal()})
 function reveal(id){
 if(mode){if(id)view.querySelector('[data-id="'+id+'"]')?.scrollIntoView({block:'nearest'});return}
