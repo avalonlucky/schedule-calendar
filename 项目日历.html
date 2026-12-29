@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.3.3"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.3.4"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#26262b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:flex;height:100dvh;--red:#ee4345;--line:#e6e6ea}button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:8px;padding:7px 10px;min-width:0}button{cursor:pointer;white-space:nowrap}button:hover{background:#00000009}aside{background:#f5f5f7;width:235px;flex:none;padding:22px 17px;display:flex;flex-direction:column;overflow:auto;border-right:1px solid var(--line)}header,.row{display:flex;align-items:center;gap:6px}.row{justify-content:space-between}strong{font-size:19px}.logo{background:white;border-radius:9px;box-shadow:0 1px 5px #0002;border-top:7px solid var(--red);width:31px;text-align:center;line-height:24px;margin-right:5px}main{flex:1;min-width:0;display:flex;flex-direction:column}header{padding:17px 24px;border-bottom:1px solid var(--line)}input,select,textarea{background:#eeeef1}.box{background:white;box-shadow:0 1px 4px #0002}.primary,.primary:hover{background:var(--red);color:white}.primary:hover{filter:brightness(.95)}#search{margin-left:auto;width:clamp(80px,17vw,230px);background:#f4f4f6}.toolbar{padding:20px 25px}h1{font-size:29px;margin:0;letter-spacing:-1px}h1 span{font-weight:400;color:#777780}.arrow{font-size:22px;line-height:18px}hr{border:0;border-top:1px solid #dddde2;width:100%}small{color:#84848d;font-size:12px}.project{display:flex;align-items:center;gap:7px;padding:3px 0}.project label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.project input{width:16px;height:16px;flex:none;cursor:pointer}.project button{padding:5px;color:#888}.foot{margin-top:auto;padding-top:25px}.foot button{font-size:13px;color:#64646b}#view{flex:1;overflow:auto}.drop{background:#fff4f1!important}dialog{border:0;border-radius:18px;width:min(420px,94vw);padding:23px;box-shadow:0 16px 70px #0003;color:inherit}dialog::backdrop{background:#20203040}form{display:grid;gap:14px}form label{display:grid;gap:6px;color:#64646b;font-size:13px}form input,select,textarea{width:100%;font-size:15px;padding:10px;color:#222;background:#f5f5f7}textarea{resize:vertical}.menu{display:none}.danger{color:var(--red)}#hint{font-size:12px;color:#888;padding:9px 21px;border-top:1px solid var(--line)}
 @media(max-width:850px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:2;box-shadow:5px 0 30px #0002}.show,.menu{display:flex}header,.toolbar{padding:12px 8px}h1{font-size:21px}.wide{display:none}.menu{padding:6px}#hint{padding:8px}.arrow{padding:7px}}
@@ -356,7 +356,16 @@ main>header .primary,#newP{padding:7px 9px}
 .startRow .projectStart{min-width:0}
 #view .calendar .slots .chip.groupBar{cursor:default}
 @media(max-width:600px){.calendar .addButton{width:16px}.foldProject{padding-left:1px;gap:1px}}
-#archive{position:sticky;left:0;width:100%;margin:14px 0 36px;border-top:1px solid #e6e9ef;min-height:78px;background:white}
+#archiveDock{flex:none;display:flex;flex-direction:column;background:#ffffff;position:relative}
+#archiveDock[hidden]{display:none}
+#archiveDock.collapsed{height:auto!important}
+#archiveSplitter{flex:none;height:9px;margin-top:-4px;cursor:row-resize;position:relative;z-index:6;touch-action:none;user-select:none}
+#archiveSplitter::before{content:'';position:absolute;left:0;right:0;top:4px;height:1px;background:#e6e9ef;transition:background .12s}
+#archiveSplitter::after{content:'';position:absolute;left:50%;top:3px;transform:translateX(-50%);width:36px;height:3px;border-radius:3px;background:#cdd5e0;opacity:0;transition:opacity .12s}
+#archiveSplitter:hover::before,body.archiveResizing #archiveSplitter::before{height:2px;top:3.5px;background:#4b89e8;opacity:.75}
+#archiveSplitter:hover::after,body.archiveResizing #archiveSplitter::after{opacity:1;background:#4b89e8}
+body.archiveResizing,body.archiveResizing *{cursor:row-resize!important;user-select:none!important}
+#archive{flex:1;min-height:0;overflow:auto;width:100%;margin:0;border-top:0;background:white;padding-bottom:6px}
 #archiveHead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0}
 #archiveTitle,.archivedRow{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 8px;gap:8px}
 #archiveTitle{flex:1;min-width:0;width:auto;color:#475467;font-weight:600;border-radius:8px}
@@ -784,7 +793,7 @@ dialog::backdrop,#modal.quick::backdrop,#storageSetup::backdrop{backdrop-filter:
 <div class="toolbar"><button class="todayBtn" onclick="focusDay=now();switchView(3)">今天</button><button class="arrow" aria-label="上一页" onclick="move(-1)">‹</button><button class="arrow" aria-label="下一页" onclick="move(1)">›</button><h1 id="heading" role="button" tabindex="0" title="点击快速跳转到任意年月或日期（快捷键 G）" onclick="openJumpModal()"></h1><button id="backTodayBtn" onclick="goToday()" aria-keyshortcuts="t">回到今天</button></div>
 <div id="searchBox"><input type="text" autocomplete="off" id="search" placeholder="搜索任务" aria-label="搜索任务"><button aria-label="清空搜索" onclick="$('search').value='';render();$('search').focus()">×</button></div>
 <nav aria-label="视图"><button onclick="switchView(0)">排期</button><button onclick="switchView(1)">月历</button><button onclick="switchView(2)">周历</button></nav>
-</header><div id="updateBar" hidden><span class="updateText" id="updateText"></span><div class="updateActions"><button type="button" id="updateNowBtn" class="updateNow">立即更新</button><button type="button" id="updateLaterBtn" class="updateLater">暂不更新</button></div></div><div id="resumeFolder" hidden><span id="resumeText"></span><button id="resumeAction">授权编辑</button></div><div id="view"></div><div id="hint"></div><footer class="backups" aria-label="设置与状态">
+</header><div id="updateBar" hidden><span class="updateText" id="updateText"></span><div class="updateActions"><button type="button" id="updateNowBtn" class="updateNow">立即更新</button><button type="button" id="updateLaterBtn" class="updateLater">暂不更新</button></div></div><div id="resumeFolder" hidden><span id="resumeText"></span><button id="resumeAction">授权编辑</button></div><div id="view"></div><div id="archiveDock" hidden></div><div id="hint"></div><footer class="backups" aria-label="设置与状态">
 <div class="gearWrap">
  <button id="gearBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="设置与使用说明" title="设置、使用说明与更新">
   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -840,6 +849,7 @@ dialog::backdrop,#modal.quick::backdrop,#storageSetup::backdrop{backdrop-filter:
    <div class="helpRow"><span class="helpKey"><kbd>空格</kbd> + 左右拖动</span><span class="helpDesc">排期中自由浏览前后日期</span></div>
    <div class="helpRow"><span class="helpKey">拖动项目分割线</span><span class="helpDesc">拉宽或收窄左侧项目栏（自动记忆）</span></div>
    <div class="helpRow"><span class="helpKey">拖动日历分割线</span><span class="helpDesc">调整排期每日间距或月历 / 周历列宽比例</span></div>
+   <div class="helpRow"><span class="helpKey">拖动已完成分割线</span><span class="helpDesc">上下自由拖动调整底部「已完成」区域高度（双击恢复默认）</span></div>
    <div class="helpRow"><span class="helpKey">双击任意分割线</span><span class="helpDesc">一键恢复默认列宽与间距</span></div>
    <div class="helpRow"><span class="helpKey">折叠 / 展开行</span><span class="helpDesc">点击 ▾ / ▸ 或双击项目 / 快速任务标题即可折叠展开（双击表头「项目」可全部折叠 / 展开）</span></div>
   </div>
@@ -1383,8 +1393,8 @@ $('heading').innerHTML=y+'年 <span>'+(m+1)+'月</span>'
 
 let q=$('search').value.trim().toLowerCase(),tasks=db.t.filter(t=>[t.title,t.note,getP(t.p).name,...(t.logs||[]).map(l=>l.text)].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.day+(a.time||'')).localeCompare(b.day+(b.time||'')))
 document.querySelector('.todayBtn').setAttribute('aria-pressed',String(mode===3&&key(focusDay)===key(now())))
-if(mode===3)dayAgenda(tasks,q)
-else if(mode)calendar(days,tasks,q)
+if(mode===3){$('archiveDock').hidden=true;$('archiveDock').innerHTML='';dayAgenda(tasks,q)}
+else if(mode){$('archiveDock').hidden=true;$('archiveDock').innerHTML='';calendar(days,tasks,q)}
 else{
  days=Array.from({length:pan?45:15},(_,i)=>add(focusDay,i-(pan?22:7)))
  rangeHeading(add(focusDay,-7))
@@ -2545,6 +2555,100 @@ function endProjectDrag(){
  document.body.classList.remove('projectMoving')
  $('projectGhost').hidden=true
 }
+$('archiveDock').addEventListener('pointerdown',e=>{
+ if(e.button!==0||e.pointerType==='touch')return
+ const arch=e.target.closest('[data-project-restore]')
+ if(arch&&!e.target.closest('.restore')){
+  projectDrag={id:arch.dataset.projectRestore,x:e.clientX,y:e.clientY,fromArchive:true,rect:arch.getBoundingClientRect()}
+ }
+})
+const archiveHeightKey=storage+'.archiveHeight'
+const ARCHIVE_DEFAULT_H=220
+let archiveHeight=(()=>{try{const v=Number(localStorage.getItem(archiveHeightKey));return Number.isFinite(v)&&v>=84&&v<=900?v:ARCHIVE_DEFAULT_H}catch{return ARCHIVE_DEFAULT_H}})()
+let archiveResize=null
+function maxArchiveHeight(){
+ return Math.max(160,Math.floor(innerHeight-200))
+}
+function applyArchiveDockSize(){
+ const dock=$('archiveDock')
+ if(!dock||dock.hidden)return
+ if(!archiveOpen){
+  dock.classList.add('collapsed')
+  dock.style.height=''
+  return
+ }
+ dock.classList.remove('collapsed')
+ const h=Math.max(84,Math.min(maxArchiveHeight(),archiveHeight))
+ dock.style.height=h+'px'
+}
+function renderArchiveDock(){
+ const dock=$('archiveDock')
+ if(!dock||mode!==0)return
+ const prevScroll=$('archive')?.scrollTop||0
+ const q=$('search').value.trim().toLowerCase()
+ dock.hidden=false
+ dock.innerHTML=`<div id="archiveSplitter" role="separator" aria-orientation="horizontal" aria-label="上下拖动调整已完成区域高度" title="上下拖动调整高度，双击恢复默认"></div>${completedList(q)}`
+ applyArchiveDockSize()
+ const arch=$('archive')
+ if(arch)arch.scrollTop=prevScroll
+}
+$('archiveDock').addEventListener('pointerdown',e=>{
+ if(e.button!==0)return
+ const sp=e.target.closest('#archiveSplitter')
+ if(!sp)return
+ e.preventDefault();e.stopPropagation()
+ hideTaskHover()
+ const dock=$('archiveDock')
+ archiveResize={startY:e.clientY,startH:dock.getBoundingClientRect().height,collapsedSnap:false}
+ document.body.classList.add('archiveResizing')
+},true)
+$('archiveDock').addEventListener('dblclick',e=>{
+ if(!e.target.closest('#archiveSplitter'))return
+ e.preventDefault();e.stopPropagation()
+ archiveHeight=ARCHIVE_DEFAULT_H
+ try{localStorage.removeItem(archiveHeightKey)}catch{}
+ if(!archiveOpen){archiveOpen=true;renderArchiveDock()}
+ else applyArchiveDockSize()
+})
+window.addEventListener('pointermove',e=>{
+ if(!archiveResize)return
+ e.preventDefault()
+ const dock=$('archiveDock')
+ const raw=archiveResize.startH+(archiveResize.startY-e.clientY)
+ if(!archiveOpen&&raw>=72){
+  archiveOpen=true
+  archiveHeight=Math.max(84,Math.min(maxArchiveHeight(),Math.round(raw)))
+  archiveResize.collapsedSnap=false
+  renderArchiveDock()
+  return
+ }
+ if(raw<64){
+  archiveResize.collapsedSnap=true
+  dock.classList.add('collapsed')
+  dock.style.height=''
+  return
+ }
+ archiveResize.collapsedSnap=false
+ const h=Math.max(84,Math.min(maxArchiveHeight(),Math.round(raw)))
+ archiveHeight=h
+ dock.classList.remove('collapsed')
+ dock.style.height=h+'px'
+},true)
+function finishArchiveResize(){
+ if(!archiveResize)return
+ const snapCollapse=archiveResize.collapsedSnap
+ archiveResize=null
+ document.body.classList.remove('archiveResizing')
+ if(snapCollapse){
+  if(archiveOpen){archiveOpen=false;renderArchiveDock()}
+  return
+ }
+ try{localStorage.setItem(archiveHeightKey,String(archiveHeight))}catch{}
+}
+window.addEventListener('pointerup',finishArchiveResize,true)
+window.addEventListener('pointercancel',finishArchiveResize,true)
+window.addEventListener('blur',finishArchiveResize)
+window.addEventListener('resize',applyArchiveDockSize)
 $('view').addEventListener('pointerdown',e=>{
  if(e.button!==0||e.pointerType==='touch')return
  const el=e.target.closest('[data-project-drag]')
@@ -2657,8 +2761,9 @@ return `<tr data-project-row="${p.id}" style="--c:${p.color}"><td class="pin"><d
 let day=key(d)
 return `<td class="${cls(d)}" data-day="${day}" data-pid="${p.id}" aria-label="${esc(p.name)} · ${day} 添加子任务" onclick="edit(null,'${day}',0,'${p.id}',this)">${bars(day,p.id)}</td>`
 }).join('')}</tr>`}).join('')}
-</tbody></table><div class="addProjectRow">${addButton()}</div>${completedList(q)}`
+</tbody></table><div class="addProjectRow">${addButton()}</div>`
 fitColumns();view.scrollLeft=x;view.scrollTop=y
+renderArchiveDock()
 $('hint').textContent=ps.length||db.p.some(p=>p.completedAt)?'':q?'本月没有匹配的任务':'暂无进行中的项目'
 }
 function notice(message,ask=false){
@@ -3614,9 +3719,11 @@ let setupMode='required'
 function resumeState(locked,readable=false){
  $('resumeFolder').hidden=!locked
  view.inert=locked
+ $('archiveDock').inert=locked
  document.querySelector('footer').inert=locked
  document.querySelector('header').inert=locked&&!readable
  view.style.visibility=locked&&!readable?'hidden':''
+ $('archiveDock').style.visibility=locked&&!readable?'hidden':''
  document.querySelector('footer').style.visibility=locked?'hidden':''
 }
 async function waitForAccess(dir){
