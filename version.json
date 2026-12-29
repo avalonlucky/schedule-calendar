@@ -1,7 +1,7 @@
 {
-  "version": "2.2.1",
-  "notes": "右侧任务面板改为信息与进展合一单页展示，移除整体进度条与冗余Tab切换",
+  "version": "2.2.2",
+  "notes": "精简右侧任务进展面板，移除操作按钮行与进展分类筛选，仅保留纯粹信息与进展时间线",
   "updatedAt": "2026-12-29",
   "htmlFile": "项目日历.html",
-  "sha256": "4d37fcde2758df1478a70d8484dd86d7ae89fc7f4bd37b323544ade5d87850ce"
+  "sha256": "9cf75d199ad7b95fa6c7ea3e072369cbafb46b6126b2f1738fc3a3bdb2722d33"
 }
