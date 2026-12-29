@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.2.3"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.2.4"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#26262b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:flex;height:100dvh;--red:#ee4345;--line:#e6e6ea}button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:8px;padding:7px 10px;min-width:0}button{cursor:pointer;white-space:nowrap}button:hover{background:#00000009}aside{background:#f5f5f7;width:235px;flex:none;padding:22px 17px;display:flex;flex-direction:column;overflow:auto;border-right:1px solid var(--line)}header,.row{display:flex;align-items:center;gap:6px}.row{justify-content:space-between}strong{font-size:19px}.logo{background:white;border-radius:9px;box-shadow:0 1px 5px #0002;border-top:7px solid var(--red);width:31px;text-align:center;line-height:24px;margin-right:5px}main{flex:1;min-width:0;display:flex;flex-direction:column}header{padding:17px 24px;border-bottom:1px solid var(--line)}input,select,textarea{background:#eeeef1}.box{background:white;box-shadow:0 1px 4px #0002}.primary,.primary:hover{background:var(--red);color:white}.primary:hover{filter:brightness(.95)}#search{margin-left:auto;width:clamp(80px,17vw,230px);background:#f4f4f6}.toolbar{padding:20px 25px}h1{font-size:29px;margin:0;letter-spacing:-1px}h1 span{font-weight:400;color:#777780}.arrow{font-size:22px;line-height:18px}hr{border:0;border-top:1px solid #dddde2;width:100%}small{color:#84848d;font-size:12px}.project{display:flex;align-items:center;gap:7px;padding:3px 0}.project label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.project input{width:16px;height:16px;flex:none;cursor:pointer}.project button{padding:5px;color:#888}.foot{margin-top:auto;padding-top:25px}.foot button{font-size:13px;color:#64646b}#view{flex:1;overflow:auto}.drop{background:#fff4f1!important}dialog{border:0;border-radius:18px;width:min(420px,94vw);padding:23px;box-shadow:0 16px 70px #0003;color:inherit}dialog::backdrop{background:#20203040}form{display:grid;gap:14px}form label{display:grid;gap:6px;color:#64646b;font-size:13px}form input,select,textarea{width:100%;font-size:15px;padding:10px;color:#222;background:#f5f5f7}textarea{resize:vertical}.menu{display:none}.danger{color:var(--red)}#hint{font-size:12px;color:#888;padding:9px 21px;border-top:1px solid var(--line)}
 @media(max-width:850px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:2;box-shadow:5px 0 30px #0002}.show,.menu{display:flex}header,.toolbar{padding:12px 8px}h1{font-size:21px}.wide{display:none}.menu{padding:6px}#hint{padding:8px}.arrow{padding:7px}}
@@ -656,9 +656,19 @@ body.colResizing,body.colResizing *{cursor:col-resize!important;user-select:none
 .tdProgBadge{display:inline-block;margin-left:4px;font-size:10px;color:#48695a;opacity:.78;font-variant-numeric:tabular-nums}
 #imgViewer{padding:10px;max-width:92vw;max-height:92dvh;background:white;border-radius:12px}
 #imgViewer img{max-width:86vw;max-height:82dvh;display:block;border-radius:6px}
-/* 极简去阴影与去多余过渡 */
-dialog,#modal,#modal.quick,#notice,#storageSetup,#keysHelp,#projectMenu,#taskHover{box-shadow:none!important;border:1px solid #dce2ea}
-#projectPanel{box-shadow:none!important;border-left:1px solid #e2e6ee}
+/* 极简无框纸面风格（悬浮便签与弹窗统一去阴影） */
+dialog,#modal,#modal.quick,#notice,#storageSetup,#keysHelp{box-shadow:none!important;border:1px solid #e6e4dd;background:#fcfcfa}
+#projectPanel{box-shadow:none!important;border-left:1px solid #e8e6df;background:#fcfcfa}
+#projectMenu{box-shadow:none!important;border:1px solid #e8e5dc;background:#faf9f5;border-radius:8px}
+#taskHover{box-shadow:none!important;border:none!important;border-left:2.5px solid var(--accent,#48695a)!important;border-radius:3px 6px 6px 3px!important;background:#f7f6f1!important;padding:13px 16px 14px 15px!important;max-width:min(340px,92vw);color:#3a423e;line-height:1.6}
+#taskHover .context{font-size:11.5px;color:#808782;letter-spacing:.2px;display:block}
+#taskHover .context:before{display:none}
+#taskHover strong{display:block;font-size:15px;font-weight:600;color:#1d2320;margin:4px 0 3px;line-height:1.4}
+#taskHover .hoverTime{font-size:12px;color:#767e79;font-variant-numeric:tabular-nums}
+#taskHover .hoverNote{margin:8px 0 0;padding-top:8px;border-top:1px solid #eae7de;font-size:12.5px;color:#4a534e;white-space:pre-wrap}
+#taskHover .hoverLog{margin:9px 0 0;padding-top:8px;border-top:1px solid #eae7de}
+#taskHover .hoverLogHead{font-size:11px;color:#688074;margin-bottom:3px;font-variant-numeric:tabular-nums}
+#taskHover .hoverLogBody{font-size:12.5px;color:#35473e;line-height:1.6;white-space:pre-wrap}
 dialog::backdrop,#modal.quick::backdrop,#storageSetup::backdrop{backdrop-filter:none!important}
 #storageSetup::backdrop{background:#18223026}
 .quickItem{transition:none}
@@ -2320,13 +2330,31 @@ view.addEventListener('pointerover',e=>{
    const period=p.start&&p.due?p.start.slice(5).replace('-','/')+' 开始 · '+String(p.due).slice(5).replace('-','/')+' 截止':''
    const r=tipEl.getBoundingClientRect()
    hoverCard.style.setProperty('--accent',p.color)
-   hoverCard.innerHTML=`<div class="context">${done}/${all.length} 完成</div><strong>${esc(p.name)}</strong>${period?'<div>'+esc(period)+'</div>':''}${p.description?'<p>'+esc(p.description)+'</p>':''}`
+   hoverCard.innerHTML=`<div class="context">${done}/${all.length} 完成</div><strong>${esc(p.name)}</strong>${period?'<div class="hoverTime">'+esc(period)+'</div>':''}${p.description?'<div class="hoverNote">'+esc(p.description)+'</div>':''}`
    hoverCard.hidden=false
    let w=hoverCard.offsetWidth,h=hoverCard.offsetHeight
    hoverCard.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px'
    hoverCard.style.top=Math.max(8,r.bottom+h+10<innerHeight?r.bottom+6:r.top-h-6)+'px'
   },150)
   return
+ }
+ const qEl=e.target.closest('.quickItem[data-quick-id]')
+ if(qEl&&!qEl.contains(e.relatedTarget)&&e.pointerType!=='touch'&&!drag&&!projectDrag&&!quickDragId&&!e.buttons){
+  const qItem=getQ(qEl.dataset.quickId)
+  if(qItem&&(qItem.note||(qItem.logs&&qItem.logs.length))){
+   hideTaskHover()
+   hoverTimer=setTimeout(()=>{
+    if(!qEl.isConnected||drag||projectDrag||quickDragId||!qEl.matches(':hover')||document.querySelector('dialog[open]'))return
+    const latest=(qItem.logs||[])[0],r=qEl.getBoundingClientRect()
+    hoverCard.style.setProperty('--accent','#48695a')
+    hoverCard.innerHTML=`<div class="context">快速任务 · ${qItem.done?'已完成':'待办'}</div><strong>${esc(qItem.title)}</strong><div class="hoverTime">${esc(qItem.day)}</div>${qItem.note?'<div class="hoverNote">'+esc(qItem.note)+'</div>':''}${latest?'<div class="hoverLog"><div class="hoverLogHead">最新进展 · '+esc(latest.timeLabel||shortLogTime(latest.at))+'</div><div class="hoverLogBody">'+esc(latest.text.slice(0,120))+(latest.text.length>120?'…':'')+'</div></div>':''}`
+    hoverCard.hidden=false
+    let w=hoverCard.offsetWidth,h=hoverCard.offsetHeight
+    hoverCard.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX-w/2))+'px'
+    hoverCard.style.top=Math.max(8,r.bottom+h+10<innerHeight?r.bottom+8:r.top-h-8)+'px'
+   },240)
+   return
+  }
  }
  const el=e.target.closest('.chip')
  if(!el||el.contains(e.relatedTarget)||e.pointerType==='touch'||drag||e.buttons)return
@@ -2337,8 +2365,8 @@ view.addEventListener('pointerover',e=>{
   const p=getP(t.p),r=el.getBoundingClientRect()
   const latestLog=(t.logs||[])[0]
   hoverCard.style.setProperty('--accent',p.color)
-  hoverCard.innerHTML=`<div class="context">${esc(p.name)} · ${states[t.status]}</div><strong>${esc(t.title)}</strong><div>${esc(schedule(t))}</div>${t.note?'<p>'+esc(t.note)+'</p>':''}${latestLog?'<p style="color:#48695a;font-size:12px">最新进展（'+esc(latestLog.timeLabel||shortLogTime(latestLog.at))+'）：'+esc(latestLog.text.slice(0,60))+(latestLog.text.length>60?'…':'')+'</p>':''}`
-  if(list)hoverCard.innerHTML=`<div class="context">${esc(p.name)} · ${list.length} 项子任务</div>${list.slice(0,4).map(item=>`<strong>${esc(item.title)}</strong><div>${esc(schedule(item))} · ${states[item.status]}</div>${item.note?'<p>'+esc(item.note)+'</p>':''}`).join('')}<small>点击${expanded.has(p.id)?'收起':'展开'}子任务</small>`
+  hoverCard.innerHTML=`<div class="context">${esc(p.name)} · ${states[t.status]}</div><strong>${esc(t.title)}</strong><div class="hoverTime">${esc(schedule(t))}</div>${t.note?'<div class="hoverNote">'+esc(t.note)+'</div>':''}${latestLog?'<div class="hoverLog"><div class="hoverLogHead">最新进展 · '+esc(latestLog.timeLabel||shortLogTime(latestLog.at))+'</div><div class="hoverLogBody">'+esc(latestLog.text.slice(0,120))+(latestLog.text.length>120?'…':'')+'</div></div>':''}`
+  if(list)hoverCard.innerHTML=`<div class="context">${esc(p.name)} · ${list.length} 项子任务</div>${list.slice(0,4).map(item=>`<strong>${esc(item.title)}</strong><div class="hoverTime">${esc(schedule(item))} · ${states[item.status]}</div>${item.note?'<div class="hoverNote">'+esc(item.note)+'</div>':''}`).join('')}<small>点击${expanded.has(p.id)?'收起':'展开'}子任务</small>`
   hoverCard.hidden=false
   let w=hoverCard.offsetWidth,h=hoverCard.offsetHeight
   hoverCard.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX-w/2))+'px'
@@ -2346,7 +2374,7 @@ view.addEventListener('pointerover',e=>{
  },260)
 })
 view.addEventListener('pointerout',e=>{
- let el=e.target.closest('.chip,[data-project-tip]')
+ let el=e.target.closest('.chip,[data-project-tip],.quickItem[data-quick-id]')
  if(el&&!el.contains(e.relatedTarget))hideTaskHover()
 })
 view.addEventListener('scroll',()=>{if(!hoverCard.hidden)hideTaskHover()})
