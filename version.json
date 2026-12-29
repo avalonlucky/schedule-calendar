@@ -1,7 +1,7 @@
 {
-  "version": "2.1.14",
-  "notes": "精简排期左侧项目栏，隐藏完成数与起止日期小字，改为悬浮或点击查看",
+  "version": "2.1.15",
+  "notes": "支持双击弹窗与右侧面板外部空白处快速关闭，单击仍防误关",
   "updatedAt": "2026-12-29",
   "htmlFile": "项目日历.html",
-  "sha256": "df1d1636d952f47dfed55f99a8f4137dd4f16886f1cdbde29befa9cab967d6c0"
+  "sha256": "664eec87efe8ac16403e219ef4e8549f4feb303ff92ce475db82b1a1bd22df40"
 }
