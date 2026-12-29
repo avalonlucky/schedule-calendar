@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.3.1"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.3.2"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#26262b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:flex;height:100dvh;--red:#ee4345;--line:#e6e6ea}button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:8px;padding:7px 10px;min-width:0}button{cursor:pointer;white-space:nowrap}button:hover{background:#00000009}aside{background:#f5f5f7;width:235px;flex:none;padding:22px 17px;display:flex;flex-direction:column;overflow:auto;border-right:1px solid var(--line)}header,.row{display:flex;align-items:center;gap:6px}.row{justify-content:space-between}strong{font-size:19px}.logo{background:white;border-radius:9px;box-shadow:0 1px 5px #0002;border-top:7px solid var(--red);width:31px;text-align:center;line-height:24px;margin-right:5px}main{flex:1;min-width:0;display:flex;flex-direction:column}header{padding:17px 24px;border-bottom:1px solid var(--line)}input,select,textarea{background:#eeeef1}.box{background:white;box-shadow:0 1px 4px #0002}.primary,.primary:hover{background:var(--red);color:white}.primary:hover{filter:brightness(.95)}#search{margin-left:auto;width:clamp(80px,17vw,230px);background:#f4f4f6}.toolbar{padding:20px 25px}h1{font-size:29px;margin:0;letter-spacing:-1px}h1 span{font-weight:400;color:#777780}.arrow{font-size:22px;line-height:18px}hr{border:0;border-top:1px solid #dddde2;width:100%}small{color:#84848d;font-size:12px}.project{display:flex;align-items:center;gap:7px;padding:3px 0}.project label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.project input{width:16px;height:16px;flex:none;cursor:pointer}.project button{padding:5px;color:#888}.foot{margin-top:auto;padding-top:25px}.foot button{font-size:13px;color:#64646b}#view{flex:1;overflow:auto}.drop{background:#fff4f1!important}dialog{border:0;border-radius:18px;width:min(420px,94vw);padding:23px;box-shadow:0 16px 70px #0003;color:inherit}dialog::backdrop{background:#20203040}form{display:grid;gap:14px}form label{display:grid;gap:6px;color:#64646b;font-size:13px}form input,select,textarea{width:100%;font-size:15px;padding:10px;color:#222;background:#f5f5f7}textarea{resize:vertical}.menu{display:none}.danger{color:var(--red)}#hint{font-size:12px;color:#888;padding:9px 21px;border-top:1px solid var(--line)}
 @media(max-width:850px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:2;box-shadow:5px 0 30px #0002}.show,.menu{display:flex}header,.toolbar{padding:12px 8px}h1{font-size:21px}.wide{display:none}.menu{padding:6px}#hint{padding:8px}.arrow{padding:7px}}
@@ -357,9 +357,40 @@ main>header .primary,#newP{padding:7px 9px}
 #view .calendar .slots .chip.groupBar{cursor:default}
 @media(max-width:600px){.calendar .addButton{width:16px}.foldProject{padding-left:1px;gap:1px}}
 #archive{position:sticky;left:0;width:100%;margin:14px 0 36px;border-top:1px solid #e6e9ef;min-height:78px;background:white}
-#archiveTitle,.archivedRow{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 8px;gap:8px}
-#archiveTitle{color:#475467;font-weight:600}
-#archiveTitle small{font-weight:400}
+#archiveHead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0}
+#archiveTitle,.archivedRow{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 8px;gap:8px}
+#archiveTitle{flex:1;min-width:0;width:auto;color:#475467;font-weight:600;border-radius:8px}
+#archiveTitle small{font-weight:400;color:#8a94a4}
+.archiveAllBtn{flex:none;font-size:12.5px;color:#5a6778;padding:6px 10px;border-radius:7px;margin-right:4px}
+.archiveAllBtn:hover{background:#f2f5fa;color:#1559b8}
+.archiveMoreBtn{display:inline-flex;align-items:center;gap:4px;margin:4px 0 2px 6px;padding:4px 8px;font-size:12px;color:#6c788a;border-radius:6px}
+.archiveMoreBtn:hover{background:#f2f5fa;color:#1559b8}
+#projectPanel.archiveDrawer{width:min(460px,100vw);padding:0 24px 32px;background:#ffffff}
+#projectPanel.archiveDrawer .panelHead{padding:18px 0 12px;background:#ffffff;border-bottom:1px solid #eef1f5}
+.archControls{display:grid;gap:10px;margin-top:12px}
+.archRow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.archTabs{display:inline-flex;align-items:center;gap:2px}
+.archTabs button{padding:5px 10px;font-size:12.5px;color:#667080;border-radius:7px}
+.archTabs button:hover{background:#f3f5f8;color:#242e3d}
+.archTabs button[aria-pressed=true]{background:#eef3fc;color:#1559b8;font-weight:600}
+.archMonthSel{font-size:12.5px;color:#424d5e;background:#f5f6f8;padding:5px 10px;border-radius:7px;max-width:165px;cursor:pointer}
+.archSearch{width:100%;font-size:13px;padding:8px 11px;background:#f5f6f8;border-radius:8px;color:#222}
+.archMonthGroup{margin-top:14px}
+.archMonthHead{display:flex;align-items:center;justify-content:space-between;width:100%;padding:6px 4px;font-size:12.5px;font-weight:600;color:#556070;border-radius:6px}
+.archMonthHead:hover{background:#f6f7f9;color:#1e2633}
+.archMonthHead small{font-weight:400;font-size:11.5px;color:#8e97a6}
+.archItem{display:flex;align-items:flex-start;gap:10px;padding:9px 6px;border-bottom:1px solid #f1f3f6}
+.archItem:hover{background:#fafbfc}
+.archDot{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px}
+.archItemBody{flex:1;min-width:0;cursor:pointer;user-select:text;-webkit-user-select:text}
+.archItemTitle{font-size:13.5px;font-weight:500;color:#232c38;line-height:1.45;overflow-wrap:anywhere}
+.archItemMeta{font-size:11.5px;color:#858f9e;margin-top:2px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.archItemNote{font-size:12px;color:#667080;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.archItemActs{flex:none;display:flex;align-items:center;gap:2px;opacity:0}
+.archItem:hover .archItemActs,.archItem:focus-within .archItemActs{opacity:1}
+.archItemActs button{font-size:11.5px;padding:3px 7px;border-radius:6px;color:#5c6878}
+.archItemActs button:hover{background:#edf3fc;color:#1559b8}
+.archItemActs button.del:hover{background:#fff1f1;color:#bc3030}
 .archivedRow{padding:4px 8px}
 .archivedName{flex:1;white-space:normal;text-align:left;display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:9px 4px;min-width:0}
 .archivedName .context{color:#394455;font-size:14px}
@@ -796,7 +827,7 @@ dialog::backdrop,#modal.quick::backdrop,#storageSetup::backdrop{backdrop-filter:
    <div class="helpRow"><span class="helpKey">拖项目名到日期</span><span class="helpDesc">在本行对应日期快速添加同名子任务</span></div>
    <div class="helpRow"><span class="helpKey">拖子任务到项目栏</span><span class="helpDesc">将子任务直接独立升级为新项目（完整保留排期与进展）</span></div>
    <div class="helpRow"><span class="helpKey">拖动快速任务</span><span class="helpDesc">支持跨日期移动与同日上下拖动排序</span></div>
-   <div class="helpRow"><span class="helpKey">拖入 / 拖出已完成</span><span class="helpDesc">项目和快速任务均可向下拖入完成，向上拖回恢复</span></div>
+   <div class="helpRow"><span class="helpKey">拖入 / 拖出已完成</span><span class="helpDesc">项目和快速任务均可向下拖入完成、向上拖回恢复；底部仅展示最近 5 条，点「全部历史」可在右侧按月筛选与搜索</span></div>
   </div>
  </details>
  <details name="helpAccordion">
@@ -1819,6 +1850,8 @@ function toggleProjectRow(id){
 const panel=$('projectPanel')
 const LOG_KINDS=[['progress','进展记录'],['revision','修改建议'],['waiting','等待记录']]
 let drawerTarget=null,drawerEditingInfo=false,drawerFilter='all',logComposerOpen=false,editingLogId=null,draftLogKind='progress',draftLogImages=[]
+let drawerReturnArchive=false,archiveDrawerTab='all',archiveDrawerMonth='all',archiveDrawerQuery=''
+const archiveToggledMonths=new Map()
 const expandedSubLogs=new Set()
 function toggleSubLogs(id){
  if(expandedSubLogs.has(id))expandedSubLogs.delete(id)
@@ -1826,24 +1859,40 @@ function toggleSubLogs(id){
  refreshPanel()
 }
 function openQuickPanel(day=key(focusDay)){
- drawerTarget=null
+ drawerTarget=null;drawerReturnArchive=false
  selectedProject='__quick__';panelDay=day
- panel.classList.remove('taskDrawer')
+ panel.classList.remove('taskDrawer','archiveDrawer')
  refreshPanel()
  if(!panel.open)panel.showModal()
  panel.scrollTop=0
 }
-function details(id,day=key(focusDay)){
+function openArchiveDrawer(tab='all',month='all',keepQuery=false){
+ drawerTarget=null;drawerReturnArchive=false
+ selectedProject='__archive__'
+ archiveDrawerTab=tab||'all'
+ archiveDrawerMonth=month||'all'
+ if(!keepQuery){archiveDrawerQuery='';archiveToggledMonths.clear()}
+ panel.classList.remove('taskDrawer')
+ panel.classList.add('archiveDrawer')
+ refreshPanel()
+ if(!panel.open)panel.showModal()
+ panel.scrollTop=0
+}
+function details(id,day=key(focusDay),fromArchive=false){
  drawerTarget=null
+ drawerReturnArchive=!!fromArchive
  selectedProject=id;panelDay=day
- panel.classList.remove('taskDrawer')
+ panel.classList.remove('taskDrawer','archiveDrawer')
  refreshPanel()
  if(!panel.open)panel.showModal()
  panel.scrollTop=0
 }
-function openTaskDrawer(kind,id){
+function openTaskDrawer(kind,id,fromArchive=false){
  const item=kind==='quick'?getQ(id):getT(id)
  if(!item)return
+ if(fromArchive)drawerReturnArchive=true
+ else if(selectedProject==='__archive__')drawerReturnArchive=true
+ else if(!selectedProject)drawerReturnArchive=false
  selectedProject=null
  drawerTarget={kind,id}
  drawerEditingInfo=false
@@ -1852,6 +1901,7 @@ function openTaskDrawer(kind,id){
  editingLogId=null
  draftLogKind='progress'
  draftLogImages=[]
+ panel.classList.remove('archiveDrawer')
  panel.classList.add('taskDrawer')
  refreshPanel()
  if(!panel.open)panel.showModal()
@@ -2078,7 +2128,7 @@ function renderTaskDrawer(){
   </div>
  </form>`:''
 
- panel.innerHTML=`<div class="row panelHead">${isQuick?'<button type="button" style="font-size:12px;color:#5d7369;padding:3px 6px" onclick="openQuickPanel()">← 快速任务清单</button>':(p?`<button type="button" style="font-size:12px;color:#5d7369;padding:3px 6px" onclick="details('${p.id}')">← ${esc(p.name)}</button>`:'<span style="font-size:12px;color:#79857e">子任务</span>')}<button aria-label="关闭详情面板" onclick="panel.close()">✕</button></div>
+ panel.innerHTML=`<div class="row panelHead">${isQuick?(drawerReturnArchive?'<button type="button" style="font-size:12px;color:#5d7369;padding:3px 6px" onclick="openArchiveDrawer(archiveDrawerTab,archiveDrawerMonth,true)">← 已完成历史</button>':'<button type="button" style="font-size:12px;color:#5d7369;padding:3px 6px" onclick="openQuickPanel()">← 快速任务清单</button>'):(p?`<button type="button" style="font-size:12px;color:#5d7369;padding:3px 6px" onclick="details('${p.id}',panelDay||key(focusDay),drawerReturnArchive)">← ${esc(p.name)}</button>`:'<span style="font-size:12px;color:#79857e">子任务</span>')}<button aria-label="关闭详情面板" onclick="panel.close()">✕</button></div>
   <h2 class="tdTitle">${esc(item.title)}</h2>
   <div class="tdMeta">${metaParts.map(x=>'<span>'+esc(x)+'</span>').join('<span>·</span>')}</div>
   ${item.note?'<div class="tdNoteBox">'+esc(item.note)+'</div>':''}
@@ -2092,9 +2142,143 @@ function renderTaskDrawer(){
    </div>`).join('')||(logComposerOpen?'':'<p class="empty" style="margin:22px 0;text-align:center">暂无进展记录，点「＋ 记录进展」添加</p>')}</div>`
  panel.scrollTop=pos
 }
+function archiveCompletedTs(item,isProject){
+ if(Number.isFinite(item.completedAt))return item.completedAt
+ const d=isProject?(item.due||item.start):item.day
+ return d?date(d).getTime():0
+}
+function archiveMonthKey(ts){
+ if(!ts)return '0000-00'
+ const d=new Date(ts)
+ return d.getFullYear()+'-'+pad(d.getMonth()+1)
+}
+function archiveMonthLabel(mk){
+ if(!mk||mk==='0000-00')return '更早记录'
+ const [y,m]=mk.split('-')
+ return y+'年'+Number(m)+'月'
+}
+function collectArchiveItems(){
+ const items=[]
+ for(const p of db.p){
+  if(!p.completedAt)continue
+  const ts=archiveCompletedTs(p,true)
+  const tasks=db.t.filter(t=>t.p===p.id)
+  const searchBlob=[p.name,p.description||'',...tasks.map(t=>t.title+' '+(t.note||'')+' '+(t.logs||[]).map(l=>l.text||'').join(' '))].join(' ').toLowerCase()
+  items.push({kind:'project',id:p.id,item:p,ts,dateStr:ts?key(new Date(ts)):'',monthKey:archiveMonthKey(ts),tasks,searchBlob})
+ }
+ for(const q of (db.q||[])){
+  if(!q.done)continue
+  const ts=archiveCompletedTs(q,false)
+  const searchBlob=[q.title,q.note||'',...(q.logs||[]).map(l=>l.text||'')].join(' ').toLowerCase()
+  items.push({kind:'quick',id:q.id,item:q,ts,dateStr:ts?key(new Date(ts)):(q.day||''),monthKey:archiveMonthKey(ts),searchBlob})
+ }
+ items.sort((a,b)=>b.ts-a.ts)
+ return items
+}
+function toggleArchiveDrawerMonth(mk){
+ const cur=archiveToggledMonths.has(mk)?archiveToggledMonths.get(mk):true
+ archiveToggledMonths.set(mk,!cur)
+ updateArchiveDrawerBody()
+}
+function buildArchiveDrawerBodyHtml(allItems){
+ const q=archiveDrawerQuery.trim().toLowerCase()
+ const filtered=allItems.filter(it=>{
+  if(archiveDrawerTab!=='all'&&it.kind!==archiveDrawerTab)return false
+  if(archiveDrawerMonth!=='all'&&it.monthKey!==archiveDrawerMonth)return false
+  if(q&&!it.searchBlob.includes(q))return false
+  return true
+ })
+ const groups=new Map()
+ for(const it of filtered){
+  if(!groups.has(it.monthKey))groups.set(it.monthKey,[])
+  groups.get(it.monthKey).push(it)
+ }
+ const monthKeys=[...groups.keys()].sort((a,b)=>b.localeCompare(a))
+ if(!monthKeys.length)return {count:0,html:'<p class="empty" style="margin:36px 0;text-align:center">暂无符合条件的已完成记录</p>'}
+ const forceOpen=archiveDrawerMonth!=='all'||!!q
+ const html=monthKeys.map((mk,idx)=>{
+  const list=groups.get(mk)
+  const isOpen=forceOpen?true:(archiveToggledMonths.has(mk)?archiveToggledMonths.get(mk):(idx<2))
+  if(!forceOpen&&!archiveToggledMonths.has(mk))archiveToggledMonths.set(mk,isOpen)
+  const rowsHtml=isOpen?list.map(it=>{
+   if(it.kind==='project'){
+    const p=it.item,doneCnt=it.tasks.filter(t=>t.status===2).length
+    return `<div class="archItem">
+     <span class="archDot" style="background:${p.color}"></span>
+     <div class="archItemBody" role="button" tabindex="0" onclick="if(!hasTextSelection())details('${p.id}',panelDay||key(focusDay),true)">
+      <div class="archItemTitle">${esc(p.name)}</div>
+      <div class="archItemMeta"><span>项目</span><span>·</span><span>${doneCnt}/${it.tasks.length} 子任务</span>${it.dateStr?'<span>·</span><span>'+esc(it.dateStr)+' 完成</span>':''}</div>
+      ${p.description?'<div class="archItemNote">'+esc(p.description)+'</div>':''}
+     </div>
+     <div class="archItemActs"><button type="button" onclick="event.stopPropagation();setCompleted('${p.id}',false)">恢复</button><button type="button" class="del" onclick="event.stopPropagation();removeProjects('${p.id}')">删除</button></div>
+    </div>`
+   }
+   const qi=it.item,logN=(qi.logs||[]).length
+   return `<div class="archItem">
+    <span class="archivedQuickMark" style="margin-top:2px">✓</span>
+    <div class="archItemBody" role="button" tabindex="0" onclick="if(!hasTextSelection())openTaskDrawer('quick','${qi.id}',true)">
+     <div class="archItemTitle">${esc(qi.title)}${logN?'<span class="tdProgBadge">·'+logN+'</span>':''}</div>
+     <div class="archItemMeta"><span>快速任务</span>${it.dateStr?'<span>·</span><span>'+esc(it.dateStr)+' 完成</span>':''}</div>
+     ${qi.note?'<div class="archItemNote">'+esc(qi.note)+'</div>':''}
+    </div>
+    <div class="archItemActs"><button type="button" onclick="event.stopPropagation();toggleQuickTask('${qi.id}')">恢复</button><button type="button" class="del" onclick="event.stopPropagation();removeQuickTask('${qi.id}')">删除</button></div>
+   </div>`
+  }).join(''):''
+  return `<div class="archMonthGroup">
+   <button type="button" class="archMonthHead" aria-expanded="${isOpen}" onclick="toggleArchiveDrawerMonth('${mk}')"><span>${isOpen?'▾':'▸'}　${esc(archiveMonthLabel(mk))}</span><small>${list.length} 项</small></button>
+   ${rowsHtml}
+  </div>`
+ }).join('')
+ return {count:filtered.length,html}
+}
+function updateArchiveDrawerBody(){
+ const body=panel.querySelector('#archiveDrawerBody')
+ if(!body)return
+ const allItems=collectArchiveItems()
+ const res=buildArchiveDrawerBodyHtml(allItems)
+ body.innerHTML=res.html
+ const cntEl=panel.querySelector('#archShownCount')
+ if(cntEl)cntEl.textContent=res.count+' 项'
+}
+function renderArchiveDrawer(){
+ const allItems=collectArchiveItems()
+ const pCount=allItems.filter(x=>x.kind==='project').length
+ const qCount=allItems.filter(x=>x.kind==='quick').length
+ const monthCounts=new Map()
+ for(const it of allItems){
+  if(archiveDrawerTab!=='all'&&it.kind!==archiveDrawerTab)continue
+  monthCounts.set(it.monthKey,(monthCounts.get(it.monthKey)||0)+1)
+ }
+ const months=[...monthCounts.keys()].sort((a,b)=>b.localeCompare(a))
+ if(archiveDrawerMonth!=='all'&&!monthCounts.has(archiveDrawerMonth))archiveDrawerMonth='all'
+ const res=buildArchiveDrawerBodyHtml(allItems)
+ const pos=panel.scrollTop
+ panel.classList.add('archiveDrawer')
+ panel.innerHTML=`<div class="panelHead">
+  <div class="row"><div style="display:flex;align-items:baseline;gap:8px"><strong style="font-size:17px">已完成历史</strong><small id="archShownCount" style="color:#858f9e">${res.count} 项</small></div><button aria-label="关闭已完成历史" onclick="panel.close()">✕</button></div>
+  <div class="archControls">
+   <div class="archRow">
+    <div class="archTabs" role="tablist" aria-label="历史类型筛选">
+     <button type="button" aria-pressed="${archiveDrawerTab==='all'}" onclick="archiveDrawerTab='all';renderArchiveDrawer()">全部 ${allItems.length}</button>
+     <button type="button" aria-pressed="${archiveDrawerTab==='project'}" onclick="archiveDrawerTab='project';renderArchiveDrawer()">项目 ${pCount}</button>
+     <button type="button" aria-pressed="${archiveDrawerTab==='quick'}" onclick="archiveDrawerTab='quick';renderArchiveDrawer()">快速任务 ${qCount}</button>
+    </div>
+    <select id="archMonthSel" class="archMonthSel" aria-label="按月份筛选" onchange="archiveDrawerMonth=this.value;updateArchiveDrawerBody()">
+     <option value="all" ${archiveDrawerMonth==='all'?'selected':''}>全部月份</option>
+     ${months.map(mk=>`<option value="${mk}" ${archiveDrawerMonth===mk?'selected':''}>${esc(archiveMonthLabel(mk))} (${monthCounts.get(mk)})</option>`).join('')}
+    </select>
+   </div>
+   <input type="search" id="archSearchInp" class="archSearch" autocomplete="off" value="${esc(archiveDrawerQuery)}" placeholder="搜索已完成项目、快速任务、备注或进展…" aria-label="搜索已完成历史" oninput="archiveDrawerQuery=this.value;updateArchiveDrawerBody()">
+  </div>
+ </div>
+ <div id="archiveDrawerBody">${res.html}</div>`
+ panel.scrollTop=pos
+}
 function refreshPanel(){
  if(drawerTarget){renderTaskDrawer();return}
  panel.classList.remove('taskDrawer')
+ if(selectedProject==='__archive__'){renderArchiveDrawer();return}
+ panel.classList.remove('archiveDrawer')
  if(selectedProject==='__quick__'){
   const all=(db.q||[]).slice().sort((a,b)=>a.done!==b.done?(a.done?1:-1):(a.day.localeCompare(b.day)))
   const todo=all.filter(x=>!x.done),done=all.filter(x=>x.done).sort((a,b)=>(b.completedAt||0)-(a.completedAt||0))
@@ -2127,7 +2311,7 @@ function refreshPanel(){
  const done=list.filter(t=>t.status===2).length
  const pos=panel.scrollTop
  panel.style.setProperty('--accent',p.color)
- panel.innerHTML=`<div class="row panelHead"><span class="context">${p.completedAt?'已完成':'项目详情'}</span><button aria-label="关闭项目详情" onclick="panel.close()">✕</button></div>
+ panel.innerHTML=`<div class="row panelHead">${drawerReturnArchive?'<button type="button" style="font-size:12px;color:#5d7369;padding:3px 6px" onclick="openArchiveDrawer(archiveDrawerTab,archiveDrawerMonth,true)">← 已完成历史</button>':`<span class="context">${p.completedAt?'已完成':'项目详情'}</span>`}<button aria-label="关闭项目详情" onclick="panel.close()">✕</button></div>
  <h2>${esc(p.name)}</h2>
  <div class="dates">${p.start?esc(p.start)+' 开始':'未设置开始日期'}　${p.due?esc(p.due)+' 截止':'未设置截止日期'}</div>
  ${p.description?'<p class="memo">'+esc(p.description)+'</p>':''}
@@ -2173,23 +2357,31 @@ function setCompleted(id,done,insertTargetId=null,insertPos='after'){
  }
  save()
 }
+const ARCHIVE_PREVIEW_LIMIT=5
 function completedList(q){
  const list=db.p.filter(p=>p.completedAt&&(!q||p.name.toLowerCase().includes(q)||db.t.some(t=>t.p===p.id&&(t.title+' '+t.note).toLowerCase().includes(q)))).sort((a,b)=>b.completedAt-a.completedAt)
  const qDone=(db.q||[]).filter(item=>item.done&&(!q||(item.title+' '+(item.note||'')).toLowerCase().includes(q))).sort((a,b)=>(b.completedAt||0)-(a.completedAt||0))
  const total=list.length+qDone.length
+ const limit=q?8:ARCHIVE_PREVIEW_LIMIT
+ const shownProjects=list.slice(0,limit),shownQuick=qDone.slice(0,limit)
+ const moreProjects=list.length-shownProjects.length,moreQuick=qDone.length-shownQuick.length
+ const moreTotal=moreProjects+moreQuick
  return `<section id="archive" aria-label="已完成归档">
- <button id="archiveTitle" aria-expanded="${archiveOpen}" onclick="archiveOpen=!archiveOpen;render()" ondragover="if(!archiveOpen)onQuickArchiveDragOver(event)" ondragleave="if(!archiveOpen)onQuickArchiveDragLeave(event)" ondrop="if(!archiveOpen)onQuickArchiveDrop(event)"><span>${archiveOpen?'▾':'▸'}　已完成　<small>${total}</small></span><small>拖动项目或快速任务到这里完成</small></button>
+ <div id="archiveHead">
+  <button id="archiveTitle" aria-expanded="${archiveOpen}" onclick="archiveOpen=!archiveOpen;render()" ondragover="if(!archiveOpen)onQuickArchiveDragOver(event)" ondragleave="if(!archiveOpen)onQuickArchiveDragLeave(event)" ondrop="if(!archiveOpen)onQuickArchiveDrop(event)"><span>${archiveOpen?'▾':'▸'}　已完成　<small>${total}</small></span><small>${moreTotal>0?'仅显示最近 '+limit+' 条 · 拖动到这里完成':'拖动项目或快速任务到这里完成'}</small></button>
+  ${total>0?`<button type="button" class="archiveAllBtn" onclick="openArchiveDrawer('all')">全部历史${moreTotal>0?' ('+total+')':''} →</button>`:''}
+ </div>
  ${archiveOpen?`<div class="archiveChildren">
  <div id="archiveProjectsGroup" class="archiveGroup">
   <button class="archiveSubTitle" aria-expanded="${archiveProjectsOpen}" onclick="archiveProjectsOpen=!archiveProjectsOpen;render()"><span>${archiveProjectsOpen?'▾':'▸'}　项目归档　<small>${list.length}</small></span></button>
-  ${archiveProjectsOpen?(list.map(p=>{
+  ${archiveProjectsOpen?((shownProjects.map(p=>{
    let tasks=db.t.filter(t=>t.p===p.id)
    return `<div class="archivedRow" data-project-restore="${p.id}" data-project-id="${p.id}" style="--accent:${p.color}" title="向上拖回排期表可恢复"><div class="archivedName" role="button" tabindex="0" onclick="if(!hasTextSelection())details('${p.id}')"><b class="context">${esc(p.name)}</b><small>${tasks.filter(t=>t.status===2).length}/${tasks.length} 子任务完成　·　${key(new Date(p.completedAt))} 完成</small></div></div>`
-  }).join('')||'<div class="archiveEmpty">暂无已完成项目</div>'):''}
+  }).join('')||'<div class="archiveEmpty">暂无已完成项目</div>')+(moreProjects>0?`<button type="button" class="archiveMoreBtn" onclick="openArchiveDrawer('project')">查看其余 ${moreProjects} 个项目 →</button>`:'')):''}
  </div>
  <div id="archiveQuickGroup" class="archiveGroup" ondragover="onQuickArchiveDragOver(event)" ondragleave="onQuickArchiveDragLeave(event)" ondrop="onQuickArchiveDrop(event)">
   <button class="archiveSubTitle" aria-expanded="${archiveQuickOpen}" onclick="archiveQuickOpen=!archiveQuickOpen;render()"><span>${archiveQuickOpen?'▾':'▸'}　⚡ 快速任务　<small>${qDone.length}</small></span></button>
-  ${archiveQuickOpen?(qDone.map(item=>`<div class="archivedQuickRow" draggable="true" data-quick-id="${item.id}" ondragstart="onQuickDragStart(event,'${item.id}',true)" ondragend="onQuickDragEnd()"><span class="archivedQuickMark" title="按住拖回上方日期可恢复">✓</span><div class="archivedQuickInfo" role="button" tabindex="0" onclick="if(!hasTextSelection())openTaskDrawer('quick','${item.id}')"><b>${esc(item.title)}</b>${(item.logs||[]).length?'<span class="tdProgBadge">·'+item.logs.length+'</span>':''}${item.note?'<span class="noteHint">📝</span>':''}${item.completedAt?'<small class="archivedQuickDate">'+key(new Date(item.completedAt))+' 完成</small>':''}</div></div>`).join('')||'<div class="archiveEmpty">暂无已完成的快速任务</div>'):''}
+  ${archiveQuickOpen?((shownQuick.map(item=>`<div class="archivedQuickRow" draggable="true" data-quick-id="${item.id}" ondragstart="onQuickDragStart(event,'${item.id}',true)" ondragend="onQuickDragEnd()"><span class="archivedQuickMark" title="按住拖回上方日期可恢复">✓</span><div class="archivedQuickInfo" role="button" tabindex="0" onclick="if(!hasTextSelection())openTaskDrawer('quick','${item.id}')"><b>${esc(item.title)}</b>${(item.logs||[]).length?'<span class="tdProgBadge">·'+item.logs.length+'</span>':''}${item.note?'<span class="noteHint">📝</span>':''}${item.completedAt?'<small class="archivedQuickDate">'+key(new Date(item.completedAt))+' 完成</small>':''}</div></div>`).join('')||'<div class="archiveEmpty">暂无已完成的快速任务</div>')+(moreQuick>0?`<button type="button" class="archiveMoreBtn" onclick="openArchiveDrawer('quick')">查看其余 ${moreQuick} 条快速任务 →</button>`:'')):''}
  </div></div>`:''}</section>`
 }
 function projectTarget(e,g){
