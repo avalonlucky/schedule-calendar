@@ -1,7 +1,7 @@
 {
-  "version": "2.1.8",
-  "notes": "支持将快速任务直接拖入已完成区域标为完成，也可拖回上方日期恢复",
+  "version": "2.1.9",
+  "notes": "修复从已完成区反向拖回原日期任务自身时无法恢复的触发问题",
   "updatedAt": "2026-12-29",
   "htmlFile": "项目日历.html",
-  "sha256": "287d34b2ba87066427d983edb09ea0a6da90a960b0fd508eb96388a4915acb6c"
+  "sha256": "367c80dea73fc48f3e71b754f3bb29844a5de8b35b84ccfcb04c8dc789e5447b"
 }
