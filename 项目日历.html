@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.3.2"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.3.3"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#26262b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:flex;height:100dvh;--red:#ee4345;--line:#e6e6ea}button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:8px;padding:7px 10px;min-width:0}button{cursor:pointer;white-space:nowrap}button:hover{background:#00000009}aside{background:#f5f5f7;width:235px;flex:none;padding:22px 17px;display:flex;flex-direction:column;overflow:auto;border-right:1px solid var(--line)}header,.row{display:flex;align-items:center;gap:6px}.row{justify-content:space-between}strong{font-size:19px}.logo{background:white;border-radius:9px;box-shadow:0 1px 5px #0002;border-top:7px solid var(--red);width:31px;text-align:center;line-height:24px;margin-right:5px}main{flex:1;min-width:0;display:flex;flex-direction:column}header{padding:17px 24px;border-bottom:1px solid var(--line)}input,select,textarea{background:#eeeef1}.box{background:white;box-shadow:0 1px 4px #0002}.primary,.primary:hover{background:var(--red);color:white}.primary:hover{filter:brightness(.95)}#search{margin-left:auto;width:clamp(80px,17vw,230px);background:#f4f4f6}.toolbar{padding:20px 25px}h1{font-size:29px;margin:0;letter-spacing:-1px}h1 span{font-weight:400;color:#777780}.arrow{font-size:22px;line-height:18px}hr{border:0;border-top:1px solid #dddde2;width:100%}small{color:#84848d;font-size:12px}.project{display:flex;align-items:center;gap:7px;padding:3px 0}.project label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.project input{width:16px;height:16px;flex:none;cursor:pointer}.project button{padding:5px;color:#888}.foot{margin-top:auto;padding-top:25px}.foot button{font-size:13px;color:#64646b}#view{flex:1;overflow:auto}.drop{background:#fff4f1!important}dialog{border:0;border-radius:18px;width:min(420px,94vw);padding:23px;box-shadow:0 16px 70px #0003;color:inherit}dialog::backdrop{background:#20203040}form{display:grid;gap:14px}form label{display:grid;gap:6px;color:#64646b;font-size:13px}form input,select,textarea{width:100%;font-size:15px;padding:10px;color:#222;background:#f5f5f7}textarea{resize:vertical}.menu{display:none}.danger{color:var(--red)}#hint{font-size:12px;color:#888;padding:9px 21px;border-top:1px solid var(--line)}
 @media(max-width:850px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:2;box-shadow:5px 0 30px #0002}.show,.menu{display:flex}header,.toolbar{padding:12px 8px}h1{font-size:21px}.wide{display:none}.menu{padding:6px}#hint{padding:8px}.arrow{padding:7px}}
@@ -373,7 +373,32 @@ main>header .primary,#newP{padding:7px 9px}
 .archTabs button{padding:5px 10px;font-size:12.5px;color:#667080;border-radius:7px}
 .archTabs button:hover{background:#f3f5f8;color:#242e3d}
 .archTabs button[aria-pressed=true]{background:#eef3fc;color:#1559b8;font-weight:600}
-.archMonthSel{font-size:12.5px;color:#424d5e;background:#f5f6f8;padding:5px 10px;border-radius:7px;max-width:165px;cursor:pointer}
+.archDateWrap{position:relative;flex:none}
+.archDateBtn{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:#424d5e;background:#f5f6f8;padding:5px 10px;border-radius:7px;font-variant-numeric:tabular-nums}
+.archDateBtn:hover{background:#eceff4;color:#1e2633}
+.archDateBtn.filtered,.archDateBtn[aria-expanded=true]{background:#eef3fc;color:#1559b8;font-weight:500}
+.archDatePop{position:absolute;top:calc(100% + 6px);right:0;z-index:10;width:258px;padding:12px;background:#ffffff;border:1px solid #e6eaf0;border-radius:10px;box-shadow:none}
+.archDatePop[hidden]{display:none}
+.archYearBar{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:10px}
+.archYearNav{display:inline-flex;align-items:center;gap:2px}
+.archYearNav button{width:26px;height:26px;padding:0;border-radius:6px;font-size:15px;color:#5a6575;display:grid;place-items:center}
+.archYearNav button:hover{background:#f2f5fa;color:#1559b8}
+.archYearLabel{padding:3px 7px!important;width:auto!important;font-size:13.5px!important;font-weight:600;color:#232c38!important;font-variant-numeric:tabular-nums}
+.archYearWhole{font-size:11.5px;padding:4px 8px;border-radius:6px;color:#5c6878;background:#f5f6f8}
+.archYearWhole:hover{background:#eaf1fc;color:#1559b8}
+.archYearWhole[aria-pressed=true]{background:#eef3fc;color:#1559b8;font-weight:600}
+.archMonthGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.archMonthCell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 2px;border-radius:7px;font-size:12.5px;color:#2a3342;min-height:42px}
+.archMonthCell:hover{background:#f2f5fa;color:#1559b8}
+.archMonthCell.emptyMonth{color:#9ca5b3}
+.archMonthCell.isCur{border:1px solid #dce6f7}
+.archMonthCell.active{background:#eef3fc;color:#1559b8;font-weight:600}
+.archMonthCell small{font-size:10px;color:#7c8798;font-variant-numeric:tabular-nums;line-height:1}
+.archMonthCell.active small{color:#1559b8}
+.archDateFoot{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid #f0f2f6}
+.archDateFoot button{font-size:12px;padding:4px 8px;border-radius:6px;color:#5c6878}
+.archDateFoot button:hover{background:#f2f5fa;color:#1559b8}
+.archDateFoot button.active{background:#eef3fc;color:#1559b8;font-weight:600}
 .archSearch{width:100%;font-size:13px;padding:8px 11px;background:#f5f6f8;border-radius:8px;color:#222}
 .archMonthGroup{margin-top:14px}
 .archMonthHead{display:flex;align-items:center;justify-content:space-between;width:100%;padding:6px 4px;font-size:12.5px;font-weight:600;color:#556070;border-radius:6px}
@@ -1850,7 +1875,7 @@ function toggleProjectRow(id){
 const panel=$('projectPanel')
 const LOG_KINDS=[['progress','进展记录'],['revision','修改建议'],['waiting','等待记录']]
 let drawerTarget=null,drawerEditingInfo=false,drawerFilter='all',logComposerOpen=false,editingLogId=null,draftLogKind='progress',draftLogImages=[]
-let drawerReturnArchive=false,archiveDrawerTab='all',archiveDrawerMonth='all',archiveDrawerQuery=''
+let drawerReturnArchive=false,archiveDrawerTab='all',archiveDrawerMonth='all',archiveDrawerQuery='',archPickerOpen=false,archPickerYear=now().getFullYear(),archPickerMode='month'
 const archiveToggledMonths=new Map()
 const expandedSubLogs=new Set()
 function toggleSubLogs(id){
@@ -1871,6 +1896,9 @@ function openArchiveDrawer(tab='all',month='all',keepQuery=false){
  selectedProject='__archive__'
  archiveDrawerTab=tab||'all'
  archiveDrawerMonth=month||'all'
+ archPickerOpen=false
+ archPickerMode='month'
+ archPickerYear=/^\d{4}/.test(archiveDrawerMonth)?Number(archiveDrawerMonth.slice(0,4)):now().getFullYear()
  if(!keepQuery){archiveDrawerQuery='';archiveToggledMonths.clear()}
  panel.classList.remove('taskDrawer')
  panel.classList.add('archiveDrawer')
@@ -2180,11 +2208,113 @@ function toggleArchiveDrawerMonth(mk){
  archiveToggledMonths.set(mk,!cur)
  updateArchiveDrawerBody()
 }
+function archiveFilterLabel(val){
+ if(!val||val==='all')return '全部时间'
+ if(/^\d{4}$/.test(val))return val+'年'
+ return archiveMonthLabel(val)
+}
+function selectArchivePeriod(val){
+ archiveDrawerMonth=val||'all'
+ archPickerOpen=false
+ archPickerMode='month'
+ const btn=panel.querySelector('#archDateBtn'),pop=panel.querySelector('#archDatePop')
+ if(btn){
+  btn.textContent=archiveFilterLabel(archiveDrawerMonth)+' ▾'
+  btn.classList.toggle('filtered',archiveDrawerMonth!=='all')
+  btn.setAttribute('aria-expanded','false')
+ }
+ if(pop)pop.hidden=true
+ updateArchiveDrawerBody()
+}
+function renderArchDatePop(){
+ const pop=panel.querySelector('#archDatePop')
+ if(!pop)return
+ const allItems=collectArchiveItems().filter(it=>archiveDrawerTab==='all'||it.kind===archiveDrawerTab)
+ const monthCounts=new Map(),yearCounts=new Map()
+ for(const it of allItems){
+  monthCounts.set(it.monthKey,(monthCounts.get(it.monthKey)||0)+1)
+  const y=it.monthKey.slice(0,4)
+  if(/^\d{4}$/.test(y))yearCounts.set(y,(yearCounts.get(y)||0)+1)
+ }
+ const curY=now().getFullYear(),curMK=curY+'-'+pad(now().getMonth()+1)
+ if(archPickerMode==='year'){
+  const base=Math.floor(archPickerYear/12)*12
+  const years=Array.from({length:12},(_,i)=>base+i)
+  pop.innerHTML=`<div class="archYearBar">
+   <div class="archYearNav">
+    <button type="button" aria-label="上一区间" onclick="event.stopPropagation();archPickerYear-=12;renderArchDatePop()">‹</button>
+    <button type="button" class="archYearLabel" onclick="event.stopPropagation();archPickerMode='month';renderArchDatePop()">${years[0]}–${years[11]}</button>
+    <button type="button" aria-label="下一区间" onclick="event.stopPropagation();archPickerYear+=12;renderArchDatePop()">›</button>
+   </div>
+  </div>
+  <div class="archMonthGrid">${years.map(y=>{
+   const yStr=String(y),cnt=yearCounts.get(yStr)||0
+   const active=archiveDrawerMonth===yStr||archiveDrawerMonth.startsWith(yStr+'-')
+   return `<button type="button" class="archMonthCell ${cnt?'':'emptyMonth'} ${y===curY?'isCur':''} ${active?'active':''}" onclick="event.stopPropagation();archPickerYear=${y};archPickerMode='month';renderArchDatePop()"><span>${y}</span>${cnt?`<small>${cnt}项</small>`:''}</button>`
+  }).join('')}</div>
+  <div class="archDateFoot">
+   <button type="button" onclick="event.stopPropagation();archPickerYear=${curY};selectArchivePeriod('${curMK}')">本月</button>
+   <button type="button" class="${archiveDrawerMonth==='all'?'active':''}" onclick="event.stopPropagation();selectArchivePeriod('all')">全部时间</button>
+  </div>`
+  return
+ }
+ const yStr=String(archPickerYear),yTotal=yearCounts.get(yStr)||0
+ pop.innerHTML=`<div class="archYearBar">
+  <div class="archYearNav">
+   <button type="button" aria-label="上一年" onclick="event.stopPropagation();archPickerYear--;renderArchDatePop()">‹</button>
+   <button type="button" class="archYearLabel" title="点击切换年份区间" onclick="event.stopPropagation();archPickerMode='year';renderArchDatePop()">${archPickerYear}年</button>
+   <button type="button" aria-label="下一年" onclick="event.stopPropagation();archPickerYear++;renderArchDatePop()">›</button>
+  </div>
+  <button type="button" class="archYearWhole" aria-pressed="${archiveDrawerMonth===yStr}" onclick="event.stopPropagation();selectArchivePeriod('${yStr}')">全年${yTotal?' ('+yTotal+')':''}</button>
+ </div>
+ <div class="archMonthGrid">${Array.from({length:12},(_,i)=>{
+  const mk=yStr+'-'+pad(i+1),cnt=monthCounts.get(mk)||0
+  return `<button type="button" class="archMonthCell ${cnt?'':'emptyMonth'} ${mk===curMK?'isCur':''} ${archiveDrawerMonth===mk?'active':''}" onclick="event.stopPropagation();selectArchivePeriod('${mk}')"><span>${i+1}月</span>${cnt?`<small>${cnt}项</small>`:''}</button>`
+ }).join('')}</div>
+ <div class="archDateFoot">
+  <button type="button" onclick="event.stopPropagation();archPickerYear=${curY};selectArchivePeriod('${curMK}')">本月</button>
+  <button type="button" class="${archiveDrawerMonth==='all'?'active':''}" onclick="event.stopPropagation();selectArchivePeriod('all')">全部时间</button>
+ </div>`
+}
+function toggleArchDatePop(e){
+ if(e)e.stopPropagation()
+ const pop=panel.querySelector('#archDatePop'),btn=panel.querySelector('#archDateBtn')
+ if(!pop||!btn)return
+ archPickerOpen=!archPickerOpen
+ if(archPickerOpen){
+  archPickerMode='month'
+  if(/^\d{4}/.test(archiveDrawerMonth))archPickerYear=Number(archiveDrawerMonth.slice(0,4))
+  renderArchDatePop()
+ }
+ pop.hidden=!archPickerOpen
+ btn.setAttribute('aria-expanded',String(archPickerOpen))
+}
+panel.addEventListener('pointerdown',e=>{
+ if(!archPickerOpen)return
+ if(!e.target.closest?.('.archDateWrap')){
+  archPickerOpen=false
+  const pop=panel.querySelector('#archDatePop'),btn=panel.querySelector('#archDateBtn')
+  if(pop)pop.hidden=true
+  if(btn)btn.setAttribute('aria-expanded','false')
+ }
+})
+panel.addEventListener('cancel',e=>{
+ if(archPickerOpen){
+  e.preventDefault()
+  archPickerOpen=false
+  const pop=panel.querySelector('#archDatePop'),btn=panel.querySelector('#archDateBtn')
+  if(pop)pop.hidden=true
+  if(btn)btn.setAttribute('aria-expanded','false')
+ }
+})
 function buildArchiveDrawerBodyHtml(allItems){
  const q=archiveDrawerQuery.trim().toLowerCase()
  const filtered=allItems.filter(it=>{
   if(archiveDrawerTab!=='all'&&it.kind!==archiveDrawerTab)return false
-  if(archiveDrawerMonth!=='all'&&it.monthKey!==archiveDrawerMonth)return false
+  if(archiveDrawerMonth!=='all'){
+   if(archiveDrawerMonth.length===4){if(!it.monthKey.startsWith(archiveDrawerMonth+'-'))return false}
+   else if(it.monthKey!==archiveDrawerMonth)return false
+  }
   if(q&&!it.searchBlob.includes(q))return false
   return true
  })
@@ -2244,13 +2374,6 @@ function renderArchiveDrawer(){
  const allItems=collectArchiveItems()
  const pCount=allItems.filter(x=>x.kind==='project').length
  const qCount=allItems.filter(x=>x.kind==='quick').length
- const monthCounts=new Map()
- for(const it of allItems){
-  if(archiveDrawerTab!=='all'&&it.kind!==archiveDrawerTab)continue
-  monthCounts.set(it.monthKey,(monthCounts.get(it.monthKey)||0)+1)
- }
- const months=[...monthCounts.keys()].sort((a,b)=>b.localeCompare(a))
- if(archiveDrawerMonth!=='all'&&!monthCounts.has(archiveDrawerMonth))archiveDrawerMonth='all'
  const res=buildArchiveDrawerBodyHtml(allItems)
  const pos=panel.scrollTop
  panel.classList.add('archiveDrawer')
@@ -2263,15 +2386,16 @@ function renderArchiveDrawer(){
      <button type="button" aria-pressed="${archiveDrawerTab==='project'}" onclick="archiveDrawerTab='project';renderArchiveDrawer()">项目 ${pCount}</button>
      <button type="button" aria-pressed="${archiveDrawerTab==='quick'}" onclick="archiveDrawerTab='quick';renderArchiveDrawer()">快速任务 ${qCount}</button>
     </div>
-    <select id="archMonthSel" class="archMonthSel" aria-label="按月份筛选" onchange="archiveDrawerMonth=this.value;updateArchiveDrawerBody()">
-     <option value="all" ${archiveDrawerMonth==='all'?'selected':''}>全部月份</option>
-     ${months.map(mk=>`<option value="${mk}" ${archiveDrawerMonth===mk?'selected':''}>${esc(archiveMonthLabel(mk))} (${monthCounts.get(mk)})</option>`).join('')}
-    </select>
+    <div class="archDateWrap">
+     <button type="button" id="archDateBtn" class="archDateBtn ${archiveDrawerMonth!=='all'?'filtered':''}" aria-haspopup="dialog" aria-expanded="${archPickerOpen}" onclick="toggleArchDatePop(event)">${esc(archiveFilterLabel(archiveDrawerMonth))} ▾</button>
+     <div id="archDatePop" class="archDatePop" ${archPickerOpen?'':'hidden'}></div>
+    </div>
    </div>
    <input type="search" id="archSearchInp" class="archSearch" autocomplete="off" value="${esc(archiveDrawerQuery)}" placeholder="搜索已完成项目、快速任务、备注或进展…" aria-label="搜索已完成历史" oninput="archiveDrawerQuery=this.value;updateArchiveDrawerBody()">
   </div>
  </div>
  <div id="archiveDrawerBody">${res.html}</div>`
+ if(archPickerOpen)renderArchDatePop()
  panel.scrollTop=pos
 }
 function refreshPanel(){
