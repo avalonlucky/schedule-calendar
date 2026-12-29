@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.1.18"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.1.19"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#26262b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:flex;height:100dvh;--red:#ee4345;--line:#e6e6ea}button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:8px;padding:7px 10px;min-width:0}button{cursor:pointer;white-space:nowrap}button:hover{background:#00000009}aside{background:#f5f5f7;width:235px;flex:none;padding:22px 17px;display:flex;flex-direction:column;overflow:auto;border-right:1px solid var(--line)}header,.row{display:flex;align-items:center;gap:6px}.row{justify-content:space-between}strong{font-size:19px}.logo{background:white;border-radius:9px;box-shadow:0 1px 5px #0002;border-top:7px solid var(--red);width:31px;text-align:center;line-height:24px;margin-right:5px}main{flex:1;min-width:0;display:flex;flex-direction:column}header{padding:17px 24px;border-bottom:1px solid var(--line)}input,select,textarea{background:#eeeef1}.box{background:white;box-shadow:0 1px 4px #0002}.primary,.primary:hover{background:var(--red);color:white}.primary:hover{filter:brightness(.95)}#search{margin-left:auto;width:clamp(80px,17vw,230px);background:#f4f4f6}.toolbar{padding:20px 25px}h1{font-size:29px;margin:0;letter-spacing:-1px}h1 span{font-weight:400;color:#777780}.arrow{font-size:22px;line-height:18px}hr{border:0;border-top:1px solid #dddde2;width:100%}small{color:#84848d;font-size:12px}.project{display:flex;align-items:center;gap:7px;padding:3px 0}.project label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.project input{width:16px;height:16px;flex:none;cursor:pointer}.project button{padding:5px;color:#888}.foot{margin-top:auto;padding-top:25px}.foot button{font-size:13px;color:#64646b}#view{flex:1;overflow:auto}.drop{background:#fff4f1!important}dialog{border:0;border-radius:18px;width:min(420px,94vw);padding:23px;box-shadow:0 16px 70px #0003;color:inherit}dialog::backdrop{background:#20203040}form{display:grid;gap:14px}form label{display:grid;gap:6px;color:#64646b;font-size:13px}form input,select,textarea{width:100%;font-size:15px;padding:10px;color:#222;background:#f5f5f7}textarea{resize:vertical}.menu{display:none}.danger{color:var(--red)}#hint{font-size:12px;color:#888;padding:9px 21px;border-top:1px solid var(--line)}
 @media(max-width:850px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:2;box-shadow:5px 0 30px #0002}.show,.menu{display:flex}header,.toolbar{padding:12px 8px}h1{font-size:21px}.wide{display:none}.menu{padding:6px}#hint{padding:8px}.arrow{padding:7px}}
@@ -186,6 +186,31 @@ main>header .toolbar{display:flex;align-items:center;min-height:0;gap:2px;paddin
 .toolbar .arrow{font-size:25px;color:#545b64;border-radius:50%;height:35px;width:35px;padding:0}
 .toolbar .todayBtn{border:1px solid #dadce0;border-radius:18px;padding:7px 15px;margin-right:6px}
 .toolbar h1{font-weight:500;font-size:21px;margin-left:9px;white-space:nowrap}
+#heading{cursor:pointer;padding:4px 8px;border-radius:8px;display:inline-flex;align-items:center;gap:5px}
+#heading:hover{background:#f2f5f9}
+#heading::after{content:'▾';font-size:11px;color:#8a94a6;opacity:.75}
+#jumpModal{position:fixed;inset:auto;margin:0;width:min(324px,94vw);padding:16px 18px;border-radius:14px;background:white}
+#jumpModal::backdrop{background:#15172008}
+.jumpYearBar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}
+.jumpYearBar strong{font-size:16px;font-weight:600;color:#202124;font-variant-numeric:tabular-nums}
+.jumpYearBar .yearBtns{display:flex;align-items:center;gap:4px}
+.jumpYearBar .yearNav{width:28px;height:28px;padding:0;border-radius:7px;font-size:17px;color:#4f5b6d;display:grid;place-items:center}
+.jumpYearBar .yearNav:hover{background:#f1f4f8;color:#1967d2}
+.jumpMonths{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:12px}
+.jumpMonths button{padding:6px 0;border-radius:7px;font-size:12.5px;color:#455264;background:#f7f9fc}
+.jumpMonths button:hover{background:#eaf2ff;color:#1967d2}
+.jumpMonths button.active{background:#d4e5ff;color:#12488f;font-weight:600}
+.jumpDaysHead{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;color:#8a94a6;margin-bottom:4px}
+.jumpDays{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;margin-bottom:12px}
+.jumpDays button{padding:6px 0;border-radius:7px;font-size:12.5px;color:#2b3545;font-variant-numeric:tabular-nums}
+.jumpDays button:hover{background:#edf4ff;color:#1967d2}
+.jumpDays button.isToday{color:#1967d2;font-weight:700;box-shadow:inset 0 0 0 1px #9ec2f7}
+.jumpDays button.selected{background:#1967d2;color:white;font-weight:600}
+.jumpFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:10px;border-top:1px solid #eceff4}
+.jumpFoot .jumpGoMonth{background:#1967d2;color:white;padding:6px 13px;border-radius:8px;font-size:12.5px;font-weight:600}
+.jumpFoot .jumpGoMonth:hover{filter:brightness(.95);background:#1967d2}
+.jumpFoot .jumpToday{color:#526176;font-size:12.5px;padding:6px 8px}
+.jumpFoot .jumpToday:hover{background:#f1f4f8;color:#1967d2}
 main #search{width:clamp(105px,13vw,215px);background:#f2f5f8;border-radius:20px;padding:9px 15px}
 main>header nav{background:#f1f4f8;gap:0;border-radius:24px;padding:3px}
 nav button,nav button[aria-pressed=true]{border-radius:20px;font-size:13px;padding:7px 13px}
@@ -601,7 +626,7 @@ dialog::backdrop,#modal.quick::backdrop,#storageSetup::backdrop{backdrop-filter:
 </style>
 <main inert><header>
 <strong class="brand">日程管理</strong>
-<div class="toolbar"><button class="todayBtn" onclick="focusDay=now();switchView(3)">今天</button><button class="arrow" aria-label="上一页" onclick="move(-1)">‹</button><button class="arrow" aria-label="下一页" onclick="move(1)">›</button><h1 id="heading"></h1><button id="backTodayBtn" onclick="goToday()" aria-keyshortcuts="t">回到今天</button></div>
+<div class="toolbar"><button class="todayBtn" onclick="focusDay=now();switchView(3)">今天</button><button class="arrow" aria-label="上一页" onclick="move(-1)">‹</button><button class="arrow" aria-label="下一页" onclick="move(1)">›</button><h1 id="heading" role="button" tabindex="0" title="点击快速跳转到任意年月或日期（快捷键 G）" onclick="openJumpModal()"></h1><button id="backTodayBtn" onclick="goToday()" aria-keyshortcuts="t">回到今天</button></div>
 <div id="searchBox"><input type="text" autocomplete="off" id="search" placeholder="搜索任务" aria-label="搜索任务"><button aria-label="清空搜索" onclick="$('search').value='';render();$('search').focus()">×</button></div>
 <nav aria-label="视图"><button onclick="switchView(0)">排期</button><button onclick="switchView(1)">月历</button><button onclick="switchView(2)">周历</button></nav>
 </header><div id="updateBar" hidden><span class="updateText" id="updateText"></span><div class="updateActions"><button type="button" id="updateNowBtn" class="updateNow">立即更新</button><button type="button" id="updateLaterBtn" class="updateLater">暂不更新</button></div></div><div id="resumeFolder" hidden><span id="resumeText"></span><button id="resumeAction">授权编辑</button></div><div id="view"></div><div id="hint"></div><footer class="backups" aria-label="数据备份">
@@ -615,6 +640,7 @@ dialog::backdrop,#modal.quick::backdrop,#storageSetup::backdrop{backdrop-filter:
    <div class="helpRow"><span class="helpKey"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></span><span class="helpDesc">切换 今天 / 排期 / 月历 / 周历</span></div>
    <div class="helpRow"><span class="helpKey"><kbd>Q</kbd></span><span class="helpDesc">快速新建 10 分钟内快速任务</span></div>
    <div class="helpRow"><span class="helpKey"><kbd>T</kbd></span><span class="helpDesc">当前视图一键回到今天</span></div>
+   <div class="helpRow"><span class="helpKey"><kbd>G</kbd></span><span class="helpDesc">打开日期跳转面板，直达任意年月或日期</span></div>
    <div class="helpRow"><span class="helpKey"><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>Enter</kbd></span><span class="helpDesc">弹窗内直接提交并关闭</span></div>
    <div class="helpRow"><span class="helpKey"><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>Z</kbd></span><span class="helpDesc">撤销上一步操作</span></div>
    <div class="helpRow"><span class="helpKey"><kbd>Esc</kbd></span><span class="helpDesc">取消拖动或关闭弹窗</span></div>
@@ -623,6 +649,7 @@ dialog::backdrop,#modal.quick::backdrop,#storageSetup::backdrop{backdrop-filter:
  <details name="helpAccordion">
   <summary>视图、折叠与列宽调整</summary>
   <div class="helpList">
+   <div class="helpRow"><span class="helpKey">点击顶部日期</span><span class="helpDesc">快速选择任意年份、月份或具体日期跳转</span></div>
    <div class="helpRow"><span class="helpKey"><kbd>空格</kbd> + 左右拖动</span><span class="helpDesc">排期中自由浏览前后日期</span></div>
    <div class="helpRow"><span class="helpKey">拖动项目分割线</span><span class="helpDesc">拉宽或收窄左侧项目栏（自动记忆）</span></div>
    <div class="helpRow"><span class="helpKey">拖动日历分割线</span><span class="helpDesc">调整排期每日间距或月历 / 周历列宽比例</span></div>
@@ -673,6 +700,7 @@ dialog::backdrop,#modal.quick::backdrop,#storageSetup::backdrop{backdrop-filter:
 
 </dialog>
 <dialog id="notice"><p></p><div class="row"><button id="cancelNotice">取消</button><button id="okNotice" class="primary">确定</button></div></dialog>
+<dialog id="jumpModal" aria-label="跳转到指定日期"></dialog>
 <script>
 const $=id=>document.getElementById(id),now=()=>new Date(),pad=n=>String(n).padStart(2,'0'),key=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'),date=s=>new Date(s+'T12:00:00'),add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),uid=()=>crypto.randomUUID()
 const states=['待处理','进行中','已完成'],week=[...'一二三四五六日'],storage='projectCalendar.v1'
@@ -718,6 +746,7 @@ document.addEventListener('keydown',e=>{
   if(primary){primary.click();return}
   top.close();return
  }
+ if(top.id==='jumpModal'){jumpToSelectedMonth();return}
  if(top.id==='notice'){$('okNotice')?.click();return}
  if(top.id==='storageSetup'){
   if(!$('chooseDir').hidden)$('chooseDir').click()
@@ -989,6 +1018,7 @@ document.addEventListener('keydown',e=>{
  if(document.querySelector('dialog[open]')||e.target.isContentEditable||e.target.closest?.('input,textarea,select'))return
  if(e.key.toLowerCase()==='q'){e.preventDefault();openQuickModal(key(focusDay));return}
  if(e.key.toLowerCase()==='t'){e.preventDefault();goToday();return}
+ if(e.key.toLowerCase()==='g'){e.preventDefault();openJumpModal();return}
  if(!/^[1-4]$/.test(e.key))return
  e.preventDefault()
  viewShortcuts[Number(e.key)-1].click()
@@ -1016,6 +1046,59 @@ function goToday(){
  if(mode===3)view.scrollTop=0
  render();reveal()
 }
+let jumpY=focusDay.getFullYear(),jumpM=focusDay.getMonth()
+const jumpModal=$('jumpModal')
+function placeJumpModal(){
+ if(!jumpModal.open)return
+ const r=$('heading').getBoundingClientRect()
+ const w=jumpModal.offsetWidth,h=jumpModal.offsetHeight
+ jumpModal.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px'
+ jumpModal.style.top=Math.max(8,Math.min(innerHeight-h-8,r.bottom+8))+'px'
+}
+function renderJumpModal(){
+ const first=new Date(jumpY,jumpM,1),offset=(first.getDay()+6)%7
+ const totalDays=new Date(jumpY,jumpM+1,0).getDate()
+ const todayStr=key(now()),focusStr=key(focusDay)
+ jumpModal.innerHTML=`<div class="jumpYearBar">
+  <div class="yearBtns">
+   <button type="button" class="yearNav" aria-label="上一年" onclick="jumpY--;renderJumpModal()">‹</button>
+   <strong>${jumpY}年</strong>
+   <button type="button" class="yearNav" aria-label="下一年" onclick="jumpY++;renderJumpModal()">›</button>
+  </div>
+  <button type="button" aria-label="关闭" onclick="jumpModal.close()">✕</button>
+ </div>
+ <div class="jumpMonths">${Array.from({length:12},(_,m)=>`<button type="button" class="${m===jumpM?'active':''}" onclick="jumpM=${m};renderJumpModal()" ondblclick="jumpM=${m};jumpToSelectedMonth()">${m+1}月</button>`).join('')}</div>
+ <div class="jumpDaysHead">${week.map(w=>'<span>'+w+'</span>').join('')}</div>
+ <div class="jumpDays">${'<span></span>'.repeat(offset)}${Array.from({length:totalDays},(_,i)=>{
+  const dayNum=i+1,v=key(new Date(jumpY,jumpM,dayNum))
+  return `<button type="button" class="${v===focusStr?'selected':''} ${v===todayStr?'isToday':''}" onclick="jumpToDate('${v}')">${dayNum}</button>`
+ }).join('')}</div>
+ <div class="jumpFoot">
+  <button type="button" class="jumpToday" onclick="jumpModal.close();goToday()">回到今天</button>
+  <button type="button" class="jumpGoMonth" onclick="jumpToSelectedMonth()">跳到 ${jumpY}年${jumpM+1}月</button>
+ </div>`
+ placeJumpModal()
+}
+function openJumpModal(){
+ if(drag||projectDrag||pan)return
+ releaseSpace()
+ jumpY=focusDay.getFullYear()
+ jumpM=focusDay.getMonth()
+ if(!jumpModal.open)jumpModal.showModal()
+ renderJumpModal()
+}
+function jumpToDate(dayStr){
+ jumpModal.close()
+ focusDay=date(dayStr)
+ view.scrollLeft=0
+ if(mode===3)view.scrollTop=0
+ render();reveal()
+}
+function jumpToSelectedMonth(){
+ jumpToDate(key(new Date(jumpY,jumpM,1)))
+}
+$('heading').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openJumpModal()}})
+window.addEventListener('resize',placeJumpModal)
 function releaseSpace(){
  spaceHeld=false;document.body.classList.remove('grab')
 }
