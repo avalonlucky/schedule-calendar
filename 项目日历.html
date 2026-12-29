@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.1.17"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.1.18"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#26262b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:flex;height:100dvh;--red:#ee4345;--line:#e6e6ea}button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:8px;padding:7px 10px;min-width:0}button{cursor:pointer;white-space:nowrap}button:hover{background:#00000009}aside{background:#f5f5f7;width:235px;flex:none;padding:22px 17px;display:flex;flex-direction:column;overflow:auto;border-right:1px solid var(--line)}header,.row{display:flex;align-items:center;gap:6px}.row{justify-content:space-between}strong{font-size:19px}.logo{background:white;border-radius:9px;box-shadow:0 1px 5px #0002;border-top:7px solid var(--red);width:31px;text-align:center;line-height:24px;margin-right:5px}main{flex:1;min-width:0;display:flex;flex-direction:column}header{padding:17px 24px;border-bottom:1px solid var(--line)}input,select,textarea{background:#eeeef1}.box{background:white;box-shadow:0 1px 4px #0002}.primary,.primary:hover{background:var(--red);color:white}.primary:hover{filter:brightness(.95)}#search{margin-left:auto;width:clamp(80px,17vw,230px);background:#f4f4f6}.toolbar{padding:20px 25px}h1{font-size:29px;margin:0;letter-spacing:-1px}h1 span{font-weight:400;color:#777780}.arrow{font-size:22px;line-height:18px}hr{border:0;border-top:1px solid #dddde2;width:100%}small{color:#84848d;font-size:12px}.project{display:flex;align-items:center;gap:7px;padding:3px 0}.project label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.project input{width:16px;height:16px;flex:none;cursor:pointer}.project button{padding:5px;color:#888}.foot{margin-top:auto;padding-top:25px}.foot button{font-size:13px;color:#64646b}#view{flex:1;overflow:auto}.drop{background:#fff4f1!important}dialog{border:0;border-radius:18px;width:min(420px,94vw);padding:23px;box-shadow:0 16px 70px #0003;color:inherit}dialog::backdrop{background:#20203040}form{display:grid;gap:14px}form label{display:grid;gap:6px;color:#64646b;font-size:13px}form input,select,textarea{width:100%;font-size:15px;padding:10px;color:#222;background:#f5f5f7}textarea{resize:vertical}.menu{display:none}.danger{color:var(--red)}#hint{font-size:12px;color:#888;padding:9px 21px;border-top:1px solid var(--line)}
 @media(max-width:850px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:2;box-shadow:5px 0 30px #0002}.show,.menu{display:flex}header,.toolbar{padding:12px 8px}h1{font-size:21px}.wide{display:none}.menu{padding:6px}#hint{padding:8px}.arrow{padding:7px}}
@@ -575,6 +575,23 @@ body.colResizing,body.colResizing *{cursor:col-resize!important;user-select:none
 #colResizeGuide{position:fixed;z-index:55;pointer-events:none;width:2px;background:#4b89e8;opacity:.75}
 #colResizeGuide[hidden]{display:none}
 .sheet .plaque b,.sheet .quickTitleBtn b,.sheet .quickText,.calendar .quickText{overflow-wrap:anywhere;word-break:break-word}
+/* 使用说明手风琴弹窗 */
+#keysHelp{width:min(480px,92vw);max-height:84dvh;padding:20px 22px;overflow:auto}
+#keysHelp .helpHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+#keysHelp .helpHead strong{font-size:17px;font-weight:600;color:#202124}
+.helpAccordion{display:flex;flex-direction:column;border-top:1px solid #e8ecf2}
+.helpAccordion details{border-bottom:1px solid #e8ecf2}
+.helpAccordion summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:11px 4px;font-size:13.5px;font-weight:600;color:#2d3748;user-select:none}
+.helpAccordion summary::-webkit-details-marker{display:none}
+.helpAccordion summary::before{content:'▸';font-size:11px;color:#8a94a6;width:12px;text-align:center;flex:none}
+.helpAccordion details[open] summary::before{content:'▾';color:#1967d2}
+.helpAccordion summary:hover{color:#1967d2}
+.helpList{margin:0 0 12px;padding:2px 4px 2px 20px;display:grid;gap:8px}
+.helpRow{display:grid;grid-template-columns:142px minmax(0,1fr);gap:12px;align-items:baseline;font-size:13px;line-height:1.55}
+.helpKey{color:#3c4a5e;font-weight:500;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.helpDesc{color:#5e6a7c}
+.helpKey kbd{display:inline-block;padding:1px 6px;border:1px solid #d8dee8;border-radius:5px;background:#f7f9fc;font:500 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:#2d3a4b;line-height:1.5}
+@media(max-width:520px){.helpRow{grid-template-columns:1fr;gap:2px}.helpList{padding-left:14px}}
 /* 极简去阴影与去多余过渡 */
 dialog,#modal,#modal.quick,#notice,#storageSetup,#keysHelp,#projectMenu,#taskHover{box-shadow:none!important;border:1px solid #dce2ea}
 #projectPanel{box-shadow:none!important;border-left:1px solid #e2e6ee}
@@ -588,10 +605,52 @@ dialog::backdrop,#modal.quick::backdrop,#storageSetup::backdrop{backdrop-filter:
 <div id="searchBox"><input type="text" autocomplete="off" id="search" placeholder="搜索任务" aria-label="搜索任务"><button aria-label="清空搜索" onclick="$('search').value='';render();$('search').focus()">×</button></div>
 <nav aria-label="视图"><button onclick="switchView(0)">排期</button><button onclick="switchView(1)">月历</button><button onclick="switchView(2)">周历</button></nav>
 </header><div id="updateBar" hidden><span class="updateText" id="updateText"></span><div class="updateActions"><button type="button" id="updateNowBtn" class="updateNow">立即更新</button><button type="button" id="updateLaterBtn" class="updateLater">暂不更新</button></div></div><div id="resumeFolder" hidden><span id="resumeText"></span><button id="resumeAction">授权编辑</button></div><div id="view"></div><div id="hint"></div><footer class="backups" aria-label="数据备份">
-<button style="margin-right:auto;white-space:nowrap" onclick="$('keysHelp').showModal()">⌨ 快捷键</button>
-<dialog id="keysHelp" style="max-width:min(92vw,420px);line-height:1.9"><div class="row"><strong>快捷键与拖动操作</strong><button aria-label="关闭" onclick="$('keysHelp').close()">✕</button></div>
-<p>1 今天　2 排期　3 月历　4 周历<br>Q　快速添加 10 分钟内快速任务<br>⌘ / Ctrl + Enter　弹窗直接提交并关闭<br>⌘ / Ctrl + Z　撤销上一步<br>Esc　取消拖动或关闭弹窗</p>
-<p>排期每日 07:00 至次日 00:00，拖动一步为 30 分钟。<br>排期中按住空格并左右拖动，浏览前后日期。<br>T　当前视图回到今天</p><p>拖动项目名到本行日期，创建同名子任务。<br>按住 Option / Alt 拖动任务，复制到新日期。<br>拖动项目名到「已完成」，归档项目。</p></dialog>
+<button style="margin-right:auto;white-space:nowrap" onclick="$('keysHelp').showModal()">ⓘ 使用说明</button>
+<dialog id="keysHelp" aria-label="使用说明">
+<div class="helpHead"><strong>使用说明</strong><button aria-label="关闭" onclick="$('keysHelp').close()">✕</button></div>
+<div class="helpAccordion">
+ <details name="helpAccordion" open>
+  <summary>键盘快捷键</summary>
+  <div class="helpList">
+   <div class="helpRow"><span class="helpKey"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></span><span class="helpDesc">切换 今天 / 排期 / 月历 / 周历</span></div>
+   <div class="helpRow"><span class="helpKey"><kbd>Q</kbd></span><span class="helpDesc">快速新建 10 分钟内快速任务</span></div>
+   <div class="helpRow"><span class="helpKey"><kbd>T</kbd></span><span class="helpDesc">当前视图一键回到今天</span></div>
+   <div class="helpRow"><span class="helpKey"><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>Enter</kbd></span><span class="helpDesc">弹窗内直接提交并关闭</span></div>
+   <div class="helpRow"><span class="helpKey"><kbd>⌘</kbd> / <kbd>Ctrl</kbd> + <kbd>Z</kbd></span><span class="helpDesc">撤销上一步操作</span></div>
+   <div class="helpRow"><span class="helpKey"><kbd>Esc</kbd></span><span class="helpDesc">取消拖动或关闭弹窗</span></div>
+  </div>
+ </details>
+ <details name="helpAccordion">
+  <summary>视图、折叠与列宽调整</summary>
+  <div class="helpList">
+   <div class="helpRow"><span class="helpKey"><kbd>空格</kbd> + 左右拖动</span><span class="helpDesc">排期中自由浏览前后日期</span></div>
+   <div class="helpRow"><span class="helpKey">拖动项目分割线</span><span class="helpDesc">拉宽或收窄左侧项目栏（自动记忆）</span></div>
+   <div class="helpRow"><span class="helpKey">拖动日历分割线</span><span class="helpDesc">调整排期每日间距或月历 / 周历列宽比例</span></div>
+   <div class="helpRow"><span class="helpKey">双击任意分割线</span><span class="helpDesc">一键恢复默认列宽与间距</span></div>
+   <div class="helpRow"><span class="helpKey">点击 ▾ / ▸ 箭头</span><span class="helpDesc">折叠快速任务行或单个项目行，悬停可看全称与详情</span></div>
+  </div>
+ </details>
+ <details name="helpAccordion">
+  <summary>拖动排期与归档恢复</summary>
+  <div class="helpList">
+   <div class="helpRow"><span class="helpKey">拖动子任务条</span><span class="helpDesc">调整起止时间或跨天（排期 07:00–次日 00:00，步进 30 分钟）</span></div>
+   <div class="helpRow"><span class="helpKey"><kbd>Option</kbd> / <kbd>Alt</kbd> + 拖动</span><span class="helpDesc">复制子任务到新日期</span></div>
+   <div class="helpRow"><span class="helpKey">拖项目名到日期</span><span class="helpDesc">在本行对应日期快速添加同名子任务</span></div>
+   <div class="helpRow"><span class="helpKey">拖动快速任务</span><span class="helpDesc">支持跨日期移动与同日上下拖动排序</span></div>
+   <div class="helpRow"><span class="helpKey">拖入 / 拖出已完成</span><span class="helpDesc">项目和快速任务均可向下拖入完成，向上拖回恢复</span></div>
+  </div>
+ </details>
+ <details name="helpAccordion">
+  <summary>弹窗、右键与本地存储</summary>
+  <div class="helpList">
+   <div class="helpRow"><span class="helpKey">双击弹窗外空白</span><span class="helpDesc">快速关闭弹窗或右侧面板（单击防误关）</span></div>
+   <div class="helpRow"><span class="helpKey">右键点击条目</span><span class="helpDesc">快捷切换状态、编辑、恢复或删除</span></div>
+   <div class="helpRow"><span class="helpKey">鼠标划选文字</span><span class="helpDesc">支持直接选中任务或归档名称复制</span></div>
+   <div class="helpRow"><span class="helpKey">自动保存与更新</span><span class="helpDesc">首次选定文件夹永久记忆；有新版本可选择立即或暂不更新</span></div>
+  </div>
+ </details>
+</div>
+</dialog>
 <small id="save" role="status"></small>
 <button id="undoBtn" aria-description="撤销上一步（⌘Z / Ctrl+Z）" disabled onclick="undoChange()">↶ 撤销</button>
 <button id="clearAll" class="removeProject" onclick="removeProjects()">一键清空</button>
