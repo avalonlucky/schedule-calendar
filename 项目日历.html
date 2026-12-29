@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.1.20"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.2.0"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#26262b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:flex;height:100dvh;--red:#ee4345;--line:#e6e6ea}button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:8px;padding:7px 10px;min-width:0}button{cursor:pointer;white-space:nowrap}button:hover{background:#00000009}aside{background:#f5f5f7;width:235px;flex:none;padding:22px 17px;display:flex;flex-direction:column;overflow:auto;border-right:1px solid var(--line)}header,.row{display:flex;align-items:center;gap:6px}.row{justify-content:space-between}strong{font-size:19px}.logo{background:white;border-radius:9px;box-shadow:0 1px 5px #0002;border-top:7px solid var(--red);width:31px;text-align:center;line-height:24px;margin-right:5px}main{flex:1;min-width:0;display:flex;flex-direction:column}header{padding:17px 24px;border-bottom:1px solid var(--line)}input,select,textarea{background:#eeeef1}.box{background:white;box-shadow:0 1px 4px #0002}.primary,.primary:hover{background:var(--red);color:white}.primary:hover{filter:brightness(.95)}#search{margin-left:auto;width:clamp(80px,17vw,230px);background:#f4f4f6}.toolbar{padding:20px 25px}h1{font-size:29px;margin:0;letter-spacing:-1px}h1 span{font-weight:400;color:#777780}.arrow{font-size:22px;line-height:18px}hr{border:0;border-top:1px solid #dddde2;width:100%}small{color:#84848d;font-size:12px}.project{display:flex;align-items:center;gap:7px;padding:3px 0}.project label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.project input{width:16px;height:16px;flex:none;cursor:pointer}.project button{padding:5px;color:#888}.foot{margin-top:auto;padding-top:25px}.foot button{font-size:13px;color:#64646b}#view{flex:1;overflow:auto}.drop{background:#fff4f1!important}dialog{border:0;border-radius:18px;width:min(420px,94vw);padding:23px;box-shadow:0 16px 70px #0003;color:inherit}dialog::backdrop{background:#20203040}form{display:grid;gap:14px}form label{display:grid;gap:6px;color:#64646b;font-size:13px}form input,select,textarea{width:100%;font-size:15px;padding:10px;color:#222;background:#f5f5f7}textarea{resize:vertical}.menu{display:none}.danger{color:var(--red)}#hint{font-size:12px;color:#888;padding:9px 21px;border-top:1px solid var(--line)}
 @media(max-width:850px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:2;box-shadow:5px 0 30px #0002}.show,.menu{display:flex}header,.toolbar{padding:12px 8px}h1{font-size:21px}.wide{display:none}.menu{padding:6px}#hint{padding:8px}.arrow{padding:7px}}
@@ -617,6 +617,74 @@ body.colResizing,body.colResizing *{cursor:col-resize!important;user-select:none
 .helpDesc{color:#5e6a7c}
 .helpKey kbd{display:inline-block;padding:1px 6px;border:1px solid #d8dee8;border-radius:5px;background:#f7f9fc;font:500 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:#2d3a4b;line-height:1.5}
 @media(max-width:520px){.helpRow{grid-template-columns:1fr;gap:2px}.helpList{padding-left:14px}}
+/* 任务进展右侧抽屉（参考极简鼠尾草绿风格，无阴影） */
+#projectPanel.taskDrawer{width:min(460px,100vw);padding:0 26px 32px;background:#fcfcfa}
+#projectPanel.taskDrawer .panelHead{background:#fcfcfa;padding:18px 0 6px}
+.tdTitle{font-size:22px;font-weight:650;color:#1d2420;margin:2px 0 6px;line-height:1.35;overflow-wrap:anywhere;user-select:text}
+.tdMeta{font-size:12.5px;color:#7a857e;margin-bottom:16px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;user-select:text}
+.tdTabs{display:flex;gap:22px;border-bottom:1px solid #e6eae7;margin-bottom:20px}
+.tdTabs button{padding:8px 0 10px;border-radius:0;font-size:14.5px;color:#7a847e;font-weight:500;position:relative;background:none}
+.tdTabs button:hover{color:#23312a;background:none}
+.tdTabs button[aria-selected=true]{color:#1d2a23;font-weight:600}
+.tdTabs button[aria-selected=true]::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#48695a}
+.progHead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.progHead span{font-size:13px;color:#5c6861}
+.progHead strong{font-size:28px;font-weight:700;color:#1f2a24;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.progTrack{height:5px;border-radius:99px;background:#e5ebe7;overflow:hidden;margin-bottom:12px}
+.progTrack i{display:block;height:100%;background:#48695a;border-radius:99px}
+.progSteps{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:22px}
+.progSteps button{padding:4px 10px;border-radius:6px;font-size:12.5px;color:#7b8680;font-variant-numeric:tabular-nums;background:transparent}
+.progSteps button:hover{background:#ebf1ed;color:#2b4538}
+.progSteps button.active{background:#668879;color:white;font-weight:600}
+.logSubTabs{display:flex;align-items:center;gap:16px;border-bottom:1px solid #e8ece9;margin-bottom:14px}
+.logSubTabs button{padding:7px 0 9px;border-radius:0;font-size:13px;color:#7d8781;position:relative;background:none}
+.logSubTabs button:hover{color:#283930;background:none}
+.logSubTabs button[aria-selected=true]{color:#1f2d26;font-weight:600}
+.logSubTabs button[aria-selected=true]::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:#48695a}
+.logBar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.logBar span{font-size:13px;color:#5b6760;font-weight:500}
+.logBar .addLogBtn{font-size:13px;color:#48695a;font-weight:600;padding:4px 8px;border-radius:6px}
+.logBar .addLogBtn:hover{background:#ebf2ee}
+.logComposer{padding:12px 14px;background:white;border:1px solid #dce4df;border-radius:10px;margin-bottom:16px;display:grid;gap:10px}
+.logComposerRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.logKindPill{padding:4px 9px;border-radius:6px;font-size:12px;color:#5d6b64;background:#f2f5f3}
+.logKindPill.active{background:#48695a;color:white;font-weight:500}
+.logTimeInp{margin-left:auto;width:136px;padding:4px 8px;font-size:12px;background:#f5f7f6;border-radius:6px;color:#42524a;font-variant-numeric:tabular-nums}
+.logComposer textarea{width:100%;background:#f7f9f8;border:1px solid #e4eae6;border-radius:8px;padding:9px 10px;font-size:13.5px;line-height:1.6;color:#222c27}
+.logComposer textarea:focus{outline:none;border-color:#7ea392;background:white}
+.logThumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.logThumbWrap{position:relative;width:58px;height:58px;border-radius:7px;overflow:hidden;border:1px solid #dde4e0;background:white}
+.logThumbWrap img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.logThumbDel{position:absolute;top:2px;right:2px;width:17px;height:17px;padding:0;border-radius:50%;background:rgba(25,35,30,.72);color:white;font-size:10px;display:grid;place-items:center}
+.logComposerFoot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.logImgBtn{font-size:12px;color:#566a60;padding:5px 8px;border-radius:6px;background:#f2f6f4}
+.logImgBtn:hover{background:#e5eee9}
+.logSaveBtn{background:#48695a;color:white;padding:6px 14px;border-radius:7px;font-size:13px;font-weight:600}
+.logSaveBtn:hover{background:#3d5b4d}
+.logTimeline{display:flex;flex-direction:column;gap:0;padding-left:4px}
+.logEntry{position:relative;padding:0 0 20px 18px;border-left:1px solid #e4eae6}
+.logEntry:last-child{border-left-color:transparent;padding-bottom:8px}
+.logEntry::before{content:'';position:absolute;left:-3.5px;top:6px;width:6px;height:6px;border-radius:50%;background:#48695a}
+.logEntryHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:12.5px;color:#727e78;font-variant-numeric:tabular-nums}
+.logTag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;background:#ebf0ed;color:#4a6357;font-weight:500}
+.logTag[data-kind=revision]{background:#fdf1e7;color:#9c5c26}
+.logTag[data-kind=waiting]{background:#eef2f8;color:#496184}
+.logEntryActions{margin-left:auto;display:flex;gap:4px;opacity:0}
+.logEntry:hover .logEntryActions,.logEntry:focus-within .logEntryActions{opacity:1}
+.logEntryActions button{font-size:11.5px;color:#7b8781;padding:2px 5px;border-radius:5px}
+.logEntryActions button:hover{background:#edf1ef;color:#24352c}
+.logEntryText{font-size:13.5px;line-height:1.65;color:#28312c;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.tdInfoForm{display:grid;gap:14px}
+.tdInfoForm label{display:grid;gap:6px;font-size:12.5px;color:#627069}
+.tdInfoForm input,.tdInfoForm textarea{background:white;border:1px solid #dfe5e1;border-radius:8px;padding:9px 10px;font-size:14px;color:#202924}
+.tdInfoForm input:focus,.tdInfoForm textarea:focus{outline:none;border-color:#668879}
+.tdInfoActions{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid #e8ece9}
+.tdInfoActions .primary{background:#48695a;color:white;padding:8px 16px;border-radius:8px;font-size:13.5px;font-weight:600}
+.tdInfoActions .primary:hover{background:#3d5a4c}
+.tdMetaCard{padding:10px 12px;background:#f4f7f5;border-radius:8px;font-size:12px;color:#627169;line-height:1.75;display:grid;gap:2px;user-select:text}
+.tdProgBadge{display:inline-block;margin-left:4px;font-size:10px;color:#48695a;opacity:.78;font-variant-numeric:tabular-nums}
+#imgViewer{padding:10px;max-width:92vw;max-height:92dvh;background:white;border-radius:12px}
+#imgViewer img{max-width:86vw;max-height:82dvh;display:block;border-radius:6px}
 /* 极简去阴影与去多余过渡 */
 dialog,#modal,#modal.quick,#notice,#storageSetup,#keysHelp,#projectMenu,#taskHover{box-shadow:none!important;border:1px solid #dce2ea}
 #projectPanel{box-shadow:none!important;border-left:1px solid #e2e6ee}
@@ -670,6 +738,7 @@ dialog::backdrop,#modal.quick::backdrop,#storageSetup::backdrop{backdrop-filter:
  <details name="helpAccordion">
   <summary>弹窗、右键与本地存储</summary>
   <div class="helpList">
+   <div class="helpRow"><span class="helpKey">点击子任务 / 快速任务</span><span class="helpDesc">右侧打开「信息 / 进展」面板，可调整体进度、记录进展并粘贴附图</span></div>
    <div class="helpRow"><span class="helpKey">双击弹窗外空白</span><span class="helpDesc">快速关闭弹窗或右侧面板（单击防误关）</span></div>
    <div class="helpRow"><span class="helpKey">右键点击条目</span><span class="helpDesc">快捷切换状态、编辑、恢复或删除</span></div>
    <div class="helpRow"><span class="helpKey">鼠标划选文字</span><span class="helpDesc">支持直接选中任务或归档名称复制</span></div>
@@ -701,6 +770,7 @@ dialog::backdrop,#modal.quick::backdrop,#storageSetup::backdrop{backdrop-filter:
 </dialog>
 <dialog id="notice"><p></p><div class="row"><button id="cancelNotice">取消</button><button id="okNotice" class="primary">确定</button></div></dialog>
 <dialog id="jumpModal" aria-label="跳转到指定日期"></dialog>
+<dialog id="imgViewer" aria-label="图片预览"><div class="row" style="margin-bottom:8px"><strong style="font-size:14px">图片预览</strong><button type="button" aria-label="关闭" onclick="$('imgViewer').close()">✕</button></div><img id="imgViewerPic" alt="进展附图"></dialog>
 <script>
 const $=id=>document.getElementById(id),now=()=>new Date(),pad=n=>String(n).padStart(2,'0'),key=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'),date=s=>new Date(s+'T12:00:00'),add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),uid=()=>crypto.randomUUID()
 const states=['待处理','进行中','已完成'],week=[...'一二三四五六日'],storage='projectCalendar.v1'
@@ -712,7 +782,8 @@ function normalizeColors(data){
  if(!Array.isArray(data.q))data.q=[]
  return data
 }
-function valid(x){return Array.isArray(x?.p)&&x.p.every(p=>(p.completedAt==null||Number.isFinite(p.completedAt))&&(!p.start||typeof p.start==='string'&&key(date(p.start))===p.start)&&typeof p.name==='string'&&/^[\w-]+$/.test(p.id)&&typeof p.id==='string'&&/^#[a-f0-9]{6}$/i.test(p.color))&&Array.isArray(x.t)&&x.t.every(t=>typeof t.title==='string'&&(!t.time||typeof t.time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t.time))&&(!t.end||typeof t.end==='string'&&key(date(t.end))===t.end&&t.end>=t.day)&&(!t.until||typeof t.until==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t.until))&&typeof t.note==='string'&&typeof t.id==='string'&&/^[\w-]+$/.test(t.id)&&x.p.some(p=>p.id===t.p)&&[0,1,2].includes(t.status)&&typeof t.day==='string'&&key(date(t.day))===t.day)&&(x.q==null||(Array.isArray(x.q)&&x.q.every(q=>typeof q.id==='string'&&/^[\w-]+$/.test(q.id)&&typeof q.title==='string'&&typeof q.day==='string'&&key(date(q.day))===q.day&&typeof q.done==='boolean'&&(q.note==null||typeof q.note==='string')&&(q.createdAt==null||Number.isFinite(q.createdAt))&&(q.completedAt==null||Number.isFinite(q.completedAt)))))&&[x.p,x.t,x.q||[]].every(a=>new Set(a.map(v=>v.id)).size===a.length)}
+function validLogs(logs){return logs==null||(Array.isArray(logs)&&logs.every(l=>l&&typeof l.id==='string'&&typeof l.text==='string'&&Number.isFinite(l.at)&&(l.kind==null||typeof l.kind==='string')&&(l.timeLabel==null||typeof l.timeLabel==='string')&&(l.images==null||(Array.isArray(l.images)&&l.images.every(s=>typeof s==='string')))))}
+function valid(x){return Array.isArray(x?.p)&&x.p.every(p=>(p.completedAt==null||Number.isFinite(p.completedAt))&&(!p.start||typeof p.start==='string'&&key(date(p.start))===p.start)&&typeof p.name==='string'&&/^[\w-]+$/.test(p.id)&&typeof p.id==='string'&&/^#[a-f0-9]{6}$/i.test(p.color))&&Array.isArray(x.t)&&x.t.every(t=>typeof t.title==='string'&&(!t.time||typeof t.time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t.time))&&(!t.end||typeof t.end==='string'&&key(date(t.end))===t.end&&t.end>=t.day)&&(!t.until||typeof t.until==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t.until))&&typeof t.note==='string'&&typeof t.id==='string'&&/^[\w-]+$/.test(t.id)&&x.p.some(p=>p.id===t.p)&&[0,1,2].includes(t.status)&&typeof t.day==='string'&&key(date(t.day))===t.day&&(t.progress==null||(Number.isFinite(t.progress)&&t.progress>=0&&t.progress<=100))&&validLogs(t.logs))&&(x.q==null||(Array.isArray(x.q)&&x.q.every(q=>typeof q.id==='string'&&/^[\w-]+$/.test(q.id)&&typeof q.title==='string'&&typeof q.day==='string'&&key(date(q.day))===q.day&&typeof q.done==='boolean'&&(q.note==null||typeof q.note==='string')&&(q.createdAt==null||Number.isFinite(q.createdAt))&&(q.completedAt==null||Number.isFinite(q.completedAt))&&(q.progress==null||(Number.isFinite(q.progress)&&q.progress>=0&&q.progress<=100))&&validLogs(q.logs))))&&[x.p,x.t,x.q||[]].every(a=>new Set(a.map(v=>v.id)).size===a.length)}
 const migratedKey=storage+'.fileOnly.'+location.pathname
 let freshPage=true,legacyConflict=null,unsaved=false
 try{
@@ -800,7 +871,7 @@ function move(n){if(!mode)return go(add(focusDay,n*15));if(mode===3){view.scroll
 const getP=id=>db.p.find(p=>p.id===id),getT=id=>db.t.find(t=>t.id===id),getQ=id=>(db.q||=[]).find(x=>x.id===id)
 function taskClass(t){return ["","active","finished"][t.status]}
 function quickItemsForDay(day,q=''){
- return (db.q||[]).filter(item=>item.day===day&&(!q||(item.title+' '+(item.note||'')).toLowerCase().includes(q)))
+ return (db.q||[]).filter(item=>item.day===day&&(!q||(item.title+' '+(item.note||'')+' '+(item.logs||[]).map(l=>l.text).join(' ')).toLowerCase().includes(q)))
 }
 let quickDragId=null
 function clearQuickDropUI(){
@@ -951,8 +1022,8 @@ function toggleQuickTask(id){
  const item=getQ(id)
  if(!item)return
  item.done=!item.done
- if(item.done){item.completedAt=Date.now();archiveOpen=true;archiveQuickOpen=true}
- else delete item.completedAt
+ if(item.done){item.completedAt=Date.now();item.progress=100;archiveOpen=true;archiveQuickOpen=true}
+ else{delete item.completedAt;if(item.progress===100)item.progress=0}
  save()
 }
 function removeQuickTask(id){
@@ -1002,9 +1073,10 @@ ${metaLines.length?'<div class="quickMetaBox">'+metaLines.map(line=>'<span>'+esc
 }
 function hasTextSelection(){return !!window.getSelection?.().toString().trim()}
 function quickItemHtml(item){
+ const logN=(item.logs||[]).length
  return `<div class="quickItem ${item.done?'done':''}" draggable="true" data-quick-id="${item.id}" ondragstart="onQuickDragStart(event,'${item.id}')" ondragend="onQuickDragEnd()" ondragover="onQuickItemDragOver(event,'${item.id}')" ondrop="onQuickItemDrop(event,'${item.day}','${item.id}')" onclick="event.stopPropagation()">
   <button type="button" class="quickCheck" draggable="false" aria-label="${item.done?'取消完成':'完成'} ${esc(item.title)}" aria-pressed="${item.done}" onclick="event.stopPropagation();toggleQuickTask('${item.id}')">${item.done?'✓':''}</button>
-  <span class="quickText" role="button" tabindex="0" onclick="event.stopPropagation();if(!hasTextSelection())openQuickModal('${item.id}',this)">${esc(item.title)}${item.note?'<span class="quickNoteDot" title="'+esc(item.note)+'">📝</span>':''}</span>
+  <span class="quickText" role="button" tabindex="0" onclick="event.stopPropagation();if(!hasTextSelection())openTaskDrawer('quick','${item.id}')">${esc(item.title)}${logN?'<span class="tdProgBadge" title="'+logN+' 条进展">·'+logN+'</span>':''}${item.note?'<span class="quickNoteDot" title="'+esc(item.note)+'">📝</span>':''}</span>
  </div>`
 }
 const viewShortcuts=[...document.querySelectorAll('header .todayBtn, header nav button')]
@@ -1158,12 +1230,12 @@ function dayAgenda(tasks,q){
    const range=t.time||t.until?start(t)+(end?' – '+end:''):'全天'
    return `<article data-id="${t.id}" style="--c:${p.color}"><time>${esc(range)}</time>
     <button class="check" aria-label="完成 ${esc(t.title)}" aria-pressed="${done}" onclick="toggleTask('${t.id}')">${done?'✓':''}</button>
-    <span class="subject" role="button" tabindex="0" onclick="if(!hasTextSelection())edit('${t.id}')">${esc(t.title)}</span>${stateBadge(t)}${owner(p)}</article>`
+    <span class="subject" role="button" tabindex="0" onclick="if(!hasTextSelection())openTaskDrawer('task','${t.id}')">${esc(t.title)}</span>${stateBadge(t)}${owner(p)}</article>`
   }).join('')
  }
  const quickRows=quickList.map(item=>`<article class="quickAgendaItem" draggable="true" data-quick-id="${item.id}" style="--c:#0ea5a4" ondragstart="onQuickDragStart(event,'${item.id}')" ondragend="onQuickDragEnd()" ondragover="onQuickItemDragOver(event,'${item.id}')" ondrop="onQuickItemDrop(event,'${d}','${item.id}')"><time>≤10分钟</time>
   <button class="check" draggable="false" aria-label="完成 ${esc(item.title)}" aria-pressed="${item.done}" onclick="toggleQuickTask('${item.id}')">${item.done?'✓':''}</button>
-  <span class="subject" role="button" tabindex="0" onclick="if(!hasTextSelection())openQuickModal('${item.id}',this)">${esc(item.title)}</span><span class="quickBadge">快速任务</span></article>`).join('')
+  <span class="subject" role="button" tabindex="0" onclick="if(!hasTextSelection())openTaskDrawer('quick','${item.id}')">${esc(item.title)}</span><span class="quickBadge">快速任务</span></article>`).join('')
  const quickSection=`<h2>⚡ 快速任务 · ${quickList.length}</h2>
   <form class="quickAddInline" onsubmit="event.preventDefault();const inp=this.querySelector('input');if(addQuickTask(inp.value,'${d}'))inp.value=''">
    <input type="text" autocomplete="off" placeholder="快速记一条 10 分钟内小事（如：名片设计），回车添加" aria-label="添加快速任务">
@@ -1190,7 +1262,7 @@ let y=focusDay.getFullYear(),m=focusDay.getMonth(),days=Array.from({length:new D
 
 $('heading').innerHTML=y+'年 <span>'+(m+1)+'月</span>'
 
-let q=$('search').value.trim().toLowerCase(),tasks=db.t.filter(t=>[t.title,t.note,getP(t.p).name].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.day+(a.time||'')).localeCompare(b.day+(b.time||'')))
+let q=$('search').value.trim().toLowerCase(),tasks=db.t.filter(t=>[t.title,t.note,getP(t.p).name,...(t.logs||[]).map(l=>l.text)].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.day+(a.time||'')).localeCompare(b.day+(b.time||'')))
 document.querySelector('.todayBtn').setAttribute('aria-pressed',String(mode===3&&key(focusDay)===key(now())))
 if(mode===3)dayAgenda(tasks,q)
 else if(mode)calendar(days,tasks,q)
@@ -1281,6 +1353,7 @@ document.addEventListener('contextmenu',e=>{
   if(!qItem)return
   e.preventDefault();hideTaskHover();clearTimeout(clickTimer)
   const actions=[
+   ['查看 / 记录进展',()=>openTaskDrawer('quick',qItem.id,'progress')],
    [qItem.done?'标为未完成':'标为已完成',()=>toggleQuickTask(qItem.id)],
    ['编辑快速任务',()=>openQuickModal(qItem.id,qEl)],
    ['删除快速任务',()=>removeQuickTask(qItem.id)]
@@ -1314,6 +1387,7 @@ document.addEventListener('contextmenu',e=>{
  clearTimeout(clickTimer)
  const day=el.closest('[data-day]')?.dataset.day||key(focusDay)
  const actions=task?[
+  ['查看 / 记录进展',()=>openTaskDrawer('task',task.id,'progress')],
   ['编辑子任务',()=>edit(task.id)],
   ['复制子任务',()=>copyTask(task)],
   ...states.map((label,index)=>[label,()=>{applyStatus(task,index);save()},task.status===index]),
@@ -1642,19 +1716,247 @@ function toggleProjectRow(id){
  render()
 }
 const panel=$('projectPanel')
+const LOG_KINDS=[['progress','进展记录'],['revision','修改建议'],['waiting','等待记录']]
+let drawerTarget=null,drawerTab='progress',drawerFilter='all',logComposerOpen=false,editingLogId=null,draftLogKind='progress',draftLogImages=[]
 function openQuickPanel(day=key(focusDay)){
+ drawerTarget=null
  selectedProject='__quick__';panelDay=day
+ panel.classList.remove('taskDrawer')
  refreshPanel()
  if(!panel.open)panel.showModal()
  panel.scrollTop=0
 }
 function details(id,day=key(focusDay)){
+ drawerTarget=null
  selectedProject=id;panelDay=day
+ panel.classList.remove('taskDrawer')
  refreshPanel()
  if(!panel.open)panel.showModal()
  panel.scrollTop=0
 }
+function openTaskDrawer(kind,id,tab='progress'){
+ const item=kind==='quick'?getQ(id):getT(id)
+ if(!item)return
+ selectedProject=null
+ drawerTarget={kind,id}
+ drawerTab=tab
+ drawerFilter='all'
+ logComposerOpen=false
+ editingLogId=null
+ draftLogKind='progress'
+ draftLogImages=[]
+ panel.classList.add('taskDrawer')
+ refreshPanel()
+ if(!panel.open)panel.showModal()
+ panel.scrollTop=0
+}
+function getDrawerItem(){
+ if(!drawerTarget)return null
+ return drawerTarget.kind==='quick'?getQ(drawerTarget.id):getT(drawerTarget.id)
+}
+function effectiveProgress(kind,item){
+ if(Number.isFinite(item.progress))return item.progress
+ if(kind==='quick')return item.done?100:0
+ return item.status===2?100:item.status===1?40:0
+}
+function setDrawerProgress(val){
+ const item=getDrawerItem()
+ if(!item)return
+ item.progress=val
+ if(drawerTarget.kind==='quick'){
+  if(val===100&&!item.done){item.done=true;item.completedAt=Date.now();archiveOpen=true;archiveQuickOpen=true}
+  else if(val<100&&item.done){item.done=false;delete item.completedAt}
+ }else{
+  if(val===100)applyStatus(item,2)
+  else if(val>0)applyStatus(item,1)
+  else applyStatus(item,0)
+ }
+ save()
+}
+function shortLogTime(ts=Date.now()){
+ const d=new Date(ts)
+ return pad(d.getMonth()+1)+'/'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())
+}
+function openLogComposer(logId=null){
+ editingLogId=logId
+ logComposerOpen=true
+ const item=getDrawerItem()
+ const existing=logId?(item?.logs||[]).find(l=>l.id===logId):null
+ draftLogKind=existing?.kind||(drawerFilter==='all'?'progress':drawerFilter)
+ draftLogImages=existing?.images?[...existing.images]:[]
+ refreshPanel()
+ requestAnimationFrame(()=>panel.querySelector('#logTextInp')?.focus())
+}
+function closeLogComposer(){
+ logComposerOpen=false;editingLogId=null;draftLogImages=[]
+ refreshPanel()
+}
+function compressImageFile(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader()
+  reader.onerror=()=>reject(new Error('读取图片失败'))
+  reader.onload=()=>{
+   const img=new Image()
+   img.onerror=()=>reject(new Error('解析图片失败'))
+   img.onload=()=>{
+    const maxSide=960
+    let w=img.width,h=img.height
+    if(w>maxSide||h>maxSide){
+     const scale=maxSide/Math.max(w,h)
+     w=Math.round(w*scale);h=Math.round(h*scale)
+    }
+    const c=document.createElement('canvas')
+    c.width=w;c.height=h
+    c.getContext('2d').drawImage(img,0,0,w,h)
+    resolve(c.toDataURL('image/jpeg',0.78))
+   }
+   img.src=reader.result
+  }
+  reader.readAsDataURL(file)
+ })
+}
+async function attachLogFiles(files){
+ const list=[...files].filter(f=>f.type.startsWith('image/'))
+ for(const f of list){
+  if(draftLogImages.length>=4)break
+  try{
+   const url=await compressImageFile(f)
+   draftLogImages.push(url)
+  }catch{}
+ }
+ renderDraftThumbs()
+}
+function renderDraftThumbs(){
+ const box=panel.querySelector('#draftThumbs')
+ if(!box)return
+ box.innerHTML=draftLogImages.map((src,idx)=>`<div class="logThumbWrap"><img src="${src}" alt="附图" onclick="previewLogImage(this.src)"><button type="button" class="logThumbDel" aria-label="移除图片" onclick="draftLogImages.splice(${idx},1);renderDraftThumbs()">✕</button></div>`).join('')
+}
+function previewLogImage(src){
+ $('imgViewerPic').src=src
+ if(!$('imgViewer').open)$('imgViewer').showModal()
+}
+function submitLogForm(form){
+ const item=getDrawerItem()
+ if(!item)return
+ const text=(form.elements.text?.value||'').trim()
+ const timeLabel=(form.elements.timeLabel?.value||'').trim()
+ if(!text&&!draftLogImages.length){form.elements.text?.focus();return}
+ if(!Array.isArray(item.logs))item.logs=[]
+ if(editingLogId){
+  const target=item.logs.find(l=>l.id===editingLogId)
+  if(target){
+   target.kind=draftLogKind
+   target.text=text
+   target.timeLabel=timeLabel||target.timeLabel||shortLogTime(target.at)
+   target.images=draftLogImages.length?[...draftLogImages]:undefined
+  }
+ }else{
+  const nowTs=Date.now()
+  item.logs.unshift({
+   id:uid(),
+   kind:draftLogKind,
+   text,
+   at:nowTs,
+   timeLabel:timeLabel||shortLogTime(nowTs),
+   ...(draftLogImages.length?{images:[...draftLogImages]}:{})
+  })
+ }
+ logComposerOpen=false;editingLogId=null;draftLogImages=[]
+ save()
+}
+function deleteLogEntry(logId){
+ const item=getDrawerItem()
+ if(!item||!Array.isArray(item.logs))return
+ item.logs=item.logs.filter(l=>l.id!==logId)
+ save()
+}
+function renderTaskDrawer(){
+ const item=getDrawerItem()
+ if(!item){drawerTarget=null;panel.classList.remove('taskDrawer');panel.close();return}
+ const isQuick=drawerTarget.kind==='quick'
+ const p=isQuick?null:getP(item.p)
+ const prog=effectiveProgress(drawerTarget.kind,item)
+ const allLogs=(item.logs||[]).slice().sort((a,b)=>(b.at||0)-(a.at||0))
+ const filtered=drawerFilter==='all'?allLogs:allLogs.filter(l=>(l.kind||'progress')===drawerFilter)
+ const pos=panel.scrollTop
+ const metaText=isQuick
+  ?`${item.day.slice(5)} · 快速任务 · ${item.done?'已完成':'待办'}`
+  :`${item.day.slice(5)}${item.time?' '+item.time:''}${p?' · '+p.name:''} · ${states[item.status]}`
+ const existingEdit=editingLogId?allLogs.find(l=>l.id===editingLogId):null
+ const composerHtml=logComposerOpen?`<form class="logComposer" onsubmit="event.preventDefault();submitLogForm(this)">
+  <div class="logComposerRow">
+   ${LOG_KINDS.map(([k,label])=>`<button type="button" class="logKindPill ${draftLogKind===k?'active':''}" onclick="draftLogKind='${k}';this.parentElement.querySelectorAll('.logKindPill').forEach(b=>b.classList.toggle('active',b===this))">${label}</button>`).join('')}
+   <input type="text" name="timeLabel" class="logTimeInp" value="${esc(existingEdit?.timeLabel||shortLogTime())}" placeholder="时间，如 12/29 14:30" aria-label="进展时间">
+  </div>
+  <textarea id="logTextInp" name="text" rows="3" placeholder="记录本次修改、进展或等待事项（支持 ⌘V 粘贴截图，⌘Enter 提交）" onpaste="if(event.clipboardData?.files?.length){event.preventDefault();attachLogFiles(event.clipboardData.files)}">${esc(existingEdit?.text||'')}</textarea>
+  <div id="draftThumbs" class="logThumbs">${draftLogImages.map((src,idx)=>`<div class="logThumbWrap"><img src="${src}" alt="附图" onclick="previewLogImage(this.src)"><button type="button" class="logThumbDel" aria-label="移除图片" onclick="draftLogImages.splice(${idx},1);renderDraftThumbs()">✕</button></div>`).join('')}</div>
+  <div class="logComposerFoot">
+   <label class="logImgBtn" style="cursor:pointer">＋ 附图（最多4张）<input type="file" accept="image/*" multiple hidden onchange="attachLogFiles(this.files);this.value=''"></label>
+   <div style="display:flex;gap:6px"><button type="button" onclick="closeLogComposer()">取消</button><button type="submit" class="logSaveBtn">${editingLogId?'保存修改':'保存进展'}</button></div>
+  </div>
+ </form>`:''
+ const progressBody=`
+  <div class="progHead"><span>整体进度</span><strong>${prog}%</strong></div>
+  <div class="progTrack"><i style="width:${prog}%"></i></div>
+  <div class="progSteps">${[0,20,40,60,80,100].map(v=>`<button type="button" class="${prog===v?'active':''}" onclick="setDrawerProgress(${v})">${v}%</button>`).join('')}</div>
+  <div class="logSubTabs" role="tablist">
+   <button type="button" role="tab" aria-selected="${drawerFilter==='all'}" onclick="drawerFilter='all';refreshPanel()">全部 (${allLogs.length})</button>
+   ${LOG_KINDS.map(([k,label])=>{
+    const cnt=allLogs.filter(l=>(l.kind||'progress')===k).length
+    return `<button type="button" role="tab" aria-selected="${drawerFilter===k}" onclick="drawerFilter='${k}';refreshPanel()">${label}${cnt?' ('+cnt+')':''}</button>`
+   }).join('')}
+  </div>
+  <div class="logBar"><span>${drawerFilter==='all'?'全部进展':LOG_KINDS.find(x=>x[0]===drawerFilter)?.[1]||'进展'} · ${filtered.length} 条</span><button type="button" class="addLogBtn" onclick="openLogComposer()">＋ 记录进展</button></div>
+  ${composerHtml}
+  <div class="logTimeline">${filtered.map(l=>{
+   const k=l.kind||'progress',tag=LOG_KINDS.find(x=>x[0]===k)?.[1]||'进展记录'
+   return `<div class="logEntry">
+    <div class="logEntryHead"><span>${esc(l.timeLabel||shortLogTime(l.at))}</span><span class="logTag" data-kind="${esc(k)}">${esc(tag)}</span><div class="logEntryActions"><button type="button" onclick="openLogComposer('${l.id}')">编辑</button><button type="button" onclick="deleteLogEntry('${l.id}')">删除</button></div></div>
+    ${l.text?'<div class="logEntryText">'+esc(l.text)+'</div>':''}
+    ${l.images?.length?'<div class="logThumbs">'+l.images.map(src=>`<div class="logThumbWrap"><img src="${src}" alt="进展附图" onclick="previewLogImage(this.src)"></div>`).join('')+'</div>':''}
+   </div>`
+  }).join('')||'<p class="empty" style="margin:24px 0;text-align:center">还没有进展记录，点右上角「＋ 记录进展」添加第一条</p>'}</div>`
+
+ const infoBody=isQuick?`<form class="tdInfoForm" onsubmit="event.preventDefault();const v=Object.fromEntries(new FormData(this));if(!(v.title||'').trim())return;const cur=getDrawerItem();if(!cur)return;cur.title=v.title.trim();cur.day=v.day||cur.day;cur.note=(v.note||'').trim();save()">
+  <label>快速任务名称<input name="title" required value="${esc(item.title)}"></label>
+  <label>安排日期<input name="day" type="date" value="${esc(item.day)}"></label>
+  <label>备注<textarea name="note" rows="4" placeholder="补充说明、链接或注意事项">${esc(item.note||'')}</textarea></label>
+  <div class="tdMetaCard">
+   <span>安排日期：${esc(item.day)}</span>
+   ${item.createdAt?'<span>创建时间：'+esc(formatTimestamp(item.createdAt))+'</span>':''}
+   ${item.done&&item.completedAt?'<span>完成时间：'+esc(formatTimestamp(item.completedAt))+'</span>':''}
+  </div>
+  <div class="tdInfoActions">
+   <button type="button" class="removeProject" onclick="const id=drawerTarget.id;panel.close();removeQuickTask(id)">删除</button>
+   <div style="display:flex;gap:8px"><button type="button" onclick="toggleQuickTask('${item.id}')">${item.done?'标为未完成':'标为已完成'}</button><button type="submit" class="primary">保存信息</button></div>
+  </div>
+ </form>`:`<form class="tdInfoForm" onsubmit="event.preventDefault();const v=Object.fromEntries(new FormData(this));if(!(v.title||'').trim())return;const cur=getDrawerItem();if(!cur)return;cur.title=v.title.trim();cur.day=v.day||cur.day;cur.end=v.end&&v.end>=cur.day?v.end:cur.day;cur.note=(v.note||'').trim();applyStatus(cur,+v.status);if(+v.status===2)cur.progress=100;save()">
+  <label>子任务名称<input name="title" required value="${esc(item.title)}"></label>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+   <label>开始日期<input name="day" type="date" value="${esc(item.day)}"></label>
+   <label>结束日期<input name="end" type="date" value="${esc(spanEnd(item))}"></label>
+  </div>
+  <label>状态<select name="status" style="background:white;border:1px solid #dfe5e1;border-radius:8px;padding:9px 10px;font-size:14px">${states.map((s,i)=>`<option value="${i}" ${item.status===i?'selected':''}>${s}</option>`).join('')}</select></label>
+  <label>备注<textarea name="note" rows="4" placeholder="补充说明">${esc(item.note||'')}</textarea></label>
+  <div class="tdInfoActions">
+   <button type="button" class="removeProject" onclick="(async()=>{const cur=getDrawerItem();if(cur&&await removeTask(cur)){panel.close();save()}})()">删除子任务</button>
+   <div style="display:flex;gap:8px"><button type="button" onclick="edit('${item.id}')">精确时间编辑</button><button type="submit" class="primary">保存信息</button></div>
+  </div>
+ </form>`
+
+ panel.innerHTML=`<div class="row panelHead">${isQuick?'<button type="button" style="font-size:12px;color:#5d7369;padding:3px 6px" onclick="openQuickPanel()">← 快速任务清单</button>':(p?`<button type="button" style="font-size:12px;color:#5d7369;padding:3px 6px" onclick="details('${p.id}')">← ${esc(p.name)}</button>`:'<span style="font-size:12px;color:#79857e">子任务</span>')}<button aria-label="关闭详情面板" onclick="panel.close()">✕</button></div>
+  <h2 class="tdTitle">${esc(item.title)}</h2>
+  <div class="tdMeta">${esc(metaText)}</div>
+  <div class="tdTabs" role="tablist">
+   <button type="button" role="tab" aria-selected="${drawerTab==='info'}" onclick="drawerTab='info';refreshPanel()">信息</button>
+   <button type="button" role="tab" aria-selected="${drawerTab==='progress'}" onclick="drawerTab='progress';refreshPanel()">进展${allLogs.length?' · '+allLogs.length:''}</button>
+  </div>
+  ${drawerTab==='progress'?progressBody:infoBody}`
+ panel.scrollTop=pos
+}
 function refreshPanel(){
+ if(drawerTarget){renderTaskDrawer();return}
+ panel.classList.remove('taskDrawer')
  if(selectedProject==='__quick__'){
   const all=(db.q||[]).slice().sort((a,b)=>a.done!==b.done?(a.done?1:-1):(a.day.localeCompare(b.day)))
   const todo=all.filter(x=>!x.done),done=all.filter(x=>x.done).sort((a,b)=>(b.completedAt||0)-(a.completedAt||0))
@@ -1701,7 +2003,8 @@ function refreshPanel(){
 }
 function applyStatus(t,status){
  if(t.status===status)return
- if(status===2)t.beforeDone=t.status
+ if(status===2){t.beforeDone=t.status;t.progress=100}
+ else if(t.progress===100)t.progress=status===1?40:0
  t.status=status
  t.demo=false
 }
@@ -1732,7 +2035,7 @@ function completedList(q){
  </div>
  <div class="archiveGroup">
   <button class="archiveSubTitle" aria-expanded="${archiveQuickOpen}" onclick="archiveQuickOpen=!archiveQuickOpen;render()"><span>${archiveQuickOpen?'▾':'▸'}　⚡ 快速任务　<small>${qDone.length}</small></span></button>
-  ${archiveQuickOpen?(qDone.map(item=>`<div class="archivedQuickRow" draggable="true" data-quick-id="${item.id}" ondragstart="onQuickDragStart(event,'${item.id}',true)" ondragend="onQuickDragEnd()"><span class="archivedQuickMark" title="按住拖回上方日期可恢复">✓</span><div class="archivedQuickInfo" role="button" tabindex="0" onclick="if(!hasTextSelection())openQuickModal('${item.id}',this)"><b>${esc(item.title)}</b>${item.note?'<span class="noteHint">📝</span>':''}</div></div>`).join('')||'<div class="archiveEmpty">暂无已完成的快速任务</div>'):''}
+  ${archiveQuickOpen?(qDone.map(item=>`<div class="archivedQuickRow" draggable="true" data-quick-id="${item.id}" ondragstart="onQuickDragStart(event,'${item.id}',true)" ondragend="onQuickDragEnd()"><span class="archivedQuickMark" title="按住拖回上方日期可恢复">✓</span><div class="archivedQuickInfo" role="button" tabindex="0" onclick="if(!hasTextSelection())openTaskDrawer('quick','${item.id}')"><b>${esc(item.title)}</b>${(item.logs||[]).length?'<span class="tdProgBadge">·'+item.logs.length+'</span>':''}${item.note?'<span class="noteHint">📝</span>':''}</div></div>`).join('')||'<div class="archiveEmpty">暂无已完成的快速任务</div>'):''}
  </div></div>`:''}</section>`
 }
 function projectTarget(e,g){
@@ -2074,7 +2377,7 @@ let clickTimer
 function inspectTask(e,el){
 e.stopPropagation();clearTimeout(clickTimer)
 if(e.detail>1){edit(el.dataset.id);return}
-clickTimer=setTimeout(()=>preview(el.dataset.id,el),e.detail?270:0)
+clickTimer=setTimeout(()=>openTaskDrawer('task',el.dataset.id,'progress'),e.detail?210:0)
 }
 function workSpan(){return mode?1440:1020}
 function scaleMinute(time){return Math.max(0,minuteValue(time)-(1440-workSpan()))}
@@ -2084,8 +2387,8 @@ function fractions(t,first,last){
  return [left,right]
 }
 function chip(t,day,bar){
-let p=getP(t.p),first=day===t.day,last=bar.end===visibleEnd(t)
-return `<button class="chip ${taskClass(t)} ${first?'':'continues'} ${last?'':'extends'}" data-id="${t.id}" style="${barStyle(t,day,bar)}" aria-label="${esc(p.name+' · '+t.title+' · '+schedule(t))}" onclick="inspectTask(event,this)">${first?'<i data-edge="start"></i>':''}${esc(t.title)}${last?'<i data-edge="end"></i>':''}</button>`
+let p=getP(t.p),first=day===t.day,last=bar.end===visibleEnd(t),logN=(t.logs||[]).length
+return `<button class="chip ${taskClass(t)} ${first?'':'continues'} ${last?'':'extends'}" data-id="${t.id}" style="${barStyle(t,day,bar)}" aria-label="${esc(p.name+' · '+t.title+' · '+schedule(t))}" onclick="inspectTask(event,this)">${first?'<i data-edge="start"></i>':''}${esc(t.title)}${last&&logN?'<span class="tdProgBadge" title="'+logN+' 条进展">·'+logN+'</span>':''}${last?'<i data-edge="end"></i>':''}</button>`
 }
 const hoverCard=$('taskHover')
 let hoverTimer
@@ -2120,8 +2423,10 @@ view.addEventListener('pointerover',e=>{
   const list=summaryTasks.get(el.dataset.summary),t=list?.[0]||getT(el.dataset.id)
   if(!t||!el.isConnected||drag||!el.matches(':hover')||document.querySelector('dialog[open]'))return
   const p=getP(t.p),r=el.getBoundingClientRect()
+  const latestLog=(t.logs||[])[0]
+  const progVal=effectiveProgress('task',t)
   hoverCard.style.setProperty('--accent',p.color)
-  hoverCard.innerHTML=`<div class="context">${esc(p.name)} · ${states[t.status]}</div><strong>${esc(t.title)}</strong><div>${esc(schedule(t))}</div>${t.note?'<p>'+esc(t.note)+'</p>':''}`
+  hoverCard.innerHTML=`<div class="context">${esc(p.name)} · ${states[t.status]}${progVal?' · '+progVal+'%':''}</div><strong>${esc(t.title)}</strong><div>${esc(schedule(t))}</div>${t.note?'<p>'+esc(t.note)+'</p>':''}${latestLog?'<p style="color:#48695a;font-size:12px">最新进展（'+esc(latestLog.timeLabel||shortLogTime(latestLog.at))+'）：'+esc(latestLog.text.slice(0,60))+(latestLog.text.length>60?'…':'')+'</p>':''}`
   if(list)hoverCard.innerHTML=`<div class="context">${esc(p.name)} · ${list.length} 项子任务</div>${list.slice(0,4).map(item=>`<strong>${esc(item.title)}</strong><div>${esc(schedule(item))} · ${states[item.status]}</div>${item.note?'<p>'+esc(item.note)+'</p>':''}`).join('')}<small>点击${expanded.has(p.id)?'收起':'展开'}子任务</small>`
   hoverCard.hidden=false
   let w=hoverCard.offsetWidth,h=hoverCard.offsetHeight
