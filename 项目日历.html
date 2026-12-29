@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.1.0"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.1.1"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#26262b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:flex;height:100dvh;--red:#ee4345;--line:#e6e6ea}button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:8px;padding:7px 10px;min-width:0}button{cursor:pointer;white-space:nowrap}button:hover{background:#00000009}aside{background:#f5f5f7;width:235px;flex:none;padding:22px 17px;display:flex;flex-direction:column;overflow:auto;border-right:1px solid var(--line)}header,.row{display:flex;align-items:center;gap:6px}.row{justify-content:space-between}strong{font-size:19px}.logo{background:white;border-radius:9px;box-shadow:0 1px 5px #0002;border-top:7px solid var(--red);width:31px;text-align:center;line-height:24px;margin-right:5px}main{flex:1;min-width:0;display:flex;flex-direction:column}header{padding:17px 24px;border-bottom:1px solid var(--line)}input,select,textarea{background:#eeeef1}.box{background:white;box-shadow:0 1px 4px #0002}.primary,.primary:hover{background:var(--red);color:white}.primary:hover{filter:brightness(.95)}#search{margin-left:auto;width:clamp(80px,17vw,230px);background:#f4f4f6}.toolbar{padding:20px 25px}h1{font-size:29px;margin:0;letter-spacing:-1px}h1 span{font-weight:400;color:#777780}.arrow{font-size:22px;line-height:18px}hr{border:0;border-top:1px solid #dddde2;width:100%}small{color:#84848d;font-size:12px}.project{display:flex;align-items:center;gap:7px;padding:3px 0}.project label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.project input{width:16px;height:16px;flex:none;cursor:pointer}.project button{padding:5px;color:#888}.foot{margin-top:auto;padding-top:25px}.foot button{font-size:13px;color:#64646b}#view{flex:1;overflow:auto}.drop{background:#fff4f1!important}dialog{border:0;border-radius:18px;width:min(420px,94vw);padding:23px;box-shadow:0 16px 70px #0003;color:inherit}dialog::backdrop{background:#20203040}form{display:grid;gap:14px}form label{display:grid;gap:6px;color:#64646b;font-size:13px}form input,select,textarea{width:100%;font-size:15px;padding:10px;color:#222;background:#f5f5f7}textarea{resize:vertical}.menu{display:none}.danger{color:var(--red)}#hint{font-size:12px;color:#888;padding:9px 21px;border-top:1px solid var(--line)}
 @media(max-width:850px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:2;box-shadow:5px 0 30px #0002}.show,.menu{display:flex}header,.toolbar{padding:12px 8px}h1{font-size:21px}.wide{display:none}.menu{padding:6px}#hint{padding:8px}.arrow{padding:7px}}
@@ -470,20 +470,35 @@ header .todayBtn::after,header nav button::after{content:attr(aria-keyshortcuts)
 header .todayBtn[aria-pressed=true]::after,header nav button[aria-pressed=true]::after{opacity:.48}
 @media(max-width:600px){header .todayBtn::after,header nav button::after{margin-left:3px;font-size:10px}}
 /* 快速任务（10分钟内清单） */
-.sheet tr.quickRow td{background:#fcfdff;height:auto;min-height:66px;vertical-align:top;padding:8px 5px 18px}
-.sheet tr.quickRow td.weekend{background:#f7f9fc}
-.sheet tr.quickRow td.current{background:#fff8f8}
-.sheet tr.quickRow td.pin{background:#f8fbff;vertical-align:middle;padding:10px 11px}
-.sheet tr.quickRow .plaque{border-left:none;border:1px solid #d9efef;background:#f3fbfb;border-radius:8px;cursor:pointer}
-.sheet tr.quickRow .plaque b{color:#0f5e62}
-.sheet tr.quickRow .plaque small{color:#4d7a7d}
+.sheet tr.quickRow td,.sheet tr.quickRow:hover td{background:#f2f7f4;height:auto;min-height:60px;vertical-align:top;padding:8px 5px 18px}
+.sheet tr.quickRow td.weekend,.sheet tr.quickRow:hover td.weekend{background:#edf4f0}
+.sheet tr.quickRow td.current,.sheet tr.quickRow:hover td.current{background:#eaf3ee;box-shadow:inset 1px 0 #cfe2d7,inset -1px 0 #cfe2d7}
+.sheet tr.quickRow td[data-day]:hover{background:#e6f0ea!important}
+.sheet tr.quickRow td[data-day]:hover:after,.sheet tr.quickRow td[data-day]:has(.quickItem):hover:after{color:#558b72}
+.sheet tr.quickRow td.pin,.sheet tr.quickRow:hover td.pin{background:#f2f7f4;vertical-align:middle;padding:8px 10px 8px 12px}
+.sheet tr.quickRow.collapsed td{min-height:0;height:38px;vertical-align:middle;padding:4px 5px}
+.sheet tr.quickRow.collapsed td.pin{padding:4px 10px 4px 12px}
+.sheet tr.quickRow.collapsed td[data-day]:hover:after{display:none}
+.quickHeadRow{display:flex;align-items:center;gap:4px;min-width:0}
+.quickFoldBtn{flex:none;width:24px;height:24px;padding:0;border-radius:6px;color:#4f7363;display:grid;place-items:center;font-size:12px}
+.quickFoldBtn:hover{background:#dceae2;color:#2c4d3e}
+.quickTitleBtn{flex:1;min-width:0;text-align:left;padding:4px 6px;border-radius:7px;background:transparent;white-space:normal}
+.quickTitleBtn:hover{background:#e4efe8}
+.quickTitleBtn b{display:block;font-size:14px;font-weight:600;color:#2e5242;line-height:1.35}
+.quickTitleBtn small{display:block;margin-top:2px;font-size:11.5px;color:#628273;line-height:1.35}
+.sheet tr.quickRow.collapsed .quickTitleBtn{display:flex;align-items:center;gap:7px;padding:3px 6px}
+.sheet tr.quickRow.collapsed .quickTitleBtn b{font-size:13px}
+.sheet tr.quickRow.collapsed .quickTitleBtn small{margin-top:0;font-size:11px;white-space:nowrap}
+.quickDotCount{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#dfece5;color:#35634f;font-size:11px;font-weight:600}
+.quickDotCount.allDone{background:#e6ece9;color:#788f84;font-weight:500}
+.quickDotCount:hover{background:#cfe2d8}
 .quickCellList{display:flex;flex-direction:column;gap:4px;text-align:left}
-.quickItem{display:flex;align-items:flex-start;gap:5px;padding:3px 5px;border-radius:6px;background:white;border:1px solid #d9efef;font-size:12px;line-height:1.35;color:#1f3b40;transition:background .12s,border-color .12s}
-.quickItem:hover{background:#f0fafa;border-color:#9bd7d7}
-.quickItem.done{background:#f5f7f8;border-color:#e5e8ec;color:#8a929e}
-.quickItem.done .quickText{text-decoration:line-through;color:#8a929e}
-.quickCheck{flex:none;width:14px;height:14px;margin-top:1px;border-radius:50%;border:1.5px solid #0ea5a4;background:white;color:white;padding:0;display:grid;place-items:center;font-size:10px;line-height:1}
-.quickCheck[aria-pressed=true]{background:#0ea5a4;border-color:#0ea5a4}
+.quickItem{display:flex;align-items:flex-start;gap:5px;padding:3px 5px;border-radius:6px;background:rgba(255,255,255,.86);border:1px solid #d5e5dc;font-size:12px;line-height:1.35;color:#244236;transition:background .12s,border-color .12s}
+.quickItem:hover{background:white;border-color:#a3c8b6}
+.quickItem.done{background:rgba(255,255,255,.55);border-color:#dde6e1;color:#8a9690}
+.quickItem.done .quickText{text-decoration:line-through;color:#8a9690}
+.quickCheck{flex:none;width:14px;height:14px;margin-top:1px;border-radius:50%;border:1.5px solid #599479;background:white;color:white;padding:0;display:grid;place-items:center;font-size:10px;line-height:1}
+.quickCheck[aria-pressed=true]{background:#599479;border-color:#599479}
 .quickText{flex:1;min-width:0;text-align:left;padding:0;font-size:12px;line-height:1.35;color:inherit;white-space:normal;overflow-wrap:anywhere}
 .quickText:hover{background:none}
 .quickNoteDot{display:inline-block;margin-left:3px;font-size:10px;opacity:.55}
@@ -1093,6 +1108,13 @@ view.scrollLeft=Math.max(0,index-Math.floor((view.clientWidth-left)/width/2))*wi
 if(id)el.scrollIntoView({block:'nearest',inline:'nearest'})
 }
 let selectedProject=null,panelDay,archiveOpen=true,archiveProjectsOpen=true,archiveQuickOpen=true,projectDrag=null
+const quickRowKey=storage+'.quickRowOpen'
+let quickRowOpen=(()=>{try{return localStorage.getItem(quickRowKey)!=='0'}catch{return true}})()
+function toggleQuickRow(){
+ quickRowOpen=!quickRowOpen
+ try{localStorage.setItem(quickRowKey,quickRowOpen?'1':'0')}catch{}
+ render()
+}
 const panel=$('projectPanel')
 function openQuickPanel(day=key(focusDay)){
  selectedProject='__quick__';panelDay=day
@@ -1248,8 +1270,13 @@ const bars=taskBars(tasks,firstDay,lastDay,true)
 let ps=db.p.filter(p=>!p.completedAt&&(!q||p.name.toLowerCase().includes(q)||tasks.some(t=>t.p===p.id&&t.day<=lastDay&&spanEnd(t)>=firstDay)))
 let cls=d=>key(d)===today?'current':(d.getDay()===0||d.getDay()===6?'weekend':'')
 const qAll=db.q||[],qTodoCount=qAll.filter(x=>!x.done).length,qDoneCount=qAll.length-qTodoCount
-const quickRowHtml=`<tr class="quickRow"><td class="pin"><div class="row"><button class="plaque" aria-label="查看快速任务清单" onclick="openQuickPanel()"><b>⚡ 快速任务</b><small>${qTodoCount} 待办 · ${qDoneCount} 完成</small><small>10 分钟内清单 · 按 Q 速记</small></button><div class="tools"><button type="button" class="addButton" aria-label="添加快速任务" onclick="event.stopPropagation();openQuickModal('${today}',this)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 8h12M8 2v12"/></svg></button></div></div></td>${days.map(d=>{
+const quickRowHtml=`<tr class="quickRow ${quickRowOpen?'':'collapsed'}"><td class="pin"><div class="quickHeadRow"><button type="button" class="quickFoldBtn" aria-expanded="${quickRowOpen}" aria-label="${quickRowOpen?'折叠':'展开'}快速任务行" onclick="event.stopPropagation();toggleQuickRow()">${quickRowOpen?'▾':'▸'}</button><button type="button" class="quickTitleBtn" aria-label="查看快速任务清单" onclick="openQuickPanel()"><b>⚡ 快速任务</b><small>${quickRowOpen?(qTodoCount+' 待办 · '+qDoneCount+' 完成'):(qTodoCount+' 待办')}</small></button><div class="tools"><button type="button" class="addButton" aria-label="添加快速任务" onclick="event.stopPropagation();openQuickModal('${today}',this)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 8h12M8 2v12"/></svg></button></div></div></td>${days.map(d=>{
 let day=key(d),items=quickItemsForDay(day,q)
+if(!quickRowOpen){
+ const todoN=items.filter(x=>!x.done).length
+ const badge=items.length?`<button type="button" class="quickDotCount ${todoN?'':'allDone'}" title="${day} 有 ${items.length} 条快速任务，点击展开" onclick="event.stopPropagation();toggleQuickRow()">${todoN||('✓')}</button>`:''
+ return `<td class="${cls(d)}" data-day="${day}" aria-label="快速任务 · ${day} 添加" onclick="openQuickModal('${day}',this)">${badge}</td>`
+}
 return `<td class="${cls(d)}" data-day="${day}" aria-label="快速任务 · ${day} 添加" onclick="openQuickModal('${day}',this)">${items.length?'<div class="quickCellList">'+items.map(quickItemHtml).join('')+'</div>':''}</td>`
 }).join('')}</tr>`
 view.innerHTML=`<table class="sheet" style="--n:${days.length}"><thead><tr><th class="pin">项目 <small style="display:inline">${ps.length}</small></th>${days.map(d=>`<th data-date="${key(d)}" class="${cls(d)}">${d.getDate()}<small>${key(d)===today?'今天':'周'+week[(d.getDay()+6)%7]}</small></th>`).join('')}</tr></thead><tbody>${quickRowHtml}${ps.map(p=>{
