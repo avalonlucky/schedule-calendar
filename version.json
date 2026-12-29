@@ -1,7 +1,7 @@
 {
-  "version": "2.1.3",
-  "notes": "去除所有弹窗阴影与冗余过渡，支持全弹窗 Command/Ctrl + Enter 直接提交并关闭",
+  "version": "2.1.4",
+  "notes": "禁用点击弹窗外空白处自动关闭，防止编辑误操作丢失内容",
   "updatedAt": "2026-12-29",
   "htmlFile": "项目日历.html",
-  "sha256": "3ab5bc01d4b302d51d472d0431a40795eda73df5bb9fb30c0a5946580c69ce63"
+  "sha256": "712ec5326a99f104b25407ec827856c89eef71b3888603f866e3b171c65ea775"
 }
