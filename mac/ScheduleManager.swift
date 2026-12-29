@@ -1034,6 +1034,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var currentPort: UInt16 = BASE_PORT
     private var pendingOpenURLs: [URL] = []
     private var launched = false
+    private var didOpenBrowserOnLaunch = false
     private let headlessMode: Bool
     private let customConfigPath: String?
     private let customPort: UInt16?
@@ -1046,8 +1047,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.cliFilePath = cliFilePath
     }
 
+    private func isAcceptableDataFileURL(_ url: URL) -> Bool {
+        guard url.isFileURL else { return false }
+        let stdPath = (url.path as NSString).standardizingPath
+        if let cfg = customConfigPath, (cfg as NSString).standardizingPath == stdPath {
+            return false
+        }
+        var isDir: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: stdPath, isDirectory: &isDir), !isDir.boolValue else {
+            return false
+        }
+        let ext = url.pathExtension.lowercased()
+        return ext == "schedule" || ext == "json"
+    }
+
     func application(_ application: NSApplication, open urls: [URL]) {
-        guard let first = urls.first(where: { $0.isFileURL }) else { return }
+        guard let first = urls.first(where: { isAcceptableDataFileURL($0) }) else { return }
         if !launched {
             pendingOpenURLs.append(first)
             return
@@ -1057,6 +1072,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func application(_ sender: NSApplication, openFile filename: String) -> Bool {
         let url = URL(fileURLWithPath: filename)
+        guard isAcceptableDataFileURL(url) else { return false }
         if !launched {
             pendingOpenURLs.append(url)
             return true
@@ -1068,12 +1084,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func handleOpenedFile(_ fileURL: URL) {
         guard let sm = storage else { return }
         _ = sm.bindExternalOpenedFile(fileURL)
-        openInBrowser(reloadToken: String(Int(Date().timeIntervalSince1970 * 1000)))
+        didOpenBrowserOnLaunch = true
+        if !headlessMode {
+            openInBrowser(reloadToken: String(Int(Date().timeIntervalSince1970 * 1000)))
+        }
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let preferredPort = customPort ?? BASE_PORT
-        let initialOpenURL: URL? = pendingOpenURLs.last ?? (cliFilePath.map { URL(fileURLWithPath: $0) })
+        let cliURL = cliFilePath.map { URL(fileURLWithPath: $0) }
+        let initialOpenURL: URL? = cliURL ?? pendingOpenURLs.last(where: { isAcceptableDataFileURL($0) })
 
         let appBundleURL = Bundle.main.bundleURL
         let appParentURL = appBundleURL.deletingLastPathComponent()
@@ -1147,7 +1167,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             sm.onStorageChanged = { [weak self] path in
                 self?.updatePathMenu(filePath: path)
             }
-            openInBrowser()
+            // 短暂延迟再打开浏览器，避免通过双击文件冷启动时 application(_:open:) 紧随其后导致打开两个标签页
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { [weak self] in
+                guard let self = self, !self.didOpenBrowserOnLaunch else { return }
+                self.didOpenBrowserOnLaunch = true
+                self.openInBrowser()
+            }
         }
     }
 
@@ -1242,6 +1267,9 @@ let args = CommandLine.arguments
 var i = 1
 while i < args.count {
     switch args[i] {
+    case "-h", "--help":
+        print("Usage: ScheduleManager [--headless] [--port PORT] [--config PATH] [--file FILE]")
+        exit(0)
     case "--headless":
         headless = true
     case "--config":
