@@ -1,7 +1,7 @@
 {
-  "version": "2.2.11",
-  "notes": "记录进展支持回车自动生成与续写无序列表（空项再回车退出，输入框自动增高）",
+  "version": "2.2.12",
+  "notes": "待处理子任务新增进展记录时自动切换为「进行中」状态",
   "updatedAt": "2026-12-29",
   "htmlFile": "项目日历.html",
-  "sha256": "f042e0e3951ff20cb8791239b46ad9809058b45f7cd7cf8fa01395fb7eb67afa"
+  "sha256": "274b7b6406c60b6dd29076a13675ce859d1c0c2cee4fa0dcaf0fa3b1122fb65d"
 }
