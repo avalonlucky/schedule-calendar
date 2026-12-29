@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.1.6"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.1.7"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#26262b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:flex;height:100dvh;--red:#ee4345;--line:#e6e6ea}button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:8px;padding:7px 10px;min-width:0}button{cursor:pointer;white-space:nowrap}button:hover{background:#00000009}aside{background:#f5f5f7;width:235px;flex:none;padding:22px 17px;display:flex;flex-direction:column;overflow:auto;border-right:1px solid var(--line)}header,.row{display:flex;align-items:center;gap:6px}.row{justify-content:space-between}strong{font-size:19px}.logo{background:white;border-radius:9px;box-shadow:0 1px 5px #0002;border-top:7px solid var(--red);width:31px;text-align:center;line-height:24px;margin-right:5px}main{flex:1;min-width:0;display:flex;flex-direction:column}header{padding:17px 24px;border-bottom:1px solid var(--line)}input,select,textarea{background:#eeeef1}.box{background:white;box-shadow:0 1px 4px #0002}.primary,.primary:hover{background:var(--red);color:white}.primary:hover{filter:brightness(.95)}#search{margin-left:auto;width:clamp(80px,17vw,230px);background:#f4f4f6}.toolbar{padding:20px 25px}h1{font-size:29px;margin:0;letter-spacing:-1px}h1 span{font-weight:400;color:#777780}.arrow{font-size:22px;line-height:18px}hr{border:0;border-top:1px solid #dddde2;width:100%}small{color:#84848d;font-size:12px}.project{display:flex;align-items:center;gap:7px;padding:3px 0}.project label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.project input{width:16px;height:16px;flex:none;cursor:pointer}.project button{padding:5px;color:#888}.foot{margin-top:auto;padding-top:25px}.foot button{font-size:13px;color:#64646b}#view{flex:1;overflow:auto}.drop{background:#fff4f1!important}dialog{border:0;border-radius:18px;width:min(420px,94vw);padding:23px;box-shadow:0 16px 70px #0003;color:inherit}dialog::backdrop{background:#20203040}form{display:grid;gap:14px}form label{display:grid;gap:6px;color:#64646b;font-size:13px}form input,select,textarea{width:100%;font-size:15px;padding:10px;color:#222;background:#f5f5f7}textarea{resize:vertical}.menu{display:none}.danger{color:var(--red)}#hint{font-size:12px;color:#888;padding:9px 21px;border-top:1px solid var(--line)}
 @media(max-width:850px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:2;box-shadow:5px 0 30px #0002}.show,.menu{display:flex}header,.toolbar{padding:12px 8px}h1{font-size:21px}.wide{display:none}.menu{padding:6px}#hint{padding:8px}.arrow{padding:7px}}
@@ -488,7 +488,12 @@ header .todayBtn[aria-pressed=true]::after,header nav button[aria-pressed=true]:
 .quickTitleBtn b{display:block;font-size:14px;font-weight:600;color:#2e5242;line-height:1.35}
 .quickTitleBtn small{display:block;margin-top:2px;font-size:11.5px;color:#628273;line-height:1.35}
 .quickCellList{display:flex;flex-direction:column;gap:3px;text-align:left}
-.quickItem{display:flex;align-items:flex-start;gap:5px;padding:2px 3px;border-radius:5px;background:transparent;border:none;font-size:12px;line-height:1.38;color:#244236;transition:background .12s}
+.quickItem{display:flex;align-items:flex-start;gap:5px;padding:2px 3px;border-radius:5px;background:transparent;border:none;font-size:12px;line-height:1.38;color:#244236;cursor:grab;position:relative}
+.quickItem:active{cursor:grabbing}
+.quickItem.quickDragging,.quickAgendaItem.quickDragging,.subRow.quickDragging{opacity:.35}
+.quickDropBefore{box-shadow:inset 0 2px 0 #3f8f6b!important}
+.quickDropAfter{box-shadow:inset 0 -2px 0 #3f8f6b!important}
+.sheet tr.quickRow td.quickDropCell,.calendar .cell.quickDropCell{background:#dfeee6!important;outline:1.5px dashed #559477;outline-offset:-2px}
 .quickItem:hover{background:rgba(72,124,98,.09)}
 .quickItem.done{background:transparent;color:#8a9690}
 .quickItem.done .quickText{text-decoration:line-through;color:#8a9690}
@@ -679,7 +684,85 @@ function move(n){if(!mode&&!fullMonth)return go(add(focusDay,n*15));if(mode===3)
 const getP=id=>db.p.find(p=>p.id===id),getT=id=>db.t.find(t=>t.id===id),getQ=id=>(db.q||=[]).find(x=>x.id===id)
 function taskClass(t){return ["","active","finished"][t.status]}
 function quickItemsForDay(day,q=''){
- return (db.q||[]).filter(item=>item.day===day&&(!q||(item.title+' '+(item.note||'')).toLowerCase().includes(q))).sort((a,b)=>Number(a.done)-Number(b.done))
+ return (db.q||[]).filter(item=>item.day===day&&(!q||(item.title+' '+(item.note||'')).toLowerCase().includes(q)))
+}
+let quickDragId=null
+function clearQuickDropUI(){
+ document.querySelectorAll('.quickDropBefore,.quickDropAfter,.quickDropCell,.quickDragging').forEach(el=>el.classList.remove('quickDropBefore','quickDropAfter','quickDropCell','quickDragging'))
+}
+function moveQuickTask(dragId,targetDay,targetId=null,position='after'){
+ const list=db.q||[]
+ const fromIdx=list.findIndex(x=>x.id===dragId)
+ if(fromIdx<0)return false
+ if(targetId===dragId)return false
+ const [item]=list.splice(fromIdx,1)
+ const prevDay=item.day
+ const nextDay=targetDay||prevDay
+ item.day=nextDay
+ if(targetId){
+  const toIdx=list.findIndex(x=>x.id===targetId)
+  if(toIdx>=0){
+   list.splice(position==='before'?toIdx:toIdx+1,0,item)
+  }else{
+   list.push(item)
+  }
+ }else{
+  list.push(item)
+ }
+ save()
+ return true
+}
+function onQuickDragStart(e,id){
+ if(e.target.closest('.quickCheck')){e.preventDefault();return}
+ quickDragId=id
+ e.stopPropagation()
+ e.dataTransfer.effectAllowed='move'
+ try{e.dataTransfer.setData('text/x-quick-task',id);e.dataTransfer.setData('text/plain',getQ(id)?.title||'')}catch{}
+ const row=e.currentTarget
+ requestAnimationFrame(()=>row?.classList.add('quickDragging'))
+}
+function onQuickDragEnd(){
+ quickDragId=null
+ clearQuickDropUI()
+}
+function onQuickItemDragOver(e,targetId){
+ if(!quickDragId||quickDragId===targetId)return
+ e.preventDefault();e.stopPropagation()
+ e.dataTransfer.dropEffect='move'
+ const el=e.currentTarget
+ const r=el.getBoundingClientRect()
+ const before=e.clientY<r.top+r.height/2
+ clearQuickDropUI()
+ document.querySelectorAll('[data-quick-id="'+quickDragId+'"]').forEach(n=>n.classList.add('quickDragging'))
+ el.classList.add(before?'quickDropBefore':'quickDropAfter')
+ el.dataset.dropPos=before?'before':'after'
+}
+function onQuickItemDrop(e,targetDay,targetId){
+ if(!quickDragId)return
+ e.preventDefault();e.stopPropagation()
+ const dragId=quickDragId
+ const pos=e.currentTarget.dataset.dropPos||'after'
+ quickDragId=null
+ clearQuickDropUI()
+ moveQuickTask(dragId,targetDay,targetId,pos)
+}
+function onQuickCellDragOver(e){
+ if(!quickDragId)return
+ e.preventDefault()
+ e.dataTransfer.dropEffect='move'
+ const cell=e.currentTarget
+ if(!cell.classList.contains('quickDropCell')){
+  document.querySelectorAll('.quickDropCell,.quickDropBefore,.quickDropAfter').forEach(n=>n.classList.remove('quickDropCell','quickDropBefore','quickDropAfter'))
+  cell.classList.add('quickDropCell')
+ }
+}
+function onQuickCellDrop(e,targetDay){
+ if(!quickDragId)return
+ e.preventDefault();e.stopPropagation()
+ const dragId=quickDragId
+ quickDragId=null
+ clearQuickDropUI()
+ moveQuickTask(dragId,targetDay,null,'after')
 }
 function formatTimestamp(ts){
  if(!Number.isFinite(ts))return ''
@@ -749,8 +832,8 @@ ${metaLines.length?'<div class="quickMetaBox">'+metaLines.map(line=>'<span>'+esc
 }
 function hasTextSelection(){return !!window.getSelection?.().toString().trim()}
 function quickItemHtml(item){
- return `<div class="quickItem ${item.done?'done':''}" data-quick-id="${item.id}" onclick="event.stopPropagation()">
-  <button type="button" class="quickCheck" aria-label="${item.done?'取消完成':'完成'} ${esc(item.title)}" aria-pressed="${item.done}" onclick="event.stopPropagation();toggleQuickTask('${item.id}')">${item.done?'✓':''}</button>
+ return `<div class="quickItem ${item.done?'done':''}" draggable="true" data-quick-id="${item.id}" ondragstart="onQuickDragStart(event,'${item.id}')" ondragend="onQuickDragEnd()" ondragover="onQuickItemDragOver(event,'${item.id}')" ondrop="onQuickItemDrop(event,'${item.day}','${item.id}')" onclick="event.stopPropagation()">
+  <button type="button" class="quickCheck" draggable="false" aria-label="${item.done?'取消完成':'完成'} ${esc(item.title)}" aria-pressed="${item.done}" onclick="event.stopPropagation();toggleQuickTask('${item.id}')">${item.done?'✓':''}</button>
   <span class="quickText" role="button" tabindex="0" onclick="event.stopPropagation();if(!hasTextSelection())openQuickModal('${item.id}',this)">${esc(item.title)}${item.note?'<span class="quickNoteDot" title="'+esc(item.note)+'">📝</span>':''}</span>
  </div>`
 }
@@ -845,8 +928,8 @@ function dayAgenda(tasks,q){
     <span class="subject" role="button" tabindex="0" onclick="if(!hasTextSelection())edit('${t.id}')">${esc(t.title)}</span>${stateBadge(t)}${owner(p)}</article>`
   }).join('')
  }
- const quickRows=quickList.map(item=>`<article class="quickAgendaItem" data-quick-id="${item.id}" style="--c:#0ea5a4"><time>≤10分钟</time>
-  <button class="check" aria-label="完成 ${esc(item.title)}" aria-pressed="${item.done}" onclick="toggleQuickTask('${item.id}')">${item.done?'✓':''}</button>
+ const quickRows=quickList.map(item=>`<article class="quickAgendaItem" draggable="true" data-quick-id="${item.id}" style="--c:#0ea5a4" ondragstart="onQuickDragStart(event,'${item.id}')" ondragend="onQuickDragEnd()" ondragover="onQuickItemDragOver(event,'${item.id}')" ondrop="onQuickItemDrop(event,'${d}','${item.id}')"><time>≤10分钟</time>
+  <button class="check" draggable="false" aria-label="完成 ${esc(item.title)}" aria-pressed="${item.done}" onclick="toggleQuickTask('${item.id}')">${item.done?'✓':''}</button>
   <span class="subject" role="button" tabindex="0" onclick="if(!hasTextSelection())openQuickModal('${item.id}',this)">${esc(item.title)}</span><span class="quickBadge">快速任务</span></article>`).join('')
  const quickSection=`<h2>⚡ 快速任务 · ${quickList.length}</h2>
   <form class="quickAddInline" onsubmit="event.preventDefault();const inp=this.querySelector('input');if(addQuickTask(inp.value,'${d}'))inp.value=''">
@@ -1115,7 +1198,7 @@ let d=add(start,i),day=key(d),list=tasks.filter(t=>covers(t,day))
 let starts=db.p.filter(p=>p.start===day&&!scheduled.includes(p)&&!list.some(t=>t.p===p.id)&&p.name.toLowerCase().includes(q))
 let qList=quickItemsForDay(day,q)
 count+=list.length+starts.length+qList.length+scheduled.filter(p=>p.start<=day&&day<=p.due).length
-return `<div class="cell ${!weekly&&d.getMonth()!==base.getMonth()?'outside':''}" data-day="${day}" onclick="createAt('${day}',this)"><button class="date ${day===today?'today':''}" aria-label="${day} 新建项目或快速任务">${weekly?'<span class=mobileDay>周'+week[i]+' </span>':''}${d.getDate()}</button>${weeks[Math.floor(i/7)](day)}${starts.map(p=>`<div class="startRow"><button class="projectStart" data-project-id="${p.id}" style="--c:${p.color}" aria-label="项目开始 ${esc(p.name)}" onclick="event.stopPropagation();details('${p.id}','${day}')"> ${esc(p.name)}</button>${addButton(p.id,day)}</div>`).join('')}${qList.length?'<div class="quickCalList">'+qList.map(quickItemHtml).join('')+'</div>':''}</div>`
+return `<div class="cell ${!weekly&&d.getMonth()!==base.getMonth()?'outside':''}" data-day="${day}" ondragover="onQuickCellDragOver(event)" ondrop="onQuickCellDrop(event,'${day}')" onclick="createAt('${day}',this)"><button class="date ${day===today?'today':''}" aria-label="${day} 新建项目或快速任务">${weekly?'<span class=mobileDay>周'+week[i]+' </span>':''}${d.getDate()}</button>${weeks[Math.floor(i/7)](day)}${starts.map(p=>`<div class="startRow"><button class="projectStart" data-project-id="${p.id}" style="--c:${p.color}" aria-label="项目开始 ${esc(p.name)}" onclick="event.stopPropagation();details('${p.id}','${day}')"> ${esc(p.name)}</button>${addButton(p.id,day)}</div>`).join('')}${qList.length?'<div class="quickCalList">'+qList.map(quickItemHtml).join('')+'</div>':''}</div>`
 }).join('')}</div>`
 $('hint').textContent=q&&!count?'当前日期范围没有匹配的任务':''
 }
@@ -1174,8 +1257,8 @@ function refreshPanel(){
    <button type="submit">添加</button>
   </form>
   <div class="row" style="margin-top:16px"><b>待完成　<small>${todo.length} 项</small></b></div>
-  <div class="panelList">${todo.map(item=>`<div class="subRow" data-quick-id="${item.id}">
-   <button class="taskCheck" role="checkbox" aria-checked="false" aria-label="${esc(item.title)}" onclick="toggleQuickTask('${item.id}')"></button>
+  <div class="panelList">${todo.map(item=>`<div class="subRow" draggable="true" data-quick-id="${item.id}" ondragstart="onQuickDragStart(event,'${item.id}')" ondragend="onQuickDragEnd()" ondragover="onQuickItemDragOver(event,'${item.id}')" ondrop="onQuickItemDrop(event,'${item.day}','${item.id}')">
+   <button class="taskCheck" draggable="false" role="checkbox" aria-checked="false" aria-label="${esc(item.title)}" onclick="toggleQuickTask('${item.id}')"></button>
    <div class="subName" role="button" tabindex="0" onclick="if(!hasTextSelection())openQuickModal('${item.id}',this)"><span>${esc(item.title)}</span><small>${esc(item.day)}</small>${item.note?'<small class="subNote">'+esc(item.note)+'</small>':''}</div>
    <button class="editSub" onclick="removeQuickTask('${item.id}')">删除</button></div>`).join('')||'<p class="empty">暂无待办快速任务</p>'}</div>
   <div class="row" style="margin-top:20px"><b>已完成　<small>${done.length} 项</small></b></div>
@@ -1303,7 +1386,7 @@ const qAll=db.q||[],qTodoCount=qAll.filter(x=>!x.done).length,qDoneCount=qAll.le
 const quickRowHtml=quickRowOpen
  ?`<tr class="quickRow"><td class="pin"><div class="quickHeadRow"><button type="button" class="quickFoldBtn" aria-expanded="true" aria-label="折叠快速任务行" title="折叠快速任务" onclick="event.stopPropagation();toggleQuickRow()">▾</button><button type="button" class="quickTitleBtn" aria-label="查看快速任务清单" onclick="openQuickPanel()"><b>⚡ 快速任务</b><small>${qTodoCount} 待办 · ${qDoneCount} 完成</small></button><div class="tools"><button type="button" class="addButton" aria-label="添加快速任务" onclick="event.stopPropagation();openQuickModal('${today}',this)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 8h12M8 2v12"/></svg></button></div></div></td>${days.map(d=>{
   let day=key(d),items=quickItemsForDay(day,q)
-  return `<td class="${cls(d)}" data-day="${day}" aria-label="快速任务 · ${day} 添加" onclick="openQuickModal('${day}',this)">${items.length?'<div class="quickCellList">'+items.map(quickItemHtml).join('')+'</div>':''}</td>`
+  return `<td class="${cls(d)}" data-day="${day}" ondragover="onQuickCellDragOver(event)" ondrop="onQuickCellDrop(event,'${day}')" aria-label="快速任务 · ${day} 添加" onclick="openQuickModal('${day}',this)">${items.length?'<div class="quickCellList">'+items.map(quickItemHtml).join('')+'</div>':''}</td>`
  }).join('')}</tr>`
  :`<tr class="quickRow collapsed"><td class="pin" onclick="toggleQuickRow()"><button type="button" class="quickFoldBtn" aria-expanded="false" aria-label="展开快速任务行" title="展开快速任务" onclick="event.stopPropagation();toggleQuickRow()">▸</button></td>${days.map(d=>`<td class="${cls(d)}" onclick="toggleQuickRow()" title="点击展开快速任务"></td>`).join('')}</tr>`
 view.innerHTML=`<table class="sheet" style="--n:${days.length}"><thead><tr><th class="pin">项目 <small style="display:inline">${ps.length}</small></th>${days.map(d=>`<th data-date="${key(d)}" class="${cls(d)}">${d.getDate()}<small>${key(d)===today?'今天':'周'+week[(d.getDay()+6)%7]}</small></th>`).join('')}</tr></thead><tbody>${quickRowHtml}${ps.map(p=>{

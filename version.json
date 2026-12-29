@@ -1,7 +1,7 @@
 {
-  "version": "2.1.6",
+  "version": "2.1.7",
   "notes": "快速任务支持跨日期拖动及同日上下拖动排序",
   "updatedAt": "2026-12-29",
   "htmlFile": "项目日历.html",
-  "sha256": "cba3ef8f3a762dbdf92a6f3198e1346d817c6d27dff0287155495fea9bf63be3"
+  "sha256": "13a6a38d6dd1be8da1a917fb00bd43069ea52e7e0188b3a4c586211f977fb624"
 }
