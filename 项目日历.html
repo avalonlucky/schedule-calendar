@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.2.14"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.2.15"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#26262b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:flex;height:100dvh;--red:#ee4345;--line:#e6e6ea}button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:8px;padding:7px 10px;min-width:0}button{cursor:pointer;white-space:nowrap}button:hover{background:#00000009}aside{background:#f5f5f7;width:235px;flex:none;padding:22px 17px;display:flex;flex-direction:column;overflow:auto;border-right:1px solid var(--line)}header,.row{display:flex;align-items:center;gap:6px}.row{justify-content:space-between}strong{font-size:19px}.logo{background:white;border-radius:9px;box-shadow:0 1px 5px #0002;border-top:7px solid var(--red);width:31px;text-align:center;line-height:24px;margin-right:5px}main{flex:1;min-width:0;display:flex;flex-direction:column}header{padding:17px 24px;border-bottom:1px solid var(--line)}input,select,textarea{background:#eeeef1}.box{background:white;box-shadow:0 1px 4px #0002}.primary,.primary:hover{background:var(--red);color:white}.primary:hover{filter:brightness(.95)}#search{margin-left:auto;width:clamp(80px,17vw,230px);background:#f4f4f6}.toolbar{padding:20px 25px}h1{font-size:29px;margin:0;letter-spacing:-1px}h1 span{font-weight:400;color:#777780}.arrow{font-size:22px;line-height:18px}hr{border:0;border-top:1px solid #dddde2;width:100%}small{color:#84848d;font-size:12px}.project{display:flex;align-items:center;gap:7px;padding:3px 0}.project label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.project input{width:16px;height:16px;flex:none;cursor:pointer}.project button{padding:5px;color:#888}.foot{margin-top:auto;padding-top:25px}.foot button{font-size:13px;color:#64646b}#view{flex:1;overflow:auto}.drop{background:#fff4f1!important}dialog{border:0;border-radius:18px;width:min(420px,94vw);padding:23px;box-shadow:0 16px 70px #0003;color:inherit}dialog::backdrop{background:#20203040}form{display:grid;gap:14px}form label{display:grid;gap:6px;color:#64646b;font-size:13px}form input,select,textarea{width:100%;font-size:15px;padding:10px;color:#222;background:#f5f5f7}textarea{resize:vertical}.menu{display:none}.danger{color:var(--red)}#hint{font-size:12px;color:#888;padding:9px 21px;border-top:1px solid var(--line)}
 @media(max-width:850px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:2;box-shadow:5px 0 30px #0002}.show,.menu{display:flex}header,.toolbar{padding:12px 8px}h1{font-size:21px}.wide{display:none}.menu{padding:6px}#hint{padding:8px}.arrow{padding:7px}}
@@ -671,6 +671,11 @@ body.colResizing,body.colResizing *{cursor:col-resize!important;user-select:none
 .subLogItem .subLogText{white-space:pre-wrap;overflow-wrap:anywhere}
 #imgViewer{padding:10px;max-width:92vw;max-height:92dvh;background:white;border-radius:12px}
 #imgViewer img{max-width:86vw;max-height:82dvh;display:block;border-radius:6px}
+.clearPhraseBox{padding:10px 12px;background:#faf4f4;border:1px solid #f0dede;border-radius:8px;font-size:13px;color:#5a3333;line-height:1.65}
+.clearPhraseBox strong{display:inline-block;margin-top:4px;font-size:14.5px;color:#b42323;user-select:none;letter-spacing:.3px}
+#clearConfirmBtn{background:#c93535;color:white;padding:7px 15px;border-radius:8px;font-weight:600}
+#clearConfirmBtn:hover:enabled{background:#b12727}
+#clearConfirmBtn:disabled{opacity:.38;cursor:not-allowed}
 /* 极简素白无框纸面风格（去阴影、去左侧彩条） */
 dialog,#modal,#modal.quick,#notice,#storageSetup,#keysHelp{box-shadow:none!important;border:1px solid #eaedf2;background:#ffffff}
 #projectPanel,#projectPanel.taskDrawer{box-shadow:none!important;border-left:1px solid #eceff4;background:#ffffff}
@@ -1332,13 +1337,51 @@ async function removeTask(t){
 }
 function project(id){let p=getP(id)||{id:uid(),autoDates:true,start:"",due:"",name:'',color:['#ba6041','#906287','#ac822c','#498274','#6571a8'][db.p.length%5]}
 show(id?'编辑项目':'新建项目',`<label>项目名称<input name="name" autofocus required pattern=".*\\S.*" value="${esc(p.name)}"></label><small>${p.start&&p.due?esc(p.start)+" 至 "+esc(p.due)+" · ":""}日期随子任务自动更新</small>${palette(p.color)}${projectNote(p.description)}`,v=>{Object.assign(p,v);if(!id){db.p.push(p);$('search').value='';mode=0;requestAnimationFrame(()=>{reveal();view.querySelector('.addProjectRow')?.scrollIntoView({block:'nearest',inline:'nearest'})})}},id&&(()=>removeProjects(id,true)))}
+function confirmClearAll(summary){
+ const phrase='确认清空全部日程'
+ return new Promise(resolve=>{
+  const b=$('modal'),f=$('form')
+  let confirmed=false
+  b.className='';b.removeAttribute('style')
+  f.innerHTML=`<div class="row"><strong>确认一键清空</strong><button type="button" aria-label="关闭" onclick="$('modal').close()">✕</button></div>
+  <p style="margin:0;font-size:13.5px;line-height:1.65;color:#525d6c">${esc(summary)}</p>
+  <div class="clearPhraseBox">为防止误操作，请在下方完整输入以下确认文案：<br><strong>${phrase}</strong></div>
+  <input id="clearPhraseInp" name="confirmPhrase" autocomplete="off" autofocus placeholder="请输入：${phrase}" aria-label="输入确认文案">
+  <div id="err" role="alert"></div>
+  <div class="row"><button type="button" style="color:#1967d2;font-size:13px" onclick="backup()">先导出副本</button><div style="display:flex;gap:6px"><button type="button" onclick="$('modal').close()">取消</button><button type="submit" id="clearConfirmBtn" disabled>确认清空</button></div></div>`
+  const inp=$('clearPhraseInp'),btn=$('clearConfirmBtn')
+  const sync=()=>{
+   const ok=inp.value.trim()===phrase
+   btn.disabled=!ok
+   if(ok)$('err').textContent=''
+  }
+  inp.oninput=sync
+  f.onsubmit=e=>{
+   e.preventDefault()
+   if(inp.value.trim()!==phrase){
+    $('err').textContent='请输入完全一致的确认文案：'+phrase
+    inp.focus();return
+   }
+   confirmed=true
+   b.close()
+  }
+  const onClose=()=>{b.removeEventListener('close',onClose);resolve(confirmed)}
+  b.addEventListener('close',onClose)
+  b.showModal();inp.focus()
+ })
+}
 async function removeProjects(id,fromEditor=false){
  const all=id===undefined,p=all?null:getP(id)
  if((!db.p.length&&!(db.q||[]).length)||(!all&&!p))return false
  const count=all?db.t.length:db.t.filter(t=>t.p===id).length
  const qCount=all?(db.q||[]).length:0
- const msg=all?`清空当前全部 ${db.p.length} 个项目（含已完成）、${count} 个子任务${qCount?'和 '+qCount+' 条快速任务':''}？刷新前可撤销，建议先导出副本。`:`删除项目「${p.name}」和其中的 ${count} 个子任务？刷新前可撤销。`
- if(!await notice(msg,true))return false
+ if(all){
+  const summary=`即将清空全部 ${db.p.length} 个项目（含已归档）、${count} 个子任务${qCount?' 和 '+qCount+' 条快速任务':''}（刷新前仍可 ⌘Z 撤销，建议先导出副本）。`
+  if(!await confirmClearAll(summary))return false
+ }else{
+  const msg=`删除项目「${p.name}」和其中的 ${count} 个子任务？刷新前可撤销。`
+  if(!await notice(msg,true))return false
+ }
  db.p=all?[]:db.p.filter(x=>x.id!==id)
  db.t=all?[]:db.t.filter(t=>t.p!==id)
  if(all)db.q=[]

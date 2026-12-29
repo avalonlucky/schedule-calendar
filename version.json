@@ -1,7 +1,7 @@
 {
-  "version": "2.2.14",
+  "version": "2.2.15",
   "notes": "一键清空升级为口令输入二次验证，输入「确认清空全部日程」一致后才可清空",
   "updatedAt": "2026-12-29",
   "htmlFile": "项目日历.html",
-  "sha256": "3c3c96f83980bd35b8a2b725c0386a0f909b3aba6ead349d4e260b31f510b493"
+  "sha256": "634645d4f6a4d1cad19586d1d032f6bc10f44b93dabd8f9649888e1a97836c80"
 }
