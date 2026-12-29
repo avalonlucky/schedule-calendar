@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.2.2"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.2.3"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#26262b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:flex;height:100dvh;--red:#ee4345;--line:#e6e6ea}button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:8px;padding:7px 10px;min-width:0}button{cursor:pointer;white-space:nowrap}button:hover{background:#00000009}aside{background:#f5f5f7;width:235px;flex:none;padding:22px 17px;display:flex;flex-direction:column;overflow:auto;border-right:1px solid var(--line)}header,.row{display:flex;align-items:center;gap:6px}.row{justify-content:space-between}strong{font-size:19px}.logo{background:white;border-radius:9px;box-shadow:0 1px 5px #0002;border-top:7px solid var(--red);width:31px;text-align:center;line-height:24px;margin-right:5px}main{flex:1;min-width:0;display:flex;flex-direction:column}header{padding:17px 24px;border-bottom:1px solid var(--line)}input,select,textarea{background:#eeeef1}.box{background:white;box-shadow:0 1px 4px #0002}.primary,.primary:hover{background:var(--red);color:white}.primary:hover{filter:brightness(.95)}#search{margin-left:auto;width:clamp(80px,17vw,230px);background:#f4f4f6}.toolbar{padding:20px 25px}h1{font-size:29px;margin:0;letter-spacing:-1px}h1 span{font-weight:400;color:#777780}.arrow{font-size:22px;line-height:18px}hr{border:0;border-top:1px solid #dddde2;width:100%}small{color:#84848d;font-size:12px}.project{display:flex;align-items:center;gap:7px;padding:3px 0}.project label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.project input{width:16px;height:16px;flex:none;cursor:pointer}.project button{padding:5px;color:#888}.foot{margin-top:auto;padding-top:25px}.foot button{font-size:13px;color:#64646b}#view{flex:1;overflow:auto}.drop{background:#fff4f1!important}dialog{border:0;border-radius:18px;width:min(420px,94vw);padding:23px;box-shadow:0 16px 70px #0003;color:inherit}dialog::backdrop{background:#20203040}form{display:grid;gap:14px}form label{display:grid;gap:6px;color:#64646b;font-size:13px}form input,select,textarea{width:100%;font-size:15px;padding:10px;color:#222;background:#f5f5f7}textarea{resize:vertical}.menu{display:none}.danger{color:var(--red)}#hint{font-size:12px;color:#888;padding:9px 21px;border-top:1px solid var(--line)}
 @media(max-width:850px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:2;box-shadow:5px 0 30px #0002}.show,.menu{display:flex}header,.toolbar{padding:12px 8px}h1{font-size:21px}.wide{display:none}.menu{padding:6px}#hint{padding:8px}.arrow{padding:7px}}
@@ -628,19 +628,20 @@ body.colResizing,body.colResizing *{cursor:col-resize!important;user-select:none
 .logBar strong{font-size:14px;color:#222f28;font-weight:600}
 .logBar .addLogBtn{font-size:13px;color:#48695a;font-weight:600;padding:4px 9px;border-radius:6px;background:#edf4f0}
 .logBar .addLogBtn:hover{background:#dfece5}
-.logComposer{padding:12px 14px;background:white;border:1px solid #dce4df;border-radius:10px;margin-bottom:16px;display:grid;gap:10px}
+.logComposer{padding:4px 0 14px;background:transparent;border:none;border-bottom:1px solid #e7ebe8;border-radius:0;margin-bottom:16px;display:grid;gap:6px}
 .logComposerRow{display:flex;align-items:center;justify-content:space-between;gap:6px}
-.logTimeInp{width:146px;padding:4px 8px;font-size:12px;background:#f5f7f6;border-radius:6px;color:#42524a;font-variant-numeric:tabular-nums}
-.logComposer textarea{width:100%;background:#f7f9f8;border:1px solid #e4eae6;border-radius:8px;padding:9px 10px;font-size:13.5px;line-height:1.6;color:#222c27}
-.logComposer textarea:focus{outline:none;border-color:#7ea392;background:white}
-.logThumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-.logThumbWrap{position:relative;width:58px;height:58px;border-radius:7px;overflow:hidden;border:1px solid #dde4e0;background:white}
+.logTimeInp{width:132px;padding:0;font-size:12px;background:transparent;border:none;border-radius:0;color:#7f8c85;font-variant-numeric:tabular-nums}
+.logTimeInp:focus{outline:none;color:#2b3a33}
+.logComposer textarea{width:100%;background:transparent;border:none;border-radius:0;padding:4px 0;font-size:13.5px;line-height:1.65;color:#222c27}
+.logComposer textarea:focus{outline:none}
+.logThumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.logThumbWrap{position:relative;width:54px;height:54px;border-radius:6px;overflow:hidden;border:1px solid #e2e7e4;background:white}
 .logThumbWrap img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
-.logThumbDel{position:absolute;top:2px;right:2px;width:17px;height:17px;padding:0;border-radius:50%;background:rgba(25,35,30,.72);color:white;font-size:10px;display:grid;place-items:center}
-.logComposerFoot{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.logImgBtn{font-size:12px;color:#566a60;padding:5px 8px;border-radius:6px;background:#f2f6f4}
-.logImgBtn:hover{background:#e5eee9}
-.logSaveBtn{background:#48695a;color:white;padding:6px 14px;border-radius:7px;font-size:13px;font-weight:600}
+.logThumbDel{position:absolute;top:2px;right:2px;width:16px;height:16px;padding:0;border-radius:50%;background:rgba(25,35,30,.7);color:white;font-size:10px;display:grid;place-items:center}
+.logComposerFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.logImgBtn{font-size:12.5px;color:#68776f;padding:4px 6px;border-radius:6px;background:transparent}
+.logImgBtn:hover{background:#eef3f0;color:#2f453a}
+.logSaveBtn{background:#48695a;color:white;padding:5px 12px;border-radius:6px;font-size:12.5px;font-weight:500}
 .logSaveBtn:hover{background:#3d5b4d}
 .logTimeline{display:flex;flex-direction:column;gap:0;padding-left:4px}
 .logEntry{position:relative;padding:0 0 18px 18px;border-left:1px solid #e4eae6}
@@ -1841,14 +1842,13 @@ function renderTaskDrawer(){
  const existingEdit=editingLogId?allLogs.find(l=>l.id===editingLogId):null
  const composerHtml=logComposerOpen?`<form class="logComposer" onsubmit="event.preventDefault();submitLogForm(this)">
   <div class="logComposerRow">
-   <span style="font-size:12px;color:#6c7972">${editingLogId?'编辑进展':'新增进展'}</span>
    <input type="text" name="timeLabel" class="logTimeInp" value="${esc(existingEdit?.timeLabel||shortLogTime())}" placeholder="时间，如 12/29 14:30" aria-label="进展时间">
   </div>
-  <textarea id="logTextInp" name="text" rows="3" placeholder="写下最新进展（支持 ⌘V 粘贴截图，⌘Enter 保存）" onpaste="if(event.clipboardData?.files?.length){event.preventDefault();attachLogFiles(event.clipboardData.files)}">${esc(existingEdit?.text||'')}</textarea>
+  <textarea id="logTextInp" name="text" rows="3" placeholder="写下最新进展（可 ⌘V 粘贴截图，⌘Enter 保存）" onpaste="if(event.clipboardData?.files?.length){event.preventDefault();attachLogFiles(event.clipboardData.files)}">${esc(existingEdit?.text||'')}</textarea>
   <div id="draftThumbs" class="logThumbs">${draftLogImages.map((src,idx)=>`<div class="logThumbWrap"><img src="${src}" alt="附图" onclick="previewLogImage(this.src)"><button type="button" class="logThumbDel" aria-label="移除图片" onclick="draftLogImages.splice(${idx},1);renderDraftThumbs()">✕</button></div>`).join('')}</div>
   <div class="logComposerFoot">
-   <label class="logImgBtn" style="cursor:pointer">＋ 附图（最多4张）<input type="file" accept="image/*" multiple hidden onchange="attachLogFiles(this.files);this.value=''"></label>
-   <div style="display:flex;gap:6px"><button type="button" onclick="closeLogComposer()">取消</button><button type="submit" class="logSaveBtn">${editingLogId?'保存修改':'保存进展'}</button></div>
+   <label class="logImgBtn" style="cursor:pointer">＋ 附图<input type="file" accept="image/*" multiple hidden onchange="attachLogFiles(this.files);this.value=''"></label>
+   <div style="display:flex;gap:6px"><button type="button" style="font-size:12.5px;color:#6c7871" onclick="closeLogComposer()">取消</button><button type="submit" class="logSaveBtn">${editingLogId?'保存':'保存'}</button></div>
   </div>
  </form>`:''
 
@@ -1863,7 +1863,7 @@ function renderTaskDrawer(){
     <div class="logEntryHead"><span>${esc(l.timeLabel||shortLogTime(l.at))}</span><div class="logEntryActions"><button type="button" onclick="openLogComposer('${l.id}')">编辑</button><button type="button" onclick="deleteLogEntry('${l.id}')">删除</button></div></div>
     ${l.text?'<div class="logEntryText">'+esc(l.text)+'</div>':''}
     ${l.images?.length?'<div class="logThumbs">'+l.images.map(src=>`<div class="logThumbWrap"><img src="${src}" alt="进展附图" onclick="previewLogImage(this.src)"></div>`).join('')+'</div>':''}
-   </div>`).join('')||'<p class="empty" style="margin:22px 0;text-align:center">暂无进展记录，点「＋ 记录进展」添加</p>'}</div>`
+   </div>`).join('')||(logComposerOpen?'':'<p class="empty" style="margin:22px 0;text-align:center">暂无进展记录，点「＋ 记录进展」添加</p>')}</div>`
  panel.scrollTop=pos
 }
 function refreshPanel(){
