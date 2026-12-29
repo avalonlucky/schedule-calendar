@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.1.19"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.1.20"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#26262b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:flex;height:100dvh;--red:#ee4345;--line:#e6e6ea}button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:8px;padding:7px 10px;min-width:0}button{cursor:pointer;white-space:nowrap}button:hover{background:#00000009}aside{background:#f5f5f7;width:235px;flex:none;padding:22px 17px;display:flex;flex-direction:column;overflow:auto;border-right:1px solid var(--line)}header,.row{display:flex;align-items:center;gap:6px}.row{justify-content:space-between}strong{font-size:19px}.logo{background:white;border-radius:9px;box-shadow:0 1px 5px #0002;border-top:7px solid var(--red);width:31px;text-align:center;line-height:24px;margin-right:5px}main{flex:1;min-width:0;display:flex;flex-direction:column}header{padding:17px 24px;border-bottom:1px solid var(--line)}input,select,textarea{background:#eeeef1}.box{background:white;box-shadow:0 1px 4px #0002}.primary,.primary:hover{background:var(--red);color:white}.primary:hover{filter:brightness(.95)}#search{margin-left:auto;width:clamp(80px,17vw,230px);background:#f4f4f6}.toolbar{padding:20px 25px}h1{font-size:29px;margin:0;letter-spacing:-1px}h1 span{font-weight:400;color:#777780}.arrow{font-size:22px;line-height:18px}hr{border:0;border-top:1px solid #dddde2;width:100%}small{color:#84848d;font-size:12px}.project{display:flex;align-items:center;gap:7px;padding:3px 0}.project label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.project input{width:16px;height:16px;flex:none;cursor:pointer}.project button{padding:5px;color:#888}.foot{margin-top:auto;padding-top:25px}.foot button{font-size:13px;color:#64646b}#view{flex:1;overflow:auto}.drop{background:#fff4f1!important}dialog{border:0;border-radius:18px;width:min(420px,94vw);padding:23px;box-shadow:0 16px 70px #0003;color:inherit}dialog::backdrop{background:#20203040}form{display:grid;gap:14px}form label{display:grid;gap:6px;color:#64646b;font-size:13px}form input,select,textarea{width:100%;font-size:15px;padding:10px;color:#222;background:#f5f5f7}textarea{resize:vertical}.menu{display:none}.danger{color:var(--red)}#hint{font-size:12px;color:#888;padding:9px 21px;border-top:1px solid var(--line)}
 @media(max-width:850px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:2;box-shadow:5px 0 30px #0002}.show,.menu{display:flex}header,.toolbar{padding:12px 8px}h1{font-size:21px}.wide{display:none}.menu{padding:6px}#hint{padding:8px}.arrow{padding:7px}}
@@ -654,7 +654,7 @@ dialog::backdrop,#modal.quick::backdrop,#storageSetup::backdrop{backdrop-filter:
    <div class="helpRow"><span class="helpKey">拖动项目分割线</span><span class="helpDesc">拉宽或收窄左侧项目栏（自动记忆）</span></div>
    <div class="helpRow"><span class="helpKey">拖动日历分割线</span><span class="helpDesc">调整排期每日间距或月历 / 周历列宽比例</span></div>
    <div class="helpRow"><span class="helpKey">双击任意分割线</span><span class="helpDesc">一键恢复默认列宽与间距</span></div>
-   <div class="helpRow"><span class="helpKey">点击 ▾ / ▸ 箭头</span><span class="helpDesc">折叠快速任务行或单个项目行，悬停可看全称与详情</span></div>
+   <div class="helpRow"><span class="helpKey">折叠 / 展开行</span><span class="helpDesc">点击 ▾ / ▸ 或双击项目 / 快速任务标题即可折叠展开（双击表头「项目」可全部折叠 / 展开）</span></div>
   </div>
  </details>
  <details name="helpAccordion">
@@ -1615,6 +1615,26 @@ function toggleQuickRow(){
 }
 const collapsedProjectsKey=storage+'.collapsedProjects'
 const collapsedProjects=new Set((()=>{try{const arr=JSON.parse(localStorage.getItem(collapsedProjectsKey)||'[]');return Array.isArray(arr)?arr:[]}catch{return []}})())
+let titleClickTimer=null
+function quickTitleClick(e){
+ clearTimeout(titleClickTimer)
+ if(e.detail>=2){toggleQuickRow();return}
+ titleClickTimer=setTimeout(()=>openQuickPanel(),210)
+}
+function projectTitleClick(e,id){
+ clearTimeout(titleClickTimer)
+ if(e.detail>=2){toggleProjectRow(id);return}
+ titleClickTimer=setTimeout(()=>details(id),210)
+}
+function toggleAllProjectRows(){
+ const active=db.p.filter(p=>!p.completedAt)
+ if(!active.length)return
+ const allFolded=active.every(p=>collapsedProjects.has(p.id))
+ if(allFolded)active.forEach(p=>collapsedProjects.delete(p.id))
+ else active.forEach(p=>collapsedProjects.add(p.id))
+ try{localStorage.setItem(collapsedProjectsKey,JSON.stringify([...collapsedProjects]))}catch{}
+ render()
+}
 function toggleProjectRow(id){
  if(collapsedProjects.has(id))collapsedProjects.delete(id)
  else collapsedProjects.add(id)
@@ -1810,17 +1830,17 @@ let ps=db.p.filter(p=>!p.completedAt&&(!q||p.name.toLowerCase().includes(q)||tas
 let cls=d=>key(d)===today?'current':(d.getDay()===0||d.getDay()===6?'weekend':'')
 const qAll=db.q||[],qTodoCount=qAll.filter(x=>!x.done).length,qDoneCount=qAll.length-qTodoCount
 const quickRowHtml=quickRowOpen
- ?`<tr class="quickRow"><td class="pin"><div class="quickHeadRow"><button type="button" class="quickFoldBtn" aria-expanded="true" aria-label="折叠快速任务行" title="折叠快速任务" onclick="event.stopPropagation();toggleQuickRow()">▾</button><button type="button" class="quickTitleBtn" aria-label="查看快速任务清单" onclick="openQuickPanel()"><b>⚡ 快速任务</b><small>${qTodoCount} 待办 · ${qDoneCount} 完成</small></button><div class="tools"><button type="button" class="addButton" aria-label="添加快速任务" onclick="event.stopPropagation();openQuickModal('${today}',this)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 8h12M8 2v12"/></svg></button></div></div></td>${days.map(d=>{
+ ?`<tr class="quickRow"><td class="pin"><div class="quickHeadRow"><button type="button" class="quickFoldBtn" aria-expanded="true" aria-label="折叠快速任务行" title="折叠快速任务" onclick="event.stopPropagation();toggleQuickRow()">▾</button><button type="button" class="quickTitleBtn" aria-label="查看快速任务清单" title="单击查看清单，双击折叠" onclick="quickTitleClick(event)"><b>⚡ 快速任务</b><small>${qTodoCount} 待办 · ${qDoneCount} 完成</small></button><div class="tools"><button type="button" class="addButton" aria-label="添加快速任务" onclick="event.stopPropagation();openQuickModal('${today}',this)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 8h12M8 2v12"/></svg></button></div></div></td>${days.map(d=>{
   let day=key(d),items=quickItemsForDay(day,q)
   return `<td class="${cls(d)}" data-day="${day}" ondragover="onQuickCellDragOver(event)" ondrop="onQuickCellDrop(event,'${day}')" aria-label="快速任务 · ${day} 添加" onclick="openQuickModal('${day}',this)">${items.length?'<div class="quickCellList">'+items.map(quickItemHtml).join('')+'</div>':''}</td>`
  }).join('')}</tr>`
  :`<tr class="quickRow collapsed"><td class="pin" onclick="toggleQuickRow()"><button type="button" class="quickFoldBtn" aria-expanded="false" aria-label="展开快速任务行" title="展开快速任务" onclick="event.stopPropagation();toggleQuickRow()">▸</button></td>${days.map(d=>`<td class="${cls(d)}" onclick="toggleQuickRow()" title="点击展开快速任务"></td>`).join('')}</tr>`
-view.innerHTML=`<table class="sheet" style="--n:${days.length}"><thead><tr><th class="pin">项目 <small style="display:inline">${ps.length}</small></th>${days.map(d=>`<th data-date="${key(d)}" class="${cls(d)}">${d.getDate()}<small>${key(d)===today?'今天':'周'+week[(d.getDay()+6)%7]}</small></th>`).join('')}</tr></thead><tbody>${quickRowHtml}${ps.map(p=>{
+view.innerHTML=`<table class="sheet" style="--n:${days.length}"><thead><tr><th class="pin" style="cursor:pointer" title="双击全部折叠 / 展开项目" ondblclick="toggleAllProjectRows()">项目 <small style="display:inline">${ps.length}</small></th>${days.map(d=>`<th data-date="${key(d)}" class="${cls(d)}">${d.getDate()}<small>${key(d)===today?'今天':'周'+week[(d.getDay()+6)%7]}</small></th>`).join('')}</tr></thead><tbody>${quickRowHtml}${ps.map(p=>{
 let folded=collapsedProjects.has(p.id)
 if(folded){
- return `<tr class="projectCollapsed" style="--c:${p.color}"><td class="pin"><div class="row"><button type="button" class="rowFoldBtn" aria-expanded="false" aria-label="展开${esc(p.name)}" title="展开项目行" onclick="event.stopPropagation();toggleProjectRow('${p.id}')">▸</button><button class="plaque" data-project-drag="${p.id}" data-project-tip="${p.id}" aria-label="查看${esc(p.name)}详情" onclick="details('${p.id}')"><b>${esc(p.name)}</b></button></div></td>${days.map(d=>`<td class="${cls(d)}" title="点击展开「${esc(p.name)}」" onclick="toggleProjectRow('${p.id}')"></td>`).join('')}</tr>`
+ return `<tr class="projectCollapsed" style="--c:${p.color}"><td class="pin"><div class="row"><button type="button" class="rowFoldBtn" aria-expanded="false" aria-label="展开${esc(p.name)}" title="展开项目行" onclick="event.stopPropagation();toggleProjectRow('${p.id}')">▸</button><button class="plaque" data-project-drag="${p.id}" data-project-tip="${p.id}" aria-label="查看${esc(p.name)}详情" onclick="projectTitleClick(event,'${p.id}')"><b>${esc(p.name)}</b></button></div></td>${days.map(d=>`<td class="${cls(d)}" title="点击展开「${esc(p.name)}」" onclick="toggleProjectRow('${p.id}')"></td>`).join('')}</tr>`
 }
-return `<tr style="--c:${p.color}"><td class="pin"><div class="row"><button type="button" class="rowFoldBtn" aria-expanded="true" aria-label="折叠${esc(p.name)}" title="折叠项目行" onclick="event.stopPropagation();toggleProjectRow('${p.id}')">▾</button><button class="plaque" aria-description="拖到本行日期，添加同名子任务" data-project-drag="${p.id}" data-project-tip="${p.id}" aria-label="查看${esc(p.name)}详情" onclick="details('${p.id}')"><b>${esc(p.name)}</b></button><div class="tools">${addButton(p.id)}</div></div></td>${days.map(d=>{
+return `<tr style="--c:${p.color}"><td class="pin"><div class="row"><button type="button" class="rowFoldBtn" aria-expanded="true" aria-label="折叠${esc(p.name)}" title="折叠项目行" onclick="event.stopPropagation();toggleProjectRow('${p.id}')">▾</button><button class="plaque" aria-description="拖到本行日期，添加同名子任务" data-project-drag="${p.id}" data-project-tip="${p.id}" aria-label="查看${esc(p.name)}详情" onclick="projectTitleClick(event,'${p.id}')"><b>${esc(p.name)}</b></button><div class="tools">${addButton(p.id)}</div></div></td>${days.map(d=>{
 let day=key(d)
 return `<td class="${cls(d)}" data-day="${day}" data-pid="${p.id}" aria-label="${esc(p.name)} · ${day} 添加子任务" onclick="edit(null,'${day}',0,'${p.id}',this)">${bars(day,p.id)}</td>`
 }).join('')}</tr>`}).join('')}
