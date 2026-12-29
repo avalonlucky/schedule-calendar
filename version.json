@@ -1,7 +1,7 @@
 {
-  "version": "2.1.1",
-  "notes": "快速任务行改为整行低饱和浅绿色、去掉左侧卡片框并支持一键折叠展开",
+  "version": "2.1.2",
+  "notes": "快速任务行支持完全折叠（仅保留三角形展开图标）并去掉任务项白色卡片边框",
   "updatedAt": "2026-12-29",
   "htmlFile": "项目日历.html",
-  "sha256": "2a79bdfeb18069a360461dbb2509c5c7d0b7bc192d1123cc03513aa06d01cb1e"
+  "sha256": "f57b60754db49cbf28daa5c13d0ff5de5f15b90ea5686a64680cf0a0e3c2e3d5"
 }
