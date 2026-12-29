@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.2.15"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.3.0"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#26262b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:flex;height:100dvh;--red:#ee4345;--line:#e6e6ea}button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:8px;padding:7px 10px;min-width:0}button{cursor:pointer;white-space:nowrap}button:hover{background:#00000009}aside{background:#f5f5f7;width:235px;flex:none;padding:22px 17px;display:flex;flex-direction:column;overflow:auto;border-right:1px solid var(--line)}header,.row{display:flex;align-items:center;gap:6px}.row{justify-content:space-between}strong{font-size:19px}.logo{background:white;border-radius:9px;box-shadow:0 1px 5px #0002;border-top:7px solid var(--red);width:31px;text-align:center;line-height:24px;margin-right:5px}main{flex:1;min-width:0;display:flex;flex-direction:column}header{padding:17px 24px;border-bottom:1px solid var(--line)}input,select,textarea{background:#eeeef1}.box{background:white;box-shadow:0 1px 4px #0002}.primary,.primary:hover{background:var(--red);color:white}.primary:hover{filter:brightness(.95)}#search{margin-left:auto;width:clamp(80px,17vw,230px);background:#f4f4f6}.toolbar{padding:20px 25px}h1{font-size:29px;margin:0;letter-spacing:-1px}h1 span{font-weight:400;color:#777780}.arrow{font-size:22px;line-height:18px}hr{border:0;border-top:1px solid #dddde2;width:100%}small{color:#84848d;font-size:12px}.project{display:flex;align-items:center;gap:7px;padding:3px 0}.project label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.project input{width:16px;height:16px;flex:none;cursor:pointer}.project button{padding:5px;color:#888}.foot{margin-top:auto;padding-top:25px}.foot button{font-size:13px;color:#64646b}#view{flex:1;overflow:auto}.drop{background:#fff4f1!important}dialog{border:0;border-radius:18px;width:min(420px,94vw);padding:23px;box-shadow:0 16px 70px #0003;color:inherit}dialog::backdrop{background:#20203040}form{display:grid;gap:14px}form label{display:grid;gap:6px;color:#64646b;font-size:13px}form input,select,textarea{width:100%;font-size:15px;padding:10px;color:#222;background:#f5f5f7}textarea{resize:vertical}.menu{display:none}.danger{color:var(--red)}#hint{font-size:12px;color:#888;padding:9px 21px;border-top:1px solid var(--line)}
 @media(max-width:850px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:2;box-shadow:5px 0 30px #0002}.show,.menu{display:flex}header,.toolbar{padding:12px 8px}h1{font-size:21px}.wide{display:none}.menu{padding:6px}#hint{padding:8px}.arrow{padding:7px}}
@@ -693,14 +693,67 @@ dialog,#modal,#modal.quick,#notice,#storageSetup,#keysHelp{box-shadow:none!impor
 dialog::backdrop,#modal.quick::backdrop,#storageSetup::backdrop{backdrop-filter:none!important}
 #storageSetup::backdrop{background:#18223026}
 .quickItem{transition:none}
+
+/* 左下角齿轮收纳菜单（素白无阴影极简风） */
+.backups{justify-content:flex-start;gap:10px;padding:6px 0 max(8px,env(safe-area-inset-bottom));position:relative}
+.gearWrap{position:relative;display:inline-flex;align-items:center}
+#gearBtn{width:30px;height:30px;padding:0;border-radius:8px;color:#5a6575;display:grid;place-items:center;position:relative}
+#gearBtn:hover,#gearBtn[aria-expanded=true]{background:#eef2f7;color:#1d2735}
+#gearBtn.hasUpdate::after{content:'';position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:#1967d2}
+#folderBtn{font-size:12.5px;color:#6e7887;padding:4px 8px;border-radius:7px;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#folderBtn:hover{background:#f2f4f8;color:#233042}
+#gearMenu{position:fixed;z-index:70;width:236px;max-height:min(76dvh,520px);overflow:auto;padding:6px;background:#ffffff;border:1px solid #e6eaf0;border-radius:11px;box-shadow:none}
+#gearMenu[hidden]{display:none}
+#gearMenu .gmSection{font-size:11px;color:#8e97a6;padding:6px 10px 3px;letter-spacing:.2px}
+#gearMenu button{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:7px 10px;border-radius:7px;font-size:13px;color:#273140}
+#gearMenu button:hover:not(:disabled){background:#f2f5fa;color:#1559b8}
+#gearMenu button:disabled{opacity:.42;cursor:default}
+#gearMenu button.dangerItem{color:#be3434}
+#gearMenu button.dangerItem:hover:not(:disabled){background:#fff2f2;color:#a52222}
+#gearMenu button .gmSub{font-size:11px;color:#8d96a6;font-variant-numeric:tabular-nums}
+#gearMenu hr{border:0;border-top:1px solid #eef1f5;margin:5px 4px}
+#gearMenu .gmRecentItem{font-size:12.5px;color:#4a5668;padding:5px 10px}
+#gearMenu .gmRecentItem .gmRecentName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+#gearMenu .gmRecentItem.active{color:#1559b8;font-weight:500}
 </style>
 <main inert><header>
 <strong class="brand">日程管理</strong>
 <div class="toolbar"><button class="todayBtn" onclick="focusDay=now();switchView(3)">今天</button><button class="arrow" aria-label="上一页" onclick="move(-1)">‹</button><button class="arrow" aria-label="下一页" onclick="move(1)">›</button><h1 id="heading" role="button" tabindex="0" title="点击快速跳转到任意年月或日期（快捷键 G）" onclick="openJumpModal()"></h1><button id="backTodayBtn" onclick="goToday()" aria-keyshortcuts="t">回到今天</button></div>
 <div id="searchBox"><input type="text" autocomplete="off" id="search" placeholder="搜索任务" aria-label="搜索任务"><button aria-label="清空搜索" onclick="$('search').value='';render();$('search').focus()">×</button></div>
 <nav aria-label="视图"><button onclick="switchView(0)">排期</button><button onclick="switchView(1)">月历</button><button onclick="switchView(2)">周历</button></nav>
-</header><div id="updateBar" hidden><span class="updateText" id="updateText"></span><div class="updateActions"><button type="button" id="updateNowBtn" class="updateNow">立即更新</button><button type="button" id="updateLaterBtn" class="updateLater">暂不更新</button></div></div><div id="resumeFolder" hidden><span id="resumeText"></span><button id="resumeAction">授权编辑</button></div><div id="view"></div><div id="hint"></div><footer class="backups" aria-label="数据备份">
-<button style="margin-right:auto;white-space:nowrap" onclick="$('keysHelp').showModal()">ⓘ 使用说明</button>
+</header><div id="updateBar" hidden><span class="updateText" id="updateText"></span><div class="updateActions"><button type="button" id="updateNowBtn" class="updateNow">立即更新</button><button type="button" id="updateLaterBtn" class="updateLater">暂不更新</button></div></div><div id="resumeFolder" hidden><span id="resumeText"></span><button id="resumeAction">授权编辑</button></div><div id="view"></div><div id="hint"></div><footer class="backups" aria-label="工具与文件菜单">
+<div class="gearWrap">
+ <button id="gearBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="菜单与设置" title="文件、设置与使用说明">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+ </button>
+</div>
+<button id="folderBtn" type="button" title="当前数据文件">未连接数据文件</button>
+<small id="save" role="status"></small>
+<input hidden type="file" id="file" accept=".schedule,.json">
+</footer></main>
+<div id="gearMenu" role="menu" hidden>
+ <div id="gmFileGroup">
+  <div class="gmSection">数据文件</div>
+  <button type="button" id="gmNewFile" onclick="closeGearMenu();newDataFile()"><span>新建数据文件…</span></button>
+  <button type="button" id="gmOpenFile" onclick="closeGearMenu();openDataFile()"><span>打开数据文件…</span></button>
+  <button type="button" id="gmSaveAs" onclick="closeGearMenu();saveAsDataFile()"><span>另存为…</span></button>
+  <button type="button" id="gmRevealFile" onclick="closeGearMenu();revealCurrentFile()"><span>在访达中显示</span></button>
+  <div id="gmRecentWrap" hidden>
+   <div class="gmSection">最近打开</div>
+   <div id="gmRecentList"></div>
+  </div>
+  <hr>
+ </div>
+ <div class="gmSection">编辑与备份</div>
+ <button type="button" id="undoBtn" disabled onclick="closeGearMenu();undoChange()"><span>撤销上一步</span><span class="gmSub">⌘Z</span></button>
+ <button type="button" onclick="closeGearMenu();backup()"><span>导出副本</span></button>
+ <button type="button" onclick="closeGearMenu();$('file').click()"><span>导入备份</span></button>
+ <button type="button" id="clearAll" class="dangerItem" onclick="closeGearMenu();removeProjects()"><span>一键清空</span></button>
+ <hr>
+ <div class="gmSection">说明与更新</div>
+ <button type="button" onclick="closeGearMenu();$('keysHelp').showModal()"><span>使用说明</span></button>
+ <button type="button" id="updateBtn" hidden onclick="closeGearMenu();checkForUpdates(true)"><span>检查更新</span></button>
+</div>
 <dialog id="keysHelp" aria-label="使用说明">
 <div class="helpHead"><strong>使用说明</strong><button aria-label="关闭" onclick="$('keysHelp').close()">✕</button></div>
 <div class="helpAccordion">
@@ -739,37 +792,28 @@ dialog::backdrop,#modal.quick::backdrop,#storageSetup::backdrop{backdrop-filter:
   </div>
  </details>
  <details name="helpAccordion">
-  <summary>弹窗、右键与本地存储</summary>
+  <summary>进展、文件与设置菜单</summary>
   <div class="helpList">
-   <div class="helpRow"><span class="helpKey">点击子任务 / 快速任务</span><span class="helpDesc">右侧查看基本信息与进展时间线，可随时记录进展并粘贴附图</span></div>
+   <div class="helpRow"><span class="helpKey">左下角 ⚙ 齿轮</span><span class="helpDesc">新建 / 打开 / 另存为数据文件、切换最近文件、备份、清空与检查更新</span></div>
+   <div class="helpRow"><span class="helpKey">双击 .schedule 文件</span><span class="helpDesc">直接唤起并打开对应日程管理面板，默认记住最新修改或新建的文件</span></div>
+   <div class="helpRow"><span class="helpKey">点击子任务 / 快速任务</span><span class="helpDesc">右侧查看信息与进展时间线，回车自动无序列表并支持粘贴附图</span></div>
    <div class="helpRow"><span class="helpKey">双击弹窗外空白</span><span class="helpDesc">快速关闭弹窗或右侧面板（单击防误关）</span></div>
    <div class="helpRow"><span class="helpKey">右键点击条目</span><span class="helpDesc">快捷切换状态、编辑、恢复或删除</span></div>
-   <div class="helpRow"><span class="helpKey">鼠标划选文字</span><span class="helpDesc">支持直接选中任务或归档名称复制</span></div>
-   <div class="helpRow"><span class="helpKey">自动保存与更新</span><span class="helpDesc">首次选定文件夹永久记忆；有新版本可选择立即或暂不更新</span></div>
   </div>
  </details>
 </div>
 </dialog>
-<small id="save" role="status"></small>
-<button id="undoBtn" aria-description="撤销上一步（⌘Z / Ctrl+Z）" disabled onclick="undoChange()">↶ 撤销</button>
-<button id="clearAll" class="removeProject" onclick="removeProjects()">一键清空</button>
-<button id="folderBtn" aria-description="查看或更改日程数据存储位置">连接数据文件夹</button>
-<button id="updateBtn" hidden>检查更新</button>
-<button onclick="backup()">导出副本</button>
-<button onclick="$('file').click()">导入备份</button>
-<input hidden type="file" id="file" accept=".json">
-</footer></main>
 <div id="taskHover" role="tooltip" hidden></div><div id="dragLayer" aria-hidden="true"></div><div id="dragLabel"></div><div id="colResizeGuide" hidden></div><div id="projectInsertLine" hidden></div><div hidden id="projectGhost"></div><dialog id="projectPanel" aria-label="项目详情"></dialog><dialog id="modal"><form id="form" novalidate></form></dialog>
 <div id="projectMenu" popover></div>
 <dialog id="storageSetup" aria-labelledby="setupTitle">
-<h2 id="setupTitle">选择日程存储位置</h2>
+<h2 id="setupTitle">选择日程数据文件</h2>
 <p id="setupInfo"></p>
 <div id="setupPath" class="pathBox" hidden></div>
-<button id="chooseDir" class="primary">选择文件夹</button>
-<button id="revealDir" class="secondary" hidden>在访达中打开文件夹</button>
+<button id="chooseDir" class="primary">新建数据文件</button>
+<button id="openExistingFile" class="secondary" hidden>打开已有数据文件</button>
+<button id="revealDir" class="secondary" hidden>在访达中显示文件</button>
 <button id="cancelSetup" class="secondary" hidden>关闭</button>
 <button id="loadExisting" hidden>导出未保存的日程副本</button>
-
 </dialog>
 <dialog id="notice"><p></p><div class="row"><button id="cancelNotice">取消</button><button id="okNotice" class="primary">确定</button></div></dialog>
 <dialog id="jumpModal" aria-label="跳转到指定日期"></dialog>
@@ -2898,12 +2942,12 @@ document.addEventListener('pointercancel',cancelGesture)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(drag?.moved)suppress=true;clearTimeout(clickTimer);cancelGesture()}})
 const folderBtn=$('folderBtn'), filename='日程数据.json', rw={mode:'readwrite'}
 let directory=null, remembered=null, previous=null, writing=false, pending=null
-let serverMode=false, serverDir=null, serverDirName='', serverPlatform=''
+let serverMode=false, serverDir=null, serverDirName='', serverFilePath=null, serverFileName='', serverRecentFiles=[], serverPlatform=''
 const diskKey=storage+'.verified.'+location.pathname
 const folderStoreKey='default-storage-folder'
 function reportFolder(msg,ok=false){
  folderBtn.textContent=msg
- folderBtn.style.color=ok?'#17734b':'#a3520a'
+ folderBtn.style.color=ok?'#5a6978':'#a3520a'
 }
 function lastVerified(){
  try{return localStorage.getItem(diskKey)}catch{return null}
@@ -2913,11 +2957,53 @@ function stamp(){
  try{localStorage.setItem(migratedKey,'1')}catch{}
 }
 function updateFolderHint(){
- const locationText=serverMode?serverDir:(directory?directory.name:'')
+ const locationText=serverMode?(serverFilePath||serverDir):(directory?directory.name:'')
  const qLen=(db.q||[]).length
- folderBtn.dataset.hint=(locationText?('存储位置：'+locationText+' · '):'')+db.p.length+' 个项目，'+db.t.length+' 个子任务'+(qLen?'，'+qLen+' 条快速任务':'')+'（点击可查看或更改位置）'
+ folderBtn.title=(locationText?(locationText+' · '):'')+db.p.length+' 个项目，'+db.t.length+' 个子任务'+(qLen?'，'+qLen+' 条快速任务':'')
+ if(serverMode&&serverFileName)document.title=serverFileName+' · 日程管理'
 }
-reportFolder(window.showDirectoryPicker?'选择存储文件夹':'请通过「日程管理.app」或 Chrome / Edge 打开')
+function renderRecentMenu(){
+ const wrap=$('gmRecentWrap'),listEl=$('gmRecentList')
+ if(!wrap||!listEl)return
+ const items=(serverRecentFiles||[]).slice(0,6)
+ if(!serverMode||!items.length){wrap.hidden=true;return}
+ wrap.hidden=false
+ listEl.innerHTML=items.map(r=>{
+  const active=r.path===serverFilePath
+  return `<button type="button" class="gmRecentItem ${active?'active':''}" title="${esc(r.path)}" onclick="closeGearMenu();switchToDataFile(${esc(JSON.stringify(r.path))})"><span class="gmRecentName">${esc(r.name)}</span>${active?'<span class="gmSub">当前</span>':''}</button>`
+ }).join('')
+}
+function closeGearMenu(){
+ const menu=$('gearMenu'),btn=$('gearBtn')
+ if(menu)menu.hidden=true
+ if(btn)btn.setAttribute('aria-expanded','false')
+}
+function toggleGearMenu(){
+ const menu=$('gearMenu'),btn=$('gearBtn')
+ if(!menu||!btn)return
+ if(!menu.hidden){closeGearMenu();return}
+ $('gmFileGroup').hidden=!serverMode
+ if(serverMode){
+  $('gmRevealFile').textContent=serverPlatform==='windows'?'在资源管理器中显示':'在访达中显示'
+  $('gmSaveAs').disabled=!serverFilePath
+  $('gmRevealFile').disabled=!serverFilePath
+  renderRecentMenu()
+ }
+ menu.hidden=false
+ btn.setAttribute('aria-expanded','true')
+ const r=btn.getBoundingClientRect()
+ const mw=menu.offsetWidth,mh=menu.offsetHeight
+ menu.style.left=Math.max(8,Math.min(innerWidth-mw-8,r.left))+'px'
+ menu.style.top=Math.max(8,r.top-mh-8)+'px'
+}
+$('gearBtn').onclick=e=>{e.stopPropagation();toggleGearMenu()}
+document.addEventListener('pointerdown',e=>{
+ const menu=$('gearMenu')
+ if(menu&&!menu.hidden&&!menu.contains(e.target)&&!$('gearBtn').contains(e.target))closeGearMenu()
+},true)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gearMenu').hidden)closeGearMenu()})
+
+reportFolder(window.showDirectoryPicker?'未选择存储位置':'请通过启动器打开')
 function rememberFolder(handle){
  return new Promise((resolve,reject)=>{
   const req=indexedDB.open('calendarFolders',1)
@@ -2972,27 +3058,28 @@ async function writeText(dir,name,text){
 async function writeBackup(data){
  unsaved=true
  if(serverMode){
-  if(!serverDir){
-   openSetup('尚未选择数据存储位置，请先选择文件夹。')
+  if(!serverFilePath&&!serverDir){
+   openSetup('尚未选择数据文件，请新建或打开一个日程数据文件。')
    return
   }
   pending=data
   if(writing)return
-  writing=true;folderBtn.disabled=true;folderBtn.textContent='正在保存…'
+  writing=true;folderBtn.disabled=true;folderBtn.textContent=(serverFileName||'数据文件')+' · 正在保存…'
   try{
    while(pending!==null){
     const next=pending;pending=null
     const r=await apiJson('/api/data',{data:next,expectedPrevious:previous})
     if(!r.ok){
-     if(r.status===409)throw Error(r.json?.error||'文件夹数据已变化，请刷新页面核对版本')
-     if(r.status===428){serverDir=null;serverDirName='';throw Error(r.json?.error||'存储位置不可用，请重新选择')}
+     if(r.status===409)throw Error(r.json?.error||'数据文件已变化，请刷新页面核对版本')
+     if(r.status===428){serverFilePath=null;serverDir=null;serverFileName='';serverDirName='';throw Error(r.json?.error||'数据文件不可用，请重新打开')}
      throw Error(r.json?.error||'保存失败')
     }
+    if(r.json?.filePath){serverFilePath=r.json.filePath;serverFileName=r.json.fileName||serverFileName}
     previous=next;stamp()
    }
    resumeState(false)
    document.querySelector('main').inert=false
-   reportFolder('已保存 · '+serverDirName+' · '+new Date().toLocaleTimeString(),true)
+   reportFolder((serverFileName||serverDirName)+' · 已保存 '+new Date().toLocaleTimeString(),true)
    updateFolderHint()
   }catch(e){
    pending=null
@@ -3021,58 +3108,127 @@ async function writeBackup(data){
   }
   resumeState(false)
   document.querySelector('main').inert=false
-  reportFolder('已保存 · '+directory.name+' · '+new Date().toLocaleTimeString(),true)
+  reportFolder(directory.name+' · 已保存 '+new Date().toLocaleTimeString(),true)
   updateFolderHint()
  }catch(e){directory=null;pending=null;folderBtn.textContent='重新连接存储位置';$('save').textContent='日程未保存 · '+e.message;openSetup($('save').textContent)}
  finally{writing=false;folderBtn.disabled=false}
 }
 window.addEventListener('beforeunload',e=>{if(writing||unsaved){e.preventDefault();e.returnValue=''}})
 function countSummary(x){return x.p.length+' 个项目、'+x.t.length+' 个任务'+(x.q?.length?'、'+x.q.length+' 条快速任务':'')}
-async function applyServerFolder(info,isInitialConnect=false){
- const dir=info.dir, dirName=info.dirName, raw=info.exists?info.data:null
- let fromDisk=false
- let writeData=null
- if(raw!==null&&raw!==snapshot){
-  const incoming=JSON.parse(raw)
-  if(!valid(incoming))throw Error('该文件夹中的 '+filename+' 格式异常，未连接')
-  if(isInitialConnect&&!unsaved&&freshPage){
-   fromDisk=true
-  }else{
-   fromDisk=await notice('文件夹「'+dirName+'」已有 '+countSummary(incoming)+'，当前页面有 '+countSummary(db)+'。\n确定从该文件夹读取日程？取消则可选择是否用当前页面覆盖。',true)
-   if(!fromDisk){
-    if(!await notice('将当前页面写入「'+dirName+'」？将覆盖其中的 '+filename+'，不保留历史副本。取消则不更改存储位置。',true))return false
-    writeData=snapshot
-   }
-  }
- }else if(raw===null){
-  writeData=snapshot
- }
- const payload=writeData!==null?{dir,writeData}:{dir}
- const saved=await apiJson('/api/set-folder',payload)
- if(!saved.ok)throw Error(saved.json?.error||'设置存储位置失败')
- serverDir=saved.json.dir
- serverDirName=saved.json.dirName
- previous=saved.json.data!==undefined?saved.json.data:snapshot
- $('save').textContent=''
- if(fromDisk){
-  db=normalizeColors(JSON.parse(raw));syncRanges()
-  if(freshPage){
-   snapshot=JSON.stringify(db);freshPage=false;stamp();render();reveal()
-  }else{
-   const next=JSON.stringify(db)
-   if(next!==snapshot){undoStack.push(snapshot);if(undoStack.length>30)undoStack.shift();snapshot=next}
-   $('undoBtn').disabled=!undoStack.length
-   stamp();render();reveal()
-  }
+
+function loadServerPayload(info,resetUndo=true){
+ const raw=info.exists&&typeof info.data==='string'?info.data:null
+ if(raw!==null){
+  const parsed=JSON.parse(raw)
+  if(!valid(parsed))throw Error('文件「'+(info.fileName||'')+'」不是有效的日程数据格式')
+  db=normalizeColors(parsed)
+  syncRanges()
  }else{
-  freshPage=false;stamp();render();reveal()
+  db={p:[],t:[],q:[]}
  }
+ serverFilePath=info.filePath||(info.dir?(info.dir+(serverPlatform==='windows'?'\\':'/')+filename):null)
+ serverFileName=info.fileName||filename
+ serverDir=info.dir||null
+ serverDirName=info.dirName||''
+ if(Array.isArray(info.recentFiles))serverRecentFiles=info.recentFiles
+ previous=raw
+ snapshot=JSON.stringify(db)
+ if(resetUndo){undoStack.length=0;$('undoBtn').disabled=true}
+ freshPage=false
+ expanded.clear()
+ $('search').value=''
+ $('save').textContent=''
+ stamp()
  resumeState(false)
  document.querySelector('main').inert=false
- reportFolder('已连接 · '+serverDirName,true)
+ if(panel.open)panel.close()
+ if(setup.open)setup.close()
+ render();reveal()
+ reportFolder(serverFileName,true)
  updateFolderHint()
+}
+
+async function newDataFile(){
+ if(!serverMode)return
+ const emptyData=JSON.stringify({p:[],t:[],q:[]})
+ const r=await apiJson('/api/new-file',{data:emptyData,suggestedName:'日程数据.schedule'})
+ if(!r.ok){await notice('新建数据文件失败：'+(r.json?.error||'未知错误'));return}
+ if(r.json?.cancelled)return
+ try{
+  loadServerPayload(r.json,true)
+  reportFolder(serverFileName+' · 已新建',true)
+ }catch(e){await notice(e.message)}
+}
+async function openDataFile(){
+ if(!serverMode)return
+ const r=await apiJson('/api/open-file',{})
+ if(!r.ok){await notice('打开数据文件失败：'+(r.json?.error||'未知错误'));return}
+ if(r.json?.cancelled)return
+ try{
+  loadServerPayload(r.json,true)
+  reportFolder(serverFileName+' · 已打开',true)
+ }catch(e){await notice(e.message)}
+}
+async function saveAsDataFile(){
+ if(!serverMode)return
+ syncRanges()
+ const payload=JSON.stringify(db)
+ const r=await apiJson('/api/save-as',{data:payload})
+ if(!r.ok){await notice('另存为失败：'+(r.json?.error||'未知错误'));return}
+ if(r.json?.cancelled)return
+ try{
+  loadServerPayload(r.json,false)
+  reportFolder(serverFileName+' · 已另存为',true)
+ }catch(e){await notice(e.message)}
+}
+async function switchToDataFile(filePath){
+ if(!serverMode||!filePath||filePath===serverFilePath)return
+ const r=await apiJson('/api/switch-file',{path:filePath})
+ if(!r.ok){await notice('切换文件失败：'+(r.json?.error||'找不到该文件'));return}
+ try{
+  loadServerPayload(r.json,true)
+  reportFolder(serverFileName+' · 已切换',true)
+ }catch(e){await notice(e.message)}
+}
+function revealCurrentFile(){
+ if(serverMode)apiJson('/api/reveal-folder',{}).catch(()=>{})
+}
+
+async function applyServerStorageOnStart(info){
+ if(info.exists&&typeof info.data==='string'){
+  loadServerPayload(info,true)
+  return true
+ }
+ // 目录在但文件尚未创建：将当前初始数据写入
+ serverFilePath=info.filePath
+ serverFileName=info.fileName||filename
+ serverDir=info.dir
+ serverDirName=info.dirName||''
+ if(Array.isArray(info.recentFiles))serverRecentFiles=info.recentFiles
+ previous=null
+ await writeBackup(snapshot)
  return true
 }
+
+async function syncExternalOpenedFile(){
+ if(!serverMode||writing||unsaved||setup.open)return
+ try{
+  const r=await apiJson('/api/storage')
+  if(!r.ok||!r.json?.configured||r.json?.missingDir)return
+  const info=r.json
+  if(Array.isArray(info.recentFiles))serverRecentFiles=info.recentFiles
+  if(info.filePath&&info.filePath!==serverFilePath){
+   loadServerPayload(info,true)
+   reportFolder(serverFileName+' · 已切换',true)
+  }else if(info.exists&&typeof info.data==='string'&&info.data!==previous&&!document.querySelector('dialog[open]')){
+   loadServerPayload(info,true)
+   reportFolder(serverFileName+' · 已同步',true)
+  }
+ }catch{}
+}
+window.addEventListener('focus',()=>{syncExternalOpenedFile()})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncExternalOpenedFile()})
+
 async function connect(dir,auto=false){
  const initial=snapshot
  const raw=await readText(dir,filename)
@@ -3096,7 +3252,7 @@ async function connect(dir,auto=false){
  if(snapshot!==initial)throw Error('日程已修改，请再次连接')
  previous=raw;directory=remembered=dir
  $('save').textContent=''
- rememberFolder(dir).catch(()=>{folderBtn.dataset.hint='下次打开请重新选择文件夹'})
+ rememberFolder(dir).catch(()=>{folderBtn.title='下次打开请重新选择文件夹'})
  if(fromDisk){
   db=normalizeColors(JSON.parse(raw));syncRanges()
   if(freshPage)snapshot=JSON.stringify(db)
@@ -3141,16 +3297,18 @@ function openSetup(message='',manage=false){
  setupMode=manage?'manage':'required'
  document.querySelector('main').inert=!manage
  if(serverMode){
-  $('setupTitle').textContent=manage?'数据存储位置':(message?'设置日程存储位置':'首次使用 · 选择数据存储位置')
+  $('setupTitle').textContent=manage?'当前数据文件':(message?'数据文件无法访问':'首次使用 · 新建或打开数据文件')
   $('setupInfo').textContent=manage
-   ?'您的日程已自动实时保存到下方文件夹中的「'+filename+'」。刷新页面或关机重启后都会默认使用此位置。'
-   :(message||'请选择一个文件夹用于保存「'+filename+'」。设置完成后，以后无论是刷新页面还是关机重启再次打开，都会默认使用此位置，无需重复选择。')
-  $('setupPath').textContent=serverDir?(serverDir+(serverPlatform==='windows'?'\\':'/')+filename):''
-  $('setupPath').hidden=!manage||!serverDir
+   ?'修改将实时自动保存到以下文件，刷新或关机重启后默认打开最新修改的文件；双击 .schedule 文件也可直接打开。'
+   :(message||'新建一个 .schedule 日程数据文件（以后双击文件即可直接打开），或打开电脑上已有的数据文件。')
+  $('setupPath').textContent=serverFilePath||''
+  $('setupPath').hidden=!manage||!serverFilePath
   $('chooseDir').hidden=false
-  $('chooseDir').textContent=manage?'更改存储位置':'选择存储文件夹'
-  $('revealDir').textContent=serverPlatform==='windows'?'在资源管理器中打开文件夹':'在访达中打开文件夹'
-  $('revealDir').hidden=!manage||!serverDir
+  $('chooseDir').textContent=manage?'打开其他数据文件…':'新建日程数据文件…'
+  $('openExistingFile').hidden=false
+  $('openExistingFile').textContent=manage?'另存为新文件…':'打开已有数据文件…'
+  $('revealDir').textContent=serverPlatform==='windows'?'在资源管理器中显示文件':'在访达中显示文件'
+  $('revealDir').hidden=!manage||!serverFilePath
   $('cancelSetup').hidden=!manage
   $('loadExisting').hidden=!unsaved
   if(!setup.open)setup.showModal()
@@ -3165,6 +3323,7 @@ function openSetup(message='',manage=false){
  $('setupPath').hidden=true
  $('chooseDir').hidden=!supported
  $('chooseDir').textContent=manage?'更换存储文件夹':(remembered?'继续使用「'+remembered.name+'」':'选择存储文件夹')
+ $('openExistingFile').hidden=true
  $('revealDir').hidden=true
  $('cancelSetup').hidden=!manage
  $('loadExisting').hidden=!unsaved&&(supported||freshPage)
@@ -3173,17 +3332,19 @@ function openSetup(message='',manage=false){
 }
 $('loadExisting').onclick=backup
 $('cancelSetup').onclick=()=>{if(setup.open)setup.close();document.querySelector('main').inert=false}
-$('revealDir').onclick=()=>{if(serverMode)apiJson('/api/reveal-folder',{}).catch(()=>{})}
+$('revealDir').onclick=revealCurrentFile
+$('openExistingFile').onclick=async()=>{
+ if(!serverMode)return
+ if(setupMode==='manage')await saveAsDataFile()
+ else await openDataFile()
+}
 $('chooseDir').onclick=async()=>{
  const btn=$('chooseDir')
  btn.disabled=true
  try{
   if(serverMode){
-   const r=await apiJson('/api/choose-folder',{})
-   if(!r.ok)throw Error(r.json?.error||'未能打开文件夹选择器')
-   if(r.json?.cancelled)return
-   const ok=await applyServerFolder(r.json,setupMode!=='manage'&&!serverDir)
-   if(ok&&setup.open)setup.close()
+   if(setupMode==='manage')await openDataFile()
+   else await newDataFile()
    return
   }
   if(!window.showDirectoryPicker)return openSetup()
@@ -3195,14 +3356,14 @@ $('chooseDir').onclick=async()=>{
   if(directory){
    if(setup.open)setup.close()
   }else if($('save').textContent)openSetup($('save').textContent)
- }catch(e){if(e.name!=='AbortError'){if(!serverMode)remembered=null;openSetup('未能连接文件夹：'+e.message,setupMode==='manage'&&!!(serverDir||directory))}}
+ }catch(e){if(e.name!=='AbortError'){if(!serverMode)remembered=null;openSetup('未能连接文件：'+e.message,setupMode==='manage'&&!!(serverFilePath||directory))}}
  finally{btn.disabled=false}
 }
 folderBtn.onclick=()=>{
- if(serverMode)return openSetup('',!!serverDir)
+ if(serverMode)return openSetup('',!!serverFilePath)
  return directory?openSetup('',true):openSetup()
 }
-const APP_VERSION=(document.querySelector('meta[name="app-version"]')?.content||'2.1.0').trim()
+const APP_VERSION=(document.querySelector('meta[name="app-version"]')?.content||'2.3.0').trim()
 const skippedVersionKey=storage+'.skippedUpdateVersion'
 let latestUpdateInfo=null
 function compareVersions(a,b){
@@ -3214,12 +3375,13 @@ function compareVersions(a,b){
 }
 function showUpdateBanner(info,forceShow=false){
  latestUpdateInfo=info
- const btn=$('updateBtn')
+ const btn=$('updateBtn'),gear=$('gearBtn')
  const hasNew=!!(info?.version&&compareVersions(info.version,APP_VERSION)>0)
+ if(gear)gear.classList.toggle('hasUpdate',hasNew)
  if(btn&&serverMode){
   btn.hidden=false
   btn.classList.toggle('hasUpdate',hasNew)
-  btn.textContent=hasNew?('有新版本 v'+info.version):('检查更新 v'+APP_VERSION)
+  btn.innerHTML=hasNew?('<span>有新版本</span><span class="gmSub">v'+esc(info.version)+'</span>'):('<span>检查更新</span><span class="gmSub">v'+esc(APP_VERSION)+'</span>')
  }
  if(!hasNew){$('updateBar').hidden=true;return}
  let skipped=''
@@ -3233,7 +3395,7 @@ function showUpdateBanner(info,forceShow=false){
 async function checkForUpdates(manual=false){
  if(!serverMode)return
  const btn=$('updateBtn')
- if(manual&&btn){btn.disabled=true;btn.textContent='正在检查更新…'}
+ if(manual&&btn){btn.disabled=true;btn.innerHTML='<span>正在检查更新…</span>'}
  try{
   const r=await apiJson('/api/check-update')
   if(!r.ok)throw Error(r.json?.error||'无法连接更新服务器')
@@ -3244,7 +3406,7 @@ async function checkForUpdates(manual=false){
  }catch(e){
   if(manual)await notice('检查更新失败：'+e.message+'（离线不影响本地正常使用）')
  }finally{
-  if(btn){btn.disabled=false;if(!latestUpdateInfo||compareVersions(latestUpdateInfo.version,APP_VERSION)<=0)btn.textContent='检查更新 v'+APP_VERSION}
+  if(btn){btn.disabled=false;if(!latestUpdateInfo||compareVersions(latestUpdateInfo.version,APP_VERSION)<=0)btn.innerHTML='<span>检查更新</span><span class="gmSub">v'+esc(APP_VERSION)+'</span>'}
  }
 }
 $('updateLaterBtn').onclick=()=>{
@@ -3267,12 +3429,11 @@ $('updateNowBtn').onclick=async()=>{
   await notice('更新未能完成：'+e.message+'\n您可稍后重试，当前本地数据不受影响。')
  }
 }
-$('updateBtn').onclick=()=>checkForUpdates(true)
 async function restoreConnection(){
  serverMode=await detectServerMode()
  if(serverMode){
   $('updateBtn').hidden=false
-  $('updateBtn').textContent='检查更新 v'+APP_VERSION
+  $('updateBtn').innerHTML='<span>检查更新</span><span class="gmSub">v'+esc(APP_VERSION)+'</span>'
   setTimeout(()=>checkForUpdates(false),900)
   try{
    const r=await apiJson('/api/storage')
@@ -3282,12 +3443,12 @@ async function restoreConnection(){
     return openSetup()
    }
    if(info.missingDir){
-    return openSetup('之前选择的存储位置已不存在或暂时无法访问：\n'+info.dir+'\n\n请重新选择一个文件夹作为存储位置。')
+    return openSetup('之前打开的数据文件已不存在或暂时无法访问：\n'+(info.filePath||info.dir)+'\n\n请新建或重新打开数据文件。')
    }
-   await applyServerFolder(info,true)
+   await applyServerStorageOnStart(info)
    return
   }catch(e){
-   return openSetup('加载存储位置失败：'+e.message)
+   return openSetup('加载数据文件失败：'+e.message)
   }
  }
  if(legacyConflict&&await notice('原文件和浏览器中的日程不同。确定查看原文件内容？取消则查看浏览器内容。',true)){
@@ -3304,5 +3465,5 @@ async function restoreConnection(){
   if(!directory)openSetup($('save').textContent||'未找到日程数据.json，请核对文件夹后重新连接。')
  }catch(e){remembered=null;openSetup('自动保存已暂停：'+e.message)}
 }
-render();reveal();restoreConnection().catch(()=>openSetup('未能读取旧版数据，请连接文件夹。'))
+render();reveal();restoreConnection().catch(()=>openSetup('未能读取旧版数据，请连接数据文件。'))
 </script></html>

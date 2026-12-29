@@ -1,6 +1,7 @@
 ﻿param(
     [string]$BaseDir = "",
-    [int]$PreferredPort = 17823
+    [int]$PreferredPort = 17823,
+    [string]$OpenFile = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -9,7 +10,8 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName System.Net.Http
 
-# 隐藏控制台黑框（若由 .bat 启动）
+try { [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072 } catch {}
+
 try {
     Add-Type -Name WinConsoleHelper -Namespace ScheduleManager -MemberDefinition @"
 [DllImport("kernel32.dll")]
@@ -23,10 +25,9 @@ public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
     }
 } catch {}
 
-try { [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072 } catch {}
-
 $APP_ID = "project-calendar-local"
 $DATA_FILENAME = "日程数据.json"
+$DEFAULT_NEW_FILENAME = "日程数据.schedule"
 $HTML_FILENAME = "项目日历.html"
 $UTF8_NO_BOM = New-Object System.Text.UTF8Encoding($false)
 $UPDATE_SOURCES = @(
@@ -55,9 +56,7 @@ $CachedHtmlPath = Join-Path (Join-Path $ConfigDir "web") $HTML_FILENAME
 function Get-HtmlVersion([string]$HtmlText) {
     if ([string]::IsNullOrEmpty($HtmlText)) { return "0.0.0" }
     $head = if ($HtmlText.Length -gt 2048) { $HtmlText.Substring(0, 2048) } else { $HtmlText }
-    if ($head -match 'name="app-version"\s+content="([^"]+)"') {
-        return $Matches[1]
-    }
+    if ($head -match 'name="app-version"\s+content="([^"]+)"') { return $Matches[1] }
     return "0.0.0"
 }
 
@@ -111,7 +110,7 @@ function Fetch-UpdateBytes([string]$RelPath, [int]$TimeoutMs = 6000) {
             $req = [System.Net.WebRequest]::Create($url)
             $req.Timeout = $TimeoutMs
             $req.Method = "GET"
-            $req.Headers["User-Agent"] = "ScheduleManager/2.1"
+            $req.Headers["User-Agent"] = "ScheduleManager/2.3"
             $resp = $req.GetResponse()
             try {
                 $ms = New-Object System.IO.MemoryStream
@@ -157,33 +156,79 @@ function Write-AtomicUtf8([string]$FilePath, [string]$Text) {
 
 function Load-Config {
     if (-not (Test-Path -LiteralPath $ConfigPath -PathType Leaf)) {
-        return @{}
+        return @{ currentFile = $null; storageDir = $null; recentFiles = @() }
     }
     try {
         $raw = [System.IO.File]::ReadAllText($ConfigPath, $UTF8_NO_BOM)
         $obj = $raw | ConvertFrom-Json
-        $res = @{}
-        if ($obj -and $obj.PSObject.Properties.Match("storageDir").Count -gt 0) {
+        $res = @{ currentFile = $null; storageDir = $null; recentFiles = @() }
+        if ($obj -and $obj.PSObject.Properties.Match("currentFile").Count -gt 0 -and $obj.currentFile) {
+            $res["currentFile"] = [string]$obj.currentFile
+        }
+        if ($obj -and $obj.PSObject.Properties.Match("storageDir").Count -gt 0 -and $obj.storageDir) {
             $res["storageDir"] = [string]$obj.storageDir
+        }
+        if ($obj -and $obj.PSObject.Properties.Match("recentFiles").Count -gt 0 -and $obj.recentFiles) {
+            $list = @()
+            foreach ($r in $obj.recentFiles) {
+                if ($r -and $r.path) {
+                    $list += @{ path = [string]$r.path; name = [string]$r.name; updatedAt = [double]$r.updatedAt }
+                }
+            }
+            $res["recentFiles"] = $list
         }
         return $res
     } catch {
-        return @{}
+        return @{ currentFile = $null; storageDir = $null; recentFiles = @() }
     }
 }
 
 function Save-Config([hashtable]$Cfg) {
-    $json = $Cfg | ConvertTo-Json -Depth 4
+    $json = $Cfg | ConvertTo-Json -Depth 6
     Write-AtomicUtf8 -FilePath $ConfigPath -Text $json
 }
 
-function Read-StorageData([string]$DirPath) {
-    $filePath = Join-Path $DirPath $DATA_FILENAME
-    if (-not (Test-Path -LiteralPath $filePath -PathType Leaf)) {
-        return @{ exists = $false; data = $null }
+function Resolve-CurrentFilePath {
+    $cfg = Load-Config
+    if (-not [string]::IsNullOrWhiteSpace($cfg["currentFile"])) { return $cfg["currentFile"] }
+    if (-not [string]::IsNullOrWhiteSpace($cfg["storageDir"])) {
+        return (Join-Path $cfg["storageDir"] $DATA_FILENAME)
     }
-    $text = [System.IO.File]::ReadAllText($filePath, $UTF8_NO_BOM)
-    return @{ exists = $true; data = $text }
+    return $null
+}
+
+function Persist-ActiveFile([string]$FilePath) {
+    $norm = [System.IO.Path]::GetFullPath($FilePath)
+    $dir = Split-Path -Parent $norm
+    $name = Split-Path -Leaf $norm
+    $cfg = Load-Config
+    $cfg["currentFile"] = $norm
+    $cfg["storageDir"] = $dir
+    $recent = @()
+    $recent += @{ path = $norm; name = $name; updatedAt = [double]([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()) }
+    foreach ($r in $cfg["recentFiles"]) {
+        if ($r.path -and ($r.path -ne $norm)) { $recent += $r }
+        if ($recent.Count -ge 8) { break }
+    }
+    $cfg["recentFiles"] = $recent
+    Save-Config -Cfg $cfg
+    Update-TrayPath
+}
+
+function Get-RecentFilesList {
+    $cfg = Load-Config
+    $out = @()
+    foreach ($r in $cfg["recentFiles"]) {
+        if ($r.path -and (Test-Path -LiteralPath $r.path -PathType Leaf)) {
+            $out += @{
+                path = $r.path
+                name = (Split-Path -Leaf $r.path)
+                dir = (Split-Path -Parent $r.path)
+                updatedAt = $r.updatedAt
+            }
+        }
+    }
+    return $out
 }
 
 function Get-DirDisplayName([string]$DirPath) {
@@ -192,6 +237,12 @@ function Get-DirDisplayName([string]$DirPath) {
     $leaf = Split-Path -Leaf $trimmed
     if ([string]::IsNullOrWhiteSpace($leaf)) { return $DirPath }
     return $leaf
+}
+
+function Ensure-FileExt([string]$FilePath) {
+    $ext = [System.IO.Path]::GetExtension($FilePath).ToLowerInvariant()
+    if ($ext -eq ".schedule" -or $ext -eq ".json") { return $FilePath }
+    return ($FilePath + ".schedule")
 }
 
 function Find-RunningPort([int]$StartPort, [int]$MaxAttempts = 11) {
@@ -207,52 +258,105 @@ function Find-RunningPort([int]$StartPort, [int]$MaxAttempts = 11) {
                 $body = $reader.ReadToEnd()
                 $reader.Close()
                 $obj = $body | ConvertFrom-Json
-                if ($obj -and $obj.ok -eq $true -and $obj.app -eq $APP_ID) {
-                    return $p
-                }
-            } finally {
-                $resp.Close()
-            }
+                if ($obj -and $obj.ok -eq $true -and $obj.app -eq $APP_ID) { return $p }
+            } finally { $resp.Close() }
         } catch {}
     }
     return 0
 }
 
-function Open-BrowserUrl([int]$Port) {
+function Forward-FileToRunning([int]$Port, [string]$FilePath) {
     try {
-        Start-Process "http://127.0.0.1:$Port/"
+        $req = [System.Net.WebRequest]::Create("http://127.0.0.1:$Port/api/switch-file")
+        $req.Timeout = 1500
+        $req.Method = "POST"
+        $req.ContentType = "application/json; charset=utf-8"
+        $payload = (@{ path = $FilePath } | ConvertTo-Json -Compress)
+        $bytes = $UTF8_NO_BOM.GetBytes($payload)
+        $req.ContentLength = $bytes.Length
+        $s = $req.GetRequestStream()
+        $s.Write($bytes, 0, $bytes.Length)
+        $s.Close()
+        $resp = $req.GetResponse()
+        $resp.Close()
     } catch {}
 }
 
-function Show-FolderPicker([string]$InitialDir) {
+function Open-BrowserUrl([int]$Port) {
+    try { Start-Process "http://127.0.0.1:$Port/" } catch {}
+}
+
+function New-TopMostOwner {
     $owner = New-Object System.Windows.Forms.Form
     $owner.TopMost = $true
     $owner.StartPosition = [System.Windows.Forms.FormStartPosition]::CenterScreen
     $owner.ShowInTaskbar = $false
     $owner.Opacity = 0
     $owner.Size = New-Object System.Drawing.Size(1, 1)
+    $owner.Show()
+    $owner.Activate()
+    return $owner
+}
 
-    $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
-    $dlg.Description = "请选择日程数据的存储位置（将自动保存 $DATA_FILENAME，刷新或关机重启后仍默认使用此位置）"
-    $dlg.ShowNewFolderButton = $true
-    if (-not [string]::IsNullOrWhiteSpace($InitialDir) -and (Test-Path -LiteralPath $InitialDir -PathType Container)) {
-        $dlg.SelectedPath = $InitialDir
-    } else {
-        $dlg.SelectedPath = [Environment]::GetFolderPath("Desktop")
+function Get-DefaultBrowseDir {
+    $cur = Resolve-CurrentFilePath
+    if (-not [string]::IsNullOrWhiteSpace($cur)) {
+        $d = Split-Path -Parent $cur
+        if (Test-Path -LiteralPath $d -PathType Container) { return $d }
     }
+    if (-not [string]::IsNullOrWhiteSpace($BaseDir) -and (Test-Path -LiteralPath $BaseDir -PathType Container)) { return $BaseDir }
+    return [Environment]::GetFolderPath("Desktop")
+}
 
+function Show-SaveFileDialog([string]$Title, [string]$SuggestedName) {
+    $owner = New-TopMostOwner
+    $dlg = New-Object System.Windows.Forms.SaveFileDialog
+    $dlg.Title = $Title
+    $dlg.Filter = "日程数据文件 (*.schedule;*.json)|*.schedule;*.json|所有文件 (*.*)|*.*"
+    $dlg.FileName = $SuggestedName
+    $dlg.InitialDirectory = Get-DefaultBrowseDir
+    $dlg.OverwritePrompt = $true
     try {
-        $owner.Show()
-        $owner.Activate()
         $res = $dlg.ShowDialog($owner)
-        if ($res -eq [System.Windows.Forms.DialogResult]::OK -and -not [string]::IsNullOrWhiteSpace($dlg.SelectedPath)) {
-            return $dlg.SelectedPath
+        if ($res -eq [System.Windows.Forms.DialogResult]::OK -and -not [string]::IsNullOrWhiteSpace($dlg.FileName)) {
+            return (Ensure-FileExt $dlg.FileName)
         }
         return $null
     } finally {
-        $dlg.Dispose()
-        $owner.Close()
-        $owner.Dispose()
+        $dlg.Dispose(); $owner.Close(); $owner.Dispose()
+    }
+}
+
+function Show-OpenFileDialog {
+    $owner = New-TopMostOwner
+    $dlg = New-Object System.Windows.Forms.OpenFileDialog
+    $dlg.Title = "打开日程数据文件"
+    $dlg.Filter = "日程数据文件 (*.schedule;*.json)|*.schedule;*.json|所有文件 (*.*)|*.*"
+    $dlg.InitialDirectory = Get-DefaultBrowseDir
+    $dlg.Multiselect = $false
+    try {
+        $res = $dlg.ShowDialog($owner)
+        if ($res -eq [System.Windows.Forms.DialogResult]::OK -and -not [string]::IsNullOrWhiteSpace($dlg.FileName)) {
+            return $dlg.FileName
+        }
+        return $null
+    } finally {
+        $dlg.Dispose(); $owner.Close(); $owner.Dispose()
+    }
+}
+
+function Show-FolderPicker([string]$InitialDir) {
+    $owner = New-TopMostOwner
+    $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
+    $dlg.Description = "请选择日程数据的存储位置"
+    $dlg.ShowNewFolderButton = $true
+    $dlg.SelectedPath = if (-not [string]::IsNullOrWhiteSpace($InitialDir) -and (Test-Path -LiteralPath $InitialDir -PathType Container)) { $InitialDir } else { Get-DefaultBrowseDir }
+    try {
+        $res = $dlg.ShowDialog($owner)
+        if ($res -eq [System.Windows.Forms.DialogResult]::OK -and -not [string]::IsNullOrWhiteSpace($dlg.SelectedPath)) { return $dlg.SelectedPath }
+        return $null
+    } finally {
+        $dlg.Dispose(); $owner.Close(); $owner.Dispose()
     }
 }
 
@@ -268,19 +372,15 @@ function New-CalendarTrayIcon {
         $orangeBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(242, 138, 36))
         $greenBrush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(49, 174, 114))
         $borderPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(200, 205, 215), 1)
-
         $g.FillRectangle($whiteBrush, 2, 2, 28, 28)
         $g.FillRectangle($redBrush, 2, 2, 28, 9)
         $g.DrawRectangle($borderPen, 2, 2, 27, 27)
         $g.FillRectangle($blueBrush, 6, 14, 13, 3)
         $g.FillRectangle($orangeBrush, 12, 19, 14, 3)
         $g.FillRectangle($greenBrush, 6, 24, 17, 3)
-
         $hIcon = $bmp.GetHicon()
         return [System.Drawing.Icon]::FromHandle($hIcon)
-    } finally {
-        $g.Dispose()
-    }
+    } finally { $g.Dispose() }
 }
 
 function Send-ResponseBytes([System.Net.HttpListenerResponse]$Resp, [int]$StatusCode, [string]$ContentType, [byte[]]$Bytes) {
@@ -288,14 +388,12 @@ function Send-ResponseBytes([System.Net.HttpListenerResponse]$Resp, [int]$Status
     $Resp.ContentType = $ContentType
     $Resp.Headers["Cache-Control"] = "no-store"
     $Resp.ContentLength64 = $Bytes.Length
-    if ($Bytes.Length -gt 0) {
-        $Resp.OutputStream.Write($Bytes, 0, $Bytes.Length)
-    }
+    if ($Bytes.Length -gt 0) { $Resp.OutputStream.Write($Bytes, 0, $Bytes.Length) }
     $Resp.OutputStream.Close()
 }
 
 function Send-Json([System.Net.HttpListenerResponse]$Resp, [int]$StatusCode, [hashtable]$Payload) {
-    $json = $Payload | ConvertTo-Json -Depth 6 -Compress
+    $json = $Payload | ConvertTo-Json -Depth 8 -Compress
     $bytes = $UTF8_NO_BOM.GetBytes($json)
     Send-ResponseBytes -Resp $Resp -StatusCode $StatusCode -ContentType "application/json; charset=utf-8" -Bytes $bytes
 }
@@ -305,34 +403,24 @@ function Test-LocalRequest([System.Net.HttpListenerRequest]$Req) {
     if ([string]::IsNullOrWhiteSpace($hostHeader)) { return $false }
     $hostName = ($hostHeader -split ":")[0].ToLowerInvariant()
     if ($hostName -ne "127.0.0.1" -and $hostName -ne "localhost") { return $false }
-
     $origin = $Req.Headers["Origin"]
     if (-not [string]::IsNullOrWhiteSpace($origin)) {
         try {
             $u = New-Object System.Uri($origin)
             $oh = $u.Host.ToLowerInvariant()
             if ($oh -ne "127.0.0.1" -and $oh -ne "localhost") { return $false }
-        } catch {
-            return $false
-        }
+        } catch { return $false }
     }
     return $true
 }
 
-# 1. 尝试直接绑定首选端口，若被占用先检查是否已有本服务实例（单实例秒开）
 $listener = $null
 $boundPort = 0
 
 function Try-StartListener([int]$Port) {
     $l = New-Object System.Net.HttpListener
     $l.Prefixes.Add("http://127.0.0.1:$Port/")
-    try {
-        $l.Start()
-        return $l
-    } catch {
-        try { $l.Close() } catch {}
-        return $null
-    }
+    try { $l.Start(); return $l } catch { try { $l.Close() } catch {}; return $null }
 }
 
 $listener = Try-StartListener -Port $PreferredPort
@@ -341,30 +429,24 @@ if ($null -ne $listener) {
 } else {
     $existingPort = Find-RunningPort -StartPort $PreferredPort
     if ($existingPort -gt 0) {
+        if (-not [string]::IsNullOrWhiteSpace($OpenFile) -and (Test-Path -LiteralPath $OpenFile -PathType Leaf)) {
+            Forward-FileToRunning -Port $existingPort -FilePath $OpenFile
+        }
         Open-BrowserUrl -Port $existingPort
         exit 0
     }
     for ($offset = 1; $offset -le 10; $offset++) {
         $candidate = $PreferredPort + $offset
         $listener = Try-StartListener -Port $candidate
-        if ($null -ne $listener) {
-            $boundPort = $candidate
-            break
-        }
+        if ($null -ne $listener) { $boundPort = $candidate; break }
     }
 }
 
 if ($null -eq $listener -or $boundPort -eq 0) {
-    [void][System.Windows.Forms.MessageBox]::Show(
-        "无法启动日程管理本地服务（端口 17823~17833 均被占用）。请关闭冲突程序后重试。",
-        "日程管理",
-        [System.Windows.Forms.MessageBoxButtons]::OK,
-        [System.Windows.Forms.MessageBoxIcon]::Error
-    )
+    [void][System.Windows.Forms.MessageBox]::Show("无法启动日程管理本地服务（端口 17823~17833 均被占用）。", "日程管理", [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Error)
     exit 1
 }
 
-# 2. 托盘菜单
 $script:shuttingDown = $false
 $notify = New-Object System.Windows.Forms.NotifyIcon
 $notify.Icon = New-CalendarTrayIcon
@@ -373,31 +455,38 @@ $notify.Visible = $true
 
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
 $openItem = $menu.Items.Add("打开日程管理")
-$pathItem = $menu.Items.Add("尚未选择存储位置")
+$pathItem = $menu.Items.Add("尚未选择数据文件")
 [void]$menu.Items.Add("-")
 $quitItem = $menu.Items.Add("退出日程管理服务")
 $notify.ContextMenuStrip = $menu
 
 function Update-TrayPath {
-    $cfg = Load-Config
-    $d = $cfg["storageDir"]
-    if (-not [string]::IsNullOrWhiteSpace($d)) {
-        $pathItem.Text = "打开存储文件夹：" + (Get-DirDisplayName $d)
+    $f = Resolve-CurrentFilePath
+    if (-not [string]::IsNullOrWhiteSpace($f)) {
+        $pathItem.Text = "定位数据文件：" + (Split-Path -Leaf $f)
         $pathItem.Enabled = $true
     } else {
-        $pathItem.Text = "尚未选择存储位置"
+        $pathItem.Text = "尚未选择数据文件"
         $pathItem.Enabled = $false
     }
+}
+
+if (-not [string]::IsNullOrWhiteSpace($OpenFile) -and (Test-Path -LiteralPath $OpenFile -PathType Leaf)) {
+    try { Persist-ActiveFile -FilePath $OpenFile } catch {}
 }
 Update-TrayPath
 
 $openItem.Add_Click({ Open-BrowserUrl -Port $boundPort })
 $notify.Add_DoubleClick({ Open-BrowserUrl -Port $boundPort })
 $pathItem.Add_Click({
-    $cfg = Load-Config
-    $d = $cfg["storageDir"]
-    if (-not [string]::IsNullOrWhiteSpace($d) -and (Test-Path -LiteralPath $d -PathType Container)) {
-        Start-Process "explorer.exe" -ArgumentList ('"' + $d + '"')
+    $f = Resolve-CurrentFilePath
+    if (-not [string]::IsNullOrWhiteSpace($f)) {
+        if (Test-Path -LiteralPath $f -PathType Leaf) {
+            Start-Process "explorer.exe" -ArgumentList ('/select,"' + $f + '"')
+        } else {
+            $d = Split-Path -Parent $f
+            if (Test-Path -LiteralPath $d -PathType Container) { Start-Process "explorer.exe" -ArgumentList ('"' + $d + '"') }
+        }
     }
 })
 
@@ -411,8 +500,6 @@ function Stop-ServiceAndExit {
 }
 
 $quitItem.Add_Click({ Stop-ServiceAndExit })
-
-# 3. 异步请求调度（运行在 STA 主线程上，原生支持置顶文件夹选择弹窗）
 $script:listenTask = $listener.GetContextAsync()
 
 function Handle-Context([System.Net.HttpListenerContext]$Ctx) {
@@ -430,68 +517,34 @@ function Handle-Context([System.Net.HttpListenerContext]$Ctx) {
         if ($method -eq "GET") {
             if ($path -eq "/" -or $path -eq "/index.html") {
                 $htmlPath = Resolve-HtmlPath
-                if (-not $htmlPath) {
-                    Send-Json -Resp $resp -StatusCode 404 -Payload @{ error = "找不到 $HTML_FILENAME" }
-                    return
-                }
+                if (-not $htmlPath) { Send-Json -Resp $resp -StatusCode 404 -Payload @{ error = "找不到 $HTML_FILENAME" }; return }
                 $bytes = [System.IO.File]::ReadAllBytes($htmlPath)
                 Send-ResponseBytes -Resp $resp -StatusCode 200 -ContentType "text/html; charset=utf-8" -Bytes $bytes
                 return
             }
-
-            if ($path -eq "/favicon.ico") {
-                Send-ResponseBytes -Resp $resp -StatusCode 204 -ContentType "image/x-icon" -Bytes ([byte[]]@())
-                return
-            }
-
+            if ($path -eq "/favicon.ico") { Send-ResponseBytes -Resp $resp -StatusCode 204 -ContentType "image/x-icon" -Bytes ([byte[]]@()); return }
             if ($path -eq "/api/health") {
-                Send-Json -Resp $resp -StatusCode 200 -Payload @{
-                    ok = $true
-                    app = $APP_ID
-                    native = $true
-                    platform = "windows"
-                    configPath = $ConfigPath
-                }
+                Send-Json -Resp $resp -StatusCode 200 -Payload @{ ok = $true; app = $APP_ID; native = $true; platform = "windows"; configPath = $ConfigPath }
                 return
             }
-
             if ($path -eq "/api/storage") {
-                $cfg = Load-Config
-                $dir = $cfg["storageDir"]
-                if ([string]::IsNullOrWhiteSpace($dir)) {
-                    Send-Json -Resp $resp -StatusCode 200 -Payload @{
-                        configured = $false
-                        missingDir = $false
-                        dir = $null
-                        dirName = $null
-                        exists = $false
-                        data = $null
-                    }
+                $f = Resolve-CurrentFilePath
+                $recent = Get-RecentFilesList
+                if ([string]::IsNullOrWhiteSpace($f)) {
+                    Send-Json -Resp $resp -StatusCode 200 -Payload @{ configured = $false; missingDir = $false; filePath = $null; fileName = $null; dir = $null; dirName = $null; exists = $false; data = $null; recentFiles = $recent }
                     return
                 }
-                if (-not (Test-Path -LiteralPath $dir -PathType Container)) {
-                    Send-Json -Resp $resp -StatusCode 200 -Payload @{
-                        configured = $true
-                        missingDir = $true
-                        dir = $dir
-                        dirName = (Get-DirDisplayName $dir)
-                        exists = $false
-                        data = $null
-                    }
+                $d = Split-Path -Parent $f
+                $fn = Split-Path -Leaf $f
+                if (-not (Test-Path -LiteralPath $d -PathType Container)) {
+                    Send-Json -Resp $resp -StatusCode 200 -Payload @{ configured = $true; missingDir = $true; filePath = $f; fileName = $fn; dir = $d; dirName = (Get-DirDisplayName $d); exists = $false; data = $null; recentFiles = $recent }
                     return
                 }
-                $r = Read-StorageData -DirPath $dir
-                Send-Json -Resp $resp -StatusCode 200 -Payload @{
-                    configured = $true
-                    missingDir = $false
-                    dir = $dir
-                    dirName = (Get-DirDisplayName $dir)
-                    exists = $r.exists
-                    data = $r.data
-                }
+                $exists = Test-Path -LiteralPath $f -PathType Leaf
+                $data = if ($exists) { [System.IO.File]::ReadAllText($f, $UTF8_NO_BOM) } else { $null }
+                Send-Json -Resp $resp -StatusCode 200 -Payload @{ configured = $true; missingDir = $false; filePath = $f; fileName = $fn; dir = $d; dirName = (Get-DirDisplayName $d); exists = $exists; data = $data; recentFiles = $recent }
                 return
             }
-
             if ($path -eq "/api/check-update") {
                 try {
                     $curPath = Resolve-HtmlPath
@@ -502,20 +555,10 @@ function Handle-Context([System.Net.HttpListenerContext]$Ctx) {
                     if ([string]::IsNullOrWhiteSpace($remoteVer)) { throw "远端版本信息格式无效" }
                     $notes = if ($meta.notes) { [string]$meta.notes } else { "" }
                     $updatedAt = if ($meta.updatedAt) { [string]$meta.updatedAt } else { "" }
-                    Send-Json -Resp $resp -StatusCode 200 -Payload @{
-                        ok = $true
-                        currentVersion = $curVer
-                        version = $remoteVer
-                        notes = $notes
-                        updatedAt = $updatedAt
-                        hasUpdate = ((Compare-SemVer $remoteVer $curVer) -gt 0)
-                    }
-                } catch {
-                    Send-Json -Resp $resp -StatusCode 502 -Payload @{ error = $_.Exception.Message }
-                }
+                    Send-Json -Resp $resp -StatusCode 200 -Payload @{ ok = $true; currentVersion = $curVer; version = $remoteVer; notes = $notes; updatedAt = $updatedAt; hasUpdate = ((Compare-SemVer $remoteVer $curVer) -gt 0) }
+                } catch { Send-Json -Resp $resp -StatusCode 502 -Payload @{ error = $_.Exception.Message } }
                 return
             }
-
             Send-Json -Resp $resp -StatusCode 404 -Payload @{ error = "Not found" }
             return
         }
@@ -527,111 +570,124 @@ function Handle-Context([System.Net.HttpListenerContext]$Ctx) {
                 $bodyText = $reader.ReadToEnd()
                 $reader.Close()
             }
-            $bodyObj = $null
-            if (-not [string]::IsNullOrWhiteSpace($bodyText)) {
-                $bodyObj = $bodyText | ConvertFrom-Json
+            $bodyObj = if (-not [string]::IsNullOrWhiteSpace($bodyText)) { $bodyText | ConvertFrom-Json } else { $null }
+
+            if ($path -eq "/api/new-file") {
+                $initial = if ($bodyObj -and $bodyObj.data) { [string]$bodyObj.data } else { '{"p":[],"t":[],"q":[]}' }
+                $suggested = if ($bodyObj -and $bodyObj.suggestedName) { [string]$bodyObj.suggestedName } else { $DEFAULT_NEW_FILENAME }
+                $chosen = Show-SaveFileDialog -Title "新建日程数据文件" -SuggestedName $suggested
+                if ([string]::IsNullOrWhiteSpace($chosen)) { Send-Json -Resp $resp -StatusCode 200 -Payload @{ cancelled = $true }; return }
+                Write-AtomicUtf8 -FilePath $chosen -Text $initial
+                Persist-ActiveFile -FilePath $chosen
+                $d = Split-Path -Parent $chosen
+                Send-Json -Resp $resp -StatusCode 200 -Payload @{ ok = $true; cancelled = $false; filePath = $chosen; fileName = (Split-Path -Leaf $chosen); dir = $d; dirName = (Get-DirDisplayName $d); exists = $true; data = $initial; recentFiles = (Get-RecentFilesList) }
+                return
+            }
+
+            if ($path -eq "/api/save-as") {
+                if (-not $bodyObj -or $null -eq $bodyObj.data) { Send-Json -Resp $resp -StatusCode 400 -Payload @{ error = "缺少数据内容" }; return }
+                $cur = Resolve-CurrentFilePath
+                $curName = if ($cur) { Split-Path -Leaf $cur } else { $DEFAULT_NEW_FILENAME }
+                if ($curName.EndsWith(".json")) { $curName = $curName.Substring(0, $curName.Length - 5) + ".schedule" }
+                $chosen = Show-SaveFileDialog -Title "另存为日程数据文件" -SuggestedName $curName
+                if ([string]::IsNullOrWhiteSpace($chosen)) { Send-Json -Resp $resp -StatusCode 200 -Payload @{ cancelled = $true }; return }
+                $text = [string]$bodyObj.data
+                Write-AtomicUtf8 -FilePath $chosen -Text $text
+                Persist-ActiveFile -FilePath $chosen
+                $d = Split-Path -Parent $chosen
+                Send-Json -Resp $resp -StatusCode 200 -Payload @{ ok = $true; cancelled = $false; filePath = $chosen; fileName = (Split-Path -Leaf $chosen); dir = $d; dirName = (Get-DirDisplayName $d); exists = $true; data = $text; recentFiles = (Get-RecentFilesList) }
+                return
+            }
+
+            if ($path -eq "/api/open-file") {
+                $chosen = Show-OpenFileDialog
+                if ([string]::IsNullOrWhiteSpace($chosen)) { Send-Json -Resp $resp -StatusCode 200 -Payload @{ cancelled = $true }; return }
+                $data = [System.IO.File]::ReadAllText($chosen, $UTF8_NO_BOM)
+                Persist-ActiveFile -FilePath $chosen
+                $d = Split-Path -Parent $chosen
+                Send-Json -Resp $resp -StatusCode 200 -Payload @{ ok = $true; cancelled = $false; filePath = $chosen; fileName = (Split-Path -Leaf $chosen); dir = $d; dirName = (Get-DirDisplayName $d); exists = $true; data = $data; recentFiles = (Get-RecentFilesList) }
+                return
+            }
+
+            if ($path -eq "/api/switch-file") {
+                $target = if ($bodyObj -and $bodyObj.path) { [string]$bodyObj.path } else { "" }
+                if ([string]::IsNullOrWhiteSpace($target) -or -not (Test-Path -LiteralPath $target -PathType Leaf)) {
+                    Send-Json -Resp $resp -StatusCode 404 -Payload @{ error = "找不到该数据文件，可能已被移动或删除" }
+                    return
+                }
+                $data = [System.IO.File]::ReadAllText($target, $UTF8_NO_BOM)
+                Persist-ActiveFile -FilePath $target
+                $d = Split-Path -Parent $target
+                Send-Json -Resp $resp -StatusCode 200 -Payload @{ ok = $true; filePath = $target; fileName = (Split-Path -Leaf $target); dir = $d; dirName = (Get-DirDisplayName $d); exists = $true; data = $data; recentFiles = (Get-RecentFilesList) }
+                return
             }
 
             if ($path -eq "/api/choose-folder") {
-                $cfg = Load-Config
-                $startDir = $cfg["storageDir"]
-                if ([string]::IsNullOrWhiteSpace($startDir)) { $startDir = $BaseDir }
-                $selected = Show-FolderPicker -InitialDir $startDir
-                if ([string]::IsNullOrWhiteSpace($selected)) {
-                    Send-Json -Resp $resp -StatusCode 200 -Payload @{ cancelled = $true }
-                    return
-                }
-                $r = Read-StorageData -DirPath $selected
-                Send-Json -Resp $resp -StatusCode 200 -Payload @{
-                    cancelled = $false
-                    dir = $selected
-                    dirName = (Get-DirDisplayName $selected)
-                    exists = $r.exists
-                    data = $r.data
-                }
+                $selected = Show-FolderPicker -InitialDir (Get-DefaultBrowseDir)
+                if ([string]::IsNullOrWhiteSpace($selected)) { Send-Json -Resp $resp -StatusCode 200 -Payload @{ cancelled = $true }; return }
+                $fp = Join-Path $selected $DATA_FILENAME
+                $exists = Test-Path -LiteralPath $fp -PathType Leaf
+                $data = if ($exists) { [System.IO.File]::ReadAllText($fp, $UTF8_NO_BOM) } else { $null }
+                Send-Json -Resp $resp -StatusCode 200 -Payload @{ cancelled = $false; filePath = $fp; fileName = $DATA_FILENAME; dir = $selected; dirName = (Get-DirDisplayName $selected); exists = $exists; data = $data }
                 return
             }
 
             if ($path -eq "/api/set-folder") {
                 $dir = if ($bodyObj) { [string]$bodyObj.dir } else { "" }
                 if ([string]::IsNullOrWhiteSpace($dir) -or -not (Test-Path -LiteralPath $dir -PathType Container)) {
-                    Send-Json -Resp $resp -StatusCode 400 -Payload @{ error = "所选文件夹不存在或无权访问" }
-                    return
+                    Send-Json -Resp $resp -StatusCode 400 -Payload @{ error = "所选文件夹不存在或无权访问" }; return
                 }
+                $fp = Join-Path $dir $DATA_FILENAME
                 $hasWrite = $bodyObj -and ($bodyObj.PSObject.Properties.Match("writeData").Count -gt 0) -and ($null -ne $bodyObj.writeData)
-                $filePath = Join-Path $dir $DATA_FILENAME
                 if ($hasWrite) {
                     $writeData = [string]$bodyObj.writeData
-                    Write-AtomicUtf8 -FilePath $filePath -Text $writeData
-                    $verify = Read-StorageData -DirPath $dir
-                    if (-not $verify.exists -or $verify.data -ne $writeData) {
-                        Send-Json -Resp $resp -StatusCode 500 -Payload @{ error = "写入后核对失败" }
-                        return
-                    }
+                    Write-AtomicUtf8 -FilePath $fp -Text $writeData
+                    $exists = $true; $verify = $writeData
                 } else {
-                    $verify = Read-StorageData -DirPath $dir
+                    $exists = Test-Path -LiteralPath $fp -PathType Leaf
+                    $verify = if ($exists) { [System.IO.File]::ReadAllText($fp, $UTF8_NO_BOM) } else { $null }
                 }
-                Save-Config -Cfg @{ storageDir = $dir }
-                Update-TrayPath
-                Send-Json -Resp $resp -StatusCode 200 -Payload @{
-                    ok = $true
-                    dir = $dir
-                    dirName = (Get-DirDisplayName $dir)
-                    exists = $verify.exists
-                    data = $verify.data
-                }
+                Persist-ActiveFile -FilePath $fp
+                Send-Json -Resp $resp -StatusCode 200 -Payload @{ ok = $true; filePath = $fp; fileName = $DATA_FILENAME; dir = $dir; dirName = (Get-DirDisplayName $dir); exists = $exists; data = $verify; recentFiles = (Get-RecentFilesList) }
                 return
             }
 
             if ($path -eq "/api/data") {
                 if (-not $bodyObj -or $bodyObj.PSObject.Properties.Match("data").Count -eq 0 -or $null -eq $bodyObj.data) {
-                    Send-Json -Resp $resp -StatusCode 400 -Payload @{ error = "数据内容无效" }
-                    return
+                    Send-Json -Resp $resp -StatusCode 400 -Payload @{ error = "数据内容无效" }; return
                 }
                 $text = [string]$bodyObj.data
                 $hasExp = ($bodyObj.PSObject.Properties.Match("expectedPrevious").Count -gt 0) -and ($null -ne $bodyObj.expectedPrevious)
                 $expectedPrevious = if ($hasExp) { [string]$bodyObj.expectedPrevious } else { $null }
                 $force = ($bodyObj.PSObject.Properties.Match("force").Count -gt 0) -and ([bool]$bodyObj.force)
-
-                $cfg = Load-Config
-                $dir = $cfg["storageDir"]
-                if ([string]::IsNullOrWhiteSpace($dir) -or -not (Test-Path -LiteralPath $dir -PathType Container)) {
-                    Send-Json -Resp $resp -StatusCode 428 -Payload @{ error = "尚未设置或无法访问存储位置" }
-                    return
+                $fp = Resolve-CurrentFilePath
+                if ([string]::IsNullOrWhiteSpace($fp)) { Send-Json -Resp $resp -StatusCode 428 -Payload @{ error = "尚未设置数据文件" }; return }
+                $d = Split-Path -Parent $fp
+                if (-not (Test-Path -LiteralPath $d -PathType Container)) { Send-Json -Resp $resp -StatusCode 428 -Payload @{ error = "数据文件所在文件夹不可访问" }; return }
+                $exists = Test-Path -LiteralPath $fp -PathType Leaf
+                $current = if ($exists) { [System.IO.File]::ReadAllText($fp, $UTF8_NO_BOM) } else { $null }
+                if (-not $force -and $exists -and $null -ne $expectedPrevious -and $current -ne $expectedPrevious) {
+                    Send-Json -Resp $resp -StatusCode 409 -Payload @{ error = "数据文件已变化，请刷新页面或重新核对版本"; current = $current }; return
                 }
-                $current = Read-StorageData -DirPath $dir
-                if (-not $force -and $current.exists -and $null -ne $expectedPrevious -and $current.data -ne $expectedPrevious) {
-                    Send-Json -Resp $resp -StatusCode 409 -Payload @{
-                        error = "文件夹数据已变化，请刷新页面或重新核对版本"
-                        current = $current.data
-                    }
-                    return
+                if (-not $exists -or $current -ne $text) {
+                    Write-AtomicUtf8 -FilePath $fp -Text $text
+                    $verify = [System.IO.File]::ReadAllText($fp, $UTF8_NO_BOM)
+                    if ($verify -ne $text) { Send-Json -Resp $resp -StatusCode 500 -Payload @{ error = "写入后核对失败" }; return }
                 }
-                if (-not $current.exists -or $current.data -ne $text) {
-                    $filePath = Join-Path $dir $DATA_FILENAME
-                    Write-AtomicUtf8 -FilePath $filePath -Text $text
-                    $verify = Read-StorageData -DirPath $dir
-                    if ($verify.data -ne $text) {
-                        Send-Json -Resp $resp -StatusCode 500 -Payload @{ error = "写入后核对失败" }
-                        return
-                    }
-                }
-                Send-Json -Resp $resp -StatusCode 200 -Payload @{
-                    ok = $true
-                    dir = $dir
-                    dirName = (Get-DirDisplayName $dir)
-                }
+                try { Persist-ActiveFile -FilePath $fp } catch {}
+                Send-Json -Resp $resp -StatusCode 200 -Payload @{ ok = $true; filePath = $fp; fileName = (Split-Path -Leaf $fp); dir = $d; dirName = (Get-DirDisplayName $d) }
                 return
             }
 
             if ($path -eq "/api/reveal-folder") {
-                $cfg = Load-Config
-                $dir = $cfg["storageDir"]
-                if ([string]::IsNullOrWhiteSpace($dir) -or -not (Test-Path -LiteralPath $dir -PathType Container)) {
-                    Send-Json -Resp $resp -StatusCode 400 -Payload @{ error = "存储文件夹不存在" }
-                    return
+                $fp = Resolve-CurrentFilePath
+                if ([string]::IsNullOrWhiteSpace($fp)) { Send-Json -Resp $resp -StatusCode 400 -Payload @{ error = "尚未设置数据文件" }; return }
+                if (Test-Path -LiteralPath $fp -PathType Leaf) {
+                    Start-Process "explorer.exe" -ArgumentList ('/select,"' + $fp + '"')
+                } else {
+                    $d = Split-Path -Parent $fp
+                    if (Test-Path -LiteralPath $d -PathType Container) { Start-Process "explorer.exe" -ArgumentList ('"' + $d + '"') }
                 }
-                Start-Process "explorer.exe" -ArgumentList ('"' + $dir + '"')
                 Send-Json -Resp $resp -StatusCode 200 -Payload @{ ok = $true }
                 return
             }
@@ -645,38 +701,23 @@ function Handle-Context([System.Net.HttpListenerContext]$Ctx) {
                     $expectedSha = if ($meta.sha256) { ([string]$meta.sha256).ToLowerInvariant() } else { "" }
                     $htmlBytes = Fetch-UpdateBytes -RelPath $htmlFile -TimeoutMs 15000
                     $htmlText = $UTF8_NO_BOM.GetString($htmlBytes)
-                    if (-not ($htmlText.Contains("<!doctype html>") -and $htmlText.Contains("日程管理"))) {
-                        throw "下载的更新文件不完整"
-                    }
+                    if (-not ($htmlText.Contains("<!doctype html>") -and $htmlText.Contains("日程管理"))) { throw "下载的更新文件不完整" }
                     if (-not [string]::IsNullOrWhiteSpace($expectedSha)) {
                         $actualSha = Get-Sha256Hex $htmlBytes
-                        if ($actualSha -ne $expectedSha) {
-                            throw "更新文件校验失败（SHA-256 不匹配），已取消更新"
-                        }
+                        if ($actualSha -ne $expectedSha) { throw "更新文件校验失败（SHA-256 不匹配），已取消更新" }
                     }
                     Write-AtomicUtf8 -FilePath $CachedHtmlPath -Text $htmlText
-                    Send-Json -Resp $resp -StatusCode 200 -Payload @{
-                        ok = $true
-                        version = $remoteVer
-                    }
-                } catch {
-                    Send-Json -Resp $resp -StatusCode 502 -Payload @{ error = $_.Exception.Message }
-                }
+                    Send-Json -Resp $resp -StatusCode 200 -Payload @{ ok = $true; version = $remoteVer }
+                } catch { Send-Json -Resp $resp -StatusCode 502 -Payload @{ error = $_.Exception.Message } }
                 return
             }
 
-            if ($path -eq "/api/shutdown") {
-                Send-Json -Resp $resp -StatusCode 200 -Payload @{ ok = $true }
-                Stop-ServiceAndExit
-                return
-            }
+            if ($path -eq "/api/shutdown") { Send-Json -Resp $resp -StatusCode 200 -Payload @{ ok = $true }; Stop-ServiceAndExit; return }
         }
 
         Send-Json -Resp $resp -StatusCode 404 -Payload @{ error = "Not found" }
     } catch {
-        try {
-            Send-Json -Resp $resp -StatusCode 500 -Payload @{ error = $_.Exception.Message }
-        } catch {}
+        try { Send-Json -Resp $resp -StatusCode 500 -Payload @{ error = $_.Exception.Message } } catch {}
     }
 }
 
@@ -688,11 +729,7 @@ $timer.Add_Tick({
         $task = $script:listenTask
         try {
             $ctx = $task.GetAwaiter().GetResult()
-            if (-not $script:shuttingDown -and $listener.IsListening) {
-                $script:listenTask = $listener.GetContextAsync()
-            } else {
-                $script:listenTask = $null
-            }
+            if (-not $script:shuttingDown -and $listener.IsListening) { $script:listenTask = $listener.GetContextAsync() } else { $script:listenTask = $null }
             Handle-Context -Ctx $ctx
         } catch {
             if (-not $script:shuttingDown -and $listener.IsListening) {

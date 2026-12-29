@@ -2,9 +2,11 @@ import AppKit
 import CryptoKit
 import Darwin
 import Foundation
+import UniformTypeIdentifiers
 
 let APP_ID = "project-calendar-local"
 let DATA_FILENAME = "日程数据.json"
+let DEFAULT_NEW_FILENAME = "日程数据.schedule"
 let BASE_PORT: UInt16 = 17823
 let UPDATE_SOURCES = [
     "https://raw.githubusercontent.com/avalonlucky/schedule-calendar/main",
@@ -13,9 +15,18 @@ let UPDATE_SOURCES = [
 
 // MARK: - Config & File Storage
 
+struct RecentFileEntry: Codable {
+    var path: String
+    var name: String
+    var updatedAt: Double
+}
+
 struct StorageConfig: Codable {
+    var currentFile: String?
+    var fileBookmarkBase64: String?
     var storageDir: String?
     var bookmarkBase64: String?
+    var recentFiles: [RecentFileEntry]?
 }
 
 final class StorageManager {
@@ -37,7 +48,7 @@ final class StorageManager {
     func loadConfig() -> StorageConfig {
         guard let data = try? Data(contentsOf: URL(fileURLWithPath: configPath)),
               let cfg = try? JSONDecoder().decode(StorageConfig.self, from: data) else {
-            return StorageConfig(storageDir: nil, bookmarkBase64: nil)
+            return StorageConfig()
         }
         return cfg
     }
@@ -52,24 +63,64 @@ final class StorageManager {
         try atomicWrite(data: data, to: url)
     }
 
-    func resolveStorageURL() -> (url: URL?, rawPath: String?) {
+    private func recordRecent(_ path: String, in cfg: inout StorageConfig) {
+        let norm = (path as NSString).standardizingPath
+        let name = URL(fileURLWithPath: norm).lastPathComponent
+        var list = (cfg.recentFiles ?? []).filter { ($0.path as NSString).standardizingPath != norm }
+        list.insert(RecentFileEntry(path: norm, name: name, updatedAt: Date().timeIntervalSince1970 * 1000), at: 0)
+        if list.count > 8 { list = Array(list.prefix(8)) }
+        cfg.recentFiles = list
+    }
+
+    func resolveCurrentFileURL() -> (url: URL?, rawPath: String?) {
         let cfg = loadConfig()
-        if let b64 = cfg.bookmarkBase64, let bmData = Data(base64Encoded: b64) {
+        // 1. 优先使用文件级 Bookmark（文件改名/移动也能追踪）
+        if let b64 = cfg.fileBookmarkBase64, let bmData = Data(base64Encoded: b64) {
             var stale = false
             if let resolved = try? URL(resolvingBookmarkData: bmData, options: [], relativeTo: nil, bookmarkDataIsStale: &stale) {
                 if stale, let refreshed = try? resolved.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil) {
                     var updated = cfg
-                    updated.storageDir = resolved.path
-                    updated.bookmarkBase64 = refreshed.base64EncodedString()
+                    updated.currentFile = resolved.path
+                    updated.storageDir = resolved.deletingLastPathComponent().path
+                    updated.fileBookmarkBase64 = refreshed.base64EncodedString()
                     try? saveConfig(updated)
                 }
                 return (resolved, resolved.path)
             }
         }
-        if let path = cfg.storageDir, !path.isEmpty {
+        // 2. 使用 currentFile 路径
+        if let path = cfg.currentFile, !path.isEmpty {
             return (URL(fileURLWithPath: path), path)
         }
+        // 3. 兼容旧版 storageDir / bookmarkBase64，自动映射到 日程数据.json
+        if let b64 = cfg.bookmarkBase64, let bmData = Data(base64Encoded: b64) {
+            var stale = false
+            if let dirURL = try? URL(resolvingBookmarkData: bmData, options: [], relativeTo: nil, bookmarkDataIsStale: &stale) {
+                let fileURL = dirURL.appendingPathComponent(DATA_FILENAME)
+                return (fileURL, fileURL.path)
+            }
+        }
+        if let dir = cfg.storageDir, !dir.isEmpty {
+            let fileURL = URL(fileURLWithPath: dir).appendingPathComponent(DATA_FILENAME)
+            return (fileURL, fileURL.path)
+        }
         return (nil, nil)
+    }
+
+    func resolveRecentList() -> [[String: Any]] {
+        let cfg = loadConfig()
+        var result: [[String: Any]] = []
+        for entry in (cfg.recentFiles ?? []) {
+            if FileManager.default.fileExists(atPath: entry.path) {
+                result.append([
+                    "path": entry.path,
+                    "name": entry.name,
+                    "dir": URL(fileURLWithPath: entry.path).deletingLastPathComponent().path,
+                    "updatedAt": entry.updatedAt
+                ])
+            }
+        }
+        return result
     }
 
     func extractVersion(from data: Data) -> String {
@@ -98,7 +149,6 @@ final class StorageManager {
     }
 
     func readHtmlData() throws -> (Data, String) {
-        // 优先尝试同目录的 项目日历.html（若存在且可读）
         let extURL = URL(fileURLWithPath: externalHtmlPath)
         if let data = try? Data(contentsOf: extURL), !data.isEmpty {
             return (data, externalHtmlPath)
@@ -129,7 +179,7 @@ final class StorageManager {
             let urlStr = "\(base)/\(encoded)?t=\(Int(Date().timeIntervalSince1970))"
             guard let url = URL(string: urlStr) else { continue }
             var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
-            req.setValue("ScheduleManager/2.1", forHTTPHeaderField: "User-Agent")
+            req.setValue("ScheduleManager/2.3", forHTTPHeaderField: "User-Agent")
             let sem = DispatchSemaphore(value: 0)
             var gotData: Data? = nil
             var gotStatus = 0
@@ -205,10 +255,7 @@ final class StorageManager {
             }
             let cacheURL = URL(fileURLWithPath: cachedHtmlPath)
             try atomicWrite(data: htmlData, to: cacheURL)
-            return (200, [
-                "ok": true,
-                "version": remoteVer
-            ])
+            return (200, ["ok": true, "version": remoteVer])
         } catch {
             return (502, ["error": error.localizedDescription])
         }
@@ -234,67 +281,177 @@ final class StorageManager {
         }
     }
 
-    func readDataFile(in dirURL: URL) throws -> (exists: Bool, content: String?) {
-        let fileURL = dirURL.appendingPathComponent(DATA_FILENAME)
-        if !FileManager.default.fileExists(atPath: fileURL.path) {
-            return (false, nil)
+    private func persistActiveFile(_ fileURL: URL) throws {
+        let dirURL = fileURL.deletingLastPathComponent()
+        var cfg = loadConfig()
+        cfg.currentFile = fileURL.path
+        cfg.storageDir = dirURL.path
+        cfg.fileBookmarkBase64 = (try? fileURL.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil))?.base64EncodedString()
+        cfg.bookmarkBase64 = (try? dirURL.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil))?.base64EncodedString()
+        recordRecent(fileURL.path, in: &cfg)
+        try saveConfig(cfg)
+        DispatchQueue.main.async { [weak self] in
+            self?.onStorageChanged?(fileURL.path)
         }
-        let text = try String(contentsOf: fileURL, encoding: .utf8)
-        return (true, text)
+    }
+
+    func bindExternalOpenedFile(_ fileURL: URL) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        var isDir: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: fileURL.path, isDirectory: &isDir), !isDir.boolValue else {
+            return false
+        }
+        do {
+            _ = try String(contentsOf: fileURL, encoding: .utf8)
+            try persistActiveFile(fileURL)
+            return true
+        } catch {
+            return false
+        }
     }
 
     func getStorageState() -> (status: Int, payload: [String: Any]) {
         lock.lock()
         defer { lock.unlock() }
 
-        let (resolvedURL, rawPath) = resolveStorageURL()
-        guard let dirURL = resolvedURL, let dirPath = rawPath else {
+        let recent = resolveRecentList()
+        let (resolvedURL, rawPath) = resolveCurrentFileURL()
+        guard let fileURL = resolvedURL, let filePath = rawPath else {
             return (200, [
                 "configured": false,
                 "missingDir": false,
+                "filePath": NSNull(),
+                "fileName": NSNull(),
                 "dir": NSNull(),
                 "dirName": NSNull(),
                 "exists": false,
-                "data": NSNull()
+                "data": NSNull(),
+                "recentFiles": recent
             ])
         }
 
+        let dirURL = fileURL.deletingLastPathComponent()
         var isDir: ObjCBool = false
         let existsDir = FileManager.default.fileExists(atPath: dirURL.path, isDirectory: &isDir) && isDir.boolValue
-        let dirName = dirURL.lastPathComponent.isEmpty ? dirPath : dirURL.lastPathComponent
+        let dirName = dirURL.lastPathComponent.isEmpty ? dirURL.path : dirURL.lastPathComponent
+        let fileName = fileURL.lastPathComponent
+
         if !existsDir {
             return (200, [
                 "configured": true,
                 "missingDir": true,
-                "dir": dirPath,
+                "filePath": filePath,
+                "fileName": fileName,
+                "dir": dirURL.path,
                 "dirName": dirName,
                 "exists": false,
-                "data": NSNull()
+                "data": NSNull(),
+                "recentFiles": recent
+            ])
+        }
+
+        let existsFile = FileManager.default.fileExists(atPath: fileURL.path)
+        if !existsFile {
+            return (200, [
+                "configured": true,
+                "missingDir": false,
+                "filePath": fileURL.path,
+                "fileName": fileName,
+                "dir": dirURL.path,
+                "dirName": dirName,
+                "exists": false,
+                "data": NSNull(),
+                "recentFiles": recent
             ])
         }
 
         do {
-            let (exists, content) = try readDataFile(in: dirURL)
+            let content = try String(contentsOf: fileURL, encoding: .utf8)
             return (200, [
                 "configured": true,
                 "missingDir": false,
+                "filePath": fileURL.path,
+                "fileName": fileName,
                 "dir": dirURL.path,
                 "dirName": dirName,
-                "exists": exists,
-                "data": content ?? NSNull()
+                "exists": true,
+                "data": content,
+                "recentFiles": recent
             ])
         } catch {
             return (500, ["error": "读取数据失败：\(error.localizedDescription)"])
         }
     }
 
-    func previewDirectory(_ dirURL: URL) -> (status: Int, payload: [String: Any]) {
+    func switchToFile(_ filePath: String) -> (status: Int, payload: [String: Any]) {
+        lock.lock()
+        defer { lock.unlock() }
+        let fileURL = URL(fileURLWithPath: (filePath as NSString).standardizingPath)
+        var isDir: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: fileURL.path, isDirectory: &isDir), !isDir.boolValue else {
+            return (404, ["error": "找不到该数据文件，可能已被移动或删除"])
+        }
+        do {
+            let content = try String(contentsOf: fileURL, encoding: .utf8)
+            try persistActiveFile(fileURL)
+            let dirURL = fileURL.deletingLastPathComponent()
+            return (200, [
+                "ok": true,
+                "filePath": fileURL.path,
+                "fileName": fileURL.lastPathComponent,
+                "dir": dirURL.path,
+                "dirName": dirURL.lastPathComponent,
+                "exists": true,
+                "data": content,
+                "recentFiles": resolveRecentList()
+            ])
+        } catch {
+            return (500, ["error": "无法打开文件：\(error.localizedDescription)"])
+        }
+    }
+
+    func createOrSaveAsFile(_ fileURL: URL, initialData: String) -> (status: Int, payload: [String: Any]) {
         lock.lock()
         defer { lock.unlock() }
         do {
-            let (exists, content) = try readDataFile(in: dirURL)
+            guard let raw = initialData.data(using: .utf8) else {
+                return (400, ["error": "数据编码异常"])
+            }
+            try atomicWrite(data: raw, to: fileURL)
+            let verify = try String(contentsOf: fileURL, encoding: .utf8)
+            guard verify == initialData else {
+                return (500, ["error": "写入后核对失败"])
+            }
+            try persistActiveFile(fileURL)
+            let dirURL = fileURL.deletingLastPathComponent()
+            return (200, [
+                "ok": true,
+                "cancelled": false,
+                "filePath": fileURL.path,
+                "fileName": fileURL.lastPathComponent,
+                "dir": dirURL.path,
+                "dirName": dirURL.lastPathComponent,
+                "exists": true,
+                "data": verify,
+                "recentFiles": resolveRecentList()
+            ])
+        } catch {
+            return (500, ["error": "保存文件失败：\(error.localizedDescription)"])
+        }
+    }
+
+    func previewDirectory(_ dirURL: URL) -> (status: Int, payload: [String: Any]) {
+        lock.lock()
+        defer { lock.unlock() }
+        let fileURL = dirURL.appendingPathComponent(DATA_FILENAME)
+        do {
+            let exists = FileManager.default.fileExists(atPath: fileURL.path)
+            let content = exists ? try String(contentsOf: fileURL, encoding: .utf8) : nil
             return (200, [
                 "cancelled": false,
+                "filePath": fileURL.path,
+                "fileName": DATA_FILENAME,
                 "dir": dirURL.path,
                 "dirName": dirURL.lastPathComponent.isEmpty ? dirURL.path : dirURL.lastPathComponent,
                 "exists": exists,
@@ -308,49 +465,35 @@ final class StorageManager {
     func setFolder(dirPath: String, writeData: String?) -> (status: Int, payload: [String: Any]) {
         lock.lock()
         defer { lock.unlock() }
-
         let dirURL = URL(fileURLWithPath: (dirPath as NSString).standardizingPath)
         var isDir: ObjCBool = false
         guard FileManager.default.fileExists(atPath: dirURL.path, isDirectory: &isDir), isDir.boolValue else {
             return (400, ["error": "所选文件夹不存在或无权访问"])
         }
-
+        let fileURL = dirURL.appendingPathComponent(DATA_FILENAME)
         do {
-            let fileURL = dirURL.appendingPathComponent(DATA_FILENAME)
             var exists = false
             var verify: String? = nil
-
             if let text = writeData {
-                guard let raw = text.data(using: .utf8) else {
-                    return (400, ["error": "数据编码异常"])
-                }
+                guard let raw = text.data(using: .utf8) else { return (400, ["error": "数据编码异常"]) }
                 try atomicWrite(data: raw, to: fileURL)
-                let check = try readDataFile(in: dirURL)
-                guard check.exists, check.content == text else {
-                    return (500, ["error": "写入后核对失败"])
-                }
+                verify = try String(contentsOf: fileURL, encoding: .utf8)
+                guard verify == text else { return (500, ["error": "写入后核对失败"]) }
                 exists = true
-                verify = text
-            } else {
-                let check = try readDataFile(in: dirURL)
-                exists = check.exists
-                verify = check.content
+            } else if FileManager.default.fileExists(atPath: fileURL.path) {
+                exists = true
+                verify = try String(contentsOf: fileURL, encoding: .utf8)
             }
-
-            let bm = try? dirURL.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil)
-            let cfg = StorageConfig(storageDir: dirURL.path, bookmarkBase64: bm?.base64EncodedString())
-            try saveConfig(cfg)
-
-            DispatchQueue.main.async { [weak self] in
-                self?.onStorageChanged?(dirURL.path)
-            }
-
+            try persistActiveFile(fileURL)
             return (200, [
                 "ok": true,
+                "filePath": fileURL.path,
+                "fileName": DATA_FILENAME,
                 "dir": dirURL.path,
                 "dirName": dirURL.lastPathComponent.isEmpty ? dirURL.path : dirURL.lastPathComponent,
                 "exists": exists,
-                "data": verify ?? NSNull()
+                "data": verify ?? NSNull(),
+                "recentFiles": resolveRecentList()
             ])
         } catch {
             return (500, ["error": "保存存储位置失败：\(error.localizedDescription)"])
@@ -361,20 +504,22 @@ final class StorageManager {
         lock.lock()
         defer { lock.unlock() }
 
-        let (resolvedURL, _) = resolveStorageURL()
-        guard let dirURL = resolvedURL else {
-            return (428, ["error": "尚未设置或无法访问存储位置"])
+        let (resolvedURL, _) = resolveCurrentFileURL()
+        guard let fileURL = resolvedURL else {
+            return (428, ["error": "尚未设置或无法访问数据文件"])
         }
+        let dirURL = fileURL.deletingLastPathComponent()
         var isDir: ObjCBool = false
         guard FileManager.default.fileExists(atPath: dirURL.path, isDirectory: &isDir), isDir.boolValue else {
-            return (428, ["error": "存储文件夹不存在或暂时无法访问"])
+            return (428, ["error": "数据文件所在文件夹不存在或暂时无法访问"])
         }
 
         do {
-            let (exists, current) = try readDataFile(in: dirURL)
+            let exists = FileManager.default.fileExists(atPath: fileURL.path)
+            let current = exists ? try String(contentsOf: fileURL, encoding: .utf8) : nil
             if !force, exists, let exp = expectedPrevious, current != exp {
                 return (409, [
-                    "error": "文件夹数据已变化，请刷新页面或重新核对版本",
+                    "error": "数据文件已变化，请刷新页面或重新核对版本",
                     "current": current ?? NSNull()
                 ])
             }
@@ -382,15 +527,18 @@ final class StorageManager {
                 guard let raw = text.data(using: .utf8) else {
                     return (400, ["error": "数据编码异常"])
                 }
-                let fileURL = dirURL.appendingPathComponent(DATA_FILENAME)
                 try atomicWrite(data: raw, to: fileURL)
-                let check = try readDataFile(in: dirURL)
-                guard check.exists, check.content == text else {
+                let check = try String(contentsOf: fileURL, encoding: .utf8)
+                guard check == text else {
                     return (500, ["error": "写入后核对失败"])
                 }
             }
+            // 更新最近修改排序，确保下次默认打开最新修改的文件
+            try? persistActiveFile(fileURL)
             return (200, [
                 "ok": true,
+                "filePath": fileURL.path,
+                "fileName": fileURL.lastPathComponent,
                 "dir": dirURL.path,
                 "dirName": dirURL.lastPathComponent.isEmpty ? dirURL.path : dirURL.lastPathComponent
             ])
@@ -551,6 +699,7 @@ final class LocalHTTPServer {
         case 404: reason = "Not Found"
         case 409: reason = "Conflict"
         case 428: reason = "Precondition Required"
+        case 502: reason = "Bad Gateway"
         default: reason = "Internal Server Error"
         }
 
@@ -577,6 +726,23 @@ final class LocalHTTPServer {
     private func sendJSON(fd: Int32, status: Int, payload: [String: Any]) {
         let data = (try? JSONSerialization.data(withJSONObject: payload, options: [])) ?? Data("{}".utf8)
         sendResponse(fd: fd, status: status, contentType: "application/json; charset=utf-8", body: data)
+    }
+
+    private func defaultPanelDirectory() -> URL {
+        if let cur = storage.resolveCurrentFileURL().url {
+            let dir = cur.deletingLastPathComponent()
+            if FileManager.default.fileExists(atPath: dir.path) { return dir }
+        }
+        if !defaultBrowseDir.isEmpty && FileManager.default.fileExists(atPath: defaultBrowseDir) {
+            return URL(fileURLWithPath: defaultBrowseDir)
+        }
+        return FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Desktop")
+    }
+
+    private func ensureValidExtension(_ url: URL) -> URL {
+        let ext = url.pathExtension.lowercased()
+        if ext == "schedule" || ext == "json" { return url }
+        return url.appendingPathExtension("schedule")
     }
 
     private func handleClient(fd: Int32) {
@@ -633,24 +799,123 @@ final class LocalHTTPServer {
 
         if req.method == "POST" {
             switch req.path {
+            case "/api/new-file":
+                let obj = (try? JSONSerialization.jsonObject(with: req.body)) as? [String: Any]
+                let initialData = (obj?["data"] as? String) ?? "{\"p\":[],\"t\":[],\"q\":[]}"
+                let suggested = (obj?["suggestedName"] as? String) ?? DEFAULT_NEW_FILENAME
+                let startDir = defaultPanelDirectory()
+                var chosenURL: URL? = nil
+                DispatchQueue.main.sync {
+                    NSApp.activate(ignoringOtherApps: true)
+                    let panel = NSSavePanel()
+                    panel.title = "新建日程数据文件"
+                    panel.message = "选择保存位置与文件名（.schedule 文件以后可直接双击打开日程管理面板）"
+                    panel.prompt = "创建"
+                    panel.nameFieldStringValue = suggested
+                    panel.canCreateDirectories = true
+                    panel.directoryURL = startDir
+                    panel.allowsOtherFileTypes = true
+                    if panel.runModal() == .OK {
+                        chosenURL = panel.url
+                    }
+                }
+                guard let rawURL = chosenURL else {
+                    sendJSON(fd: fd, status: 200, payload: ["cancelled": true])
+                    return
+                }
+                let finalURL = ensureValidExtension(rawURL)
+                let res = storage.createOrSaveAsFile(finalURL, initialData: initialData)
+                sendJSON(fd: fd, status: res.status, payload: res.payload)
+                return
+
+            case "/api/save-as":
+                guard let obj = (try? JSONSerialization.jsonObject(with: req.body)) as? [String: Any],
+                      let dataText = obj["data"] as? String else {
+                    sendJSON(fd: fd, status: 400, payload: ["error": "缺少数据内容"])
+                    return
+                }
+                let curName = storage.resolveCurrentFileURL().url?.lastPathComponent ?? DEFAULT_NEW_FILENAME
+                let startDir = defaultPanelDirectory()
+                var chosenURL: URL? = nil
+                DispatchQueue.main.sync {
+                    NSApp.activate(ignoringOtherApps: true)
+                    let panel = NSSavePanel()
+                    panel.title = "另存为日程数据文件"
+                    panel.message = "将当前全部日程另存为新文件（.schedule 文件可直接双击打开）"
+                    panel.prompt = "另存为"
+                    panel.nameFieldStringValue = curName.hasSuffix(".json") ? String(curName.dropLast(5)) + ".schedule" : curName
+                    panel.canCreateDirectories = true
+                    panel.directoryURL = startDir
+                    panel.allowsOtherFileTypes = true
+                    if panel.runModal() == .OK {
+                        chosenURL = panel.url
+                    }
+                }
+                guard let rawURL = chosenURL else {
+                    sendJSON(fd: fd, status: 200, payload: ["cancelled": true])
+                    return
+                }
+                let finalURL = ensureValidExtension(rawURL)
+                let res = storage.createOrSaveAsFile(finalURL, initialData: dataText)
+                sendJSON(fd: fd, status: res.status, payload: res.payload)
+                return
+
+            case "/api/open-file":
+                let startDir = defaultPanelDirectory()
+                var selectedURL: URL? = nil
+                DispatchQueue.main.sync {
+                    NSApp.activate(ignoringOtherApps: true)
+                    let panel = NSOpenPanel()
+                    panel.title = "打开日程数据文件"
+                    panel.message = "选择已有的 .schedule 或 .json 日程数据文件"
+                    panel.prompt = "打开"
+                    panel.canChooseFiles = true
+                    panel.canChooseDirectories = false
+                    panel.allowsMultipleSelection = false
+                    panel.directoryURL = startDir
+                    if #available(macOS 11.0, *) {
+                        var types: [UTType] = [.json]
+                        if let custom = UTType(filenameExtension: "schedule") { types.insert(custom, at: 0) }
+                        panel.allowedContentTypes = types
+                    }
+                    if panel.runModal() == .OK {
+                        selectedURL = panel.url
+                    }
+                }
+                guard let url = selectedURL else {
+                    sendJSON(fd: fd, status: 200, payload: ["cancelled": true])
+                    return
+                }
+                let res = storage.switchToFile(url.path)
+                var payload = res.payload
+                payload["cancelled"] = false
+                sendJSON(fd: fd, status: res.status, payload: payload)
+                return
+
+            case "/api/switch-file":
+                guard let obj = (try? JSONSerialization.jsonObject(with: req.body)) as? [String: Any],
+                      let path = obj["path"] as? String, !path.isEmpty else {
+                    sendJSON(fd: fd, status: 400, payload: ["error": "缺少文件路径"])
+                    return
+                }
+                let res = storage.switchToFile(path)
+                sendJSON(fd: fd, status: res.status, payload: res.payload)
+                return
+
             case "/api/choose-folder":
-                let currentDir = storage.resolveStorageURL().rawPath ?? defaultBrowseDir
+                let startDir = defaultPanelDirectory()
                 var selectedURL: URL? = nil
                 DispatchQueue.main.sync {
                     NSApp.activate(ignoringOtherApps: true)
                     let panel = NSOpenPanel()
                     panel.title = "选择日程数据存储位置"
-                    panel.message = "请选择一个文件夹用于保存「\(DATA_FILENAME)」，设置后刷新和关机重启都会默认使用此位置。"
+                    panel.message = "请选择一个文件夹用于保存「\(DATA_FILENAME)」"
                     panel.prompt = "选择此文件夹"
                     panel.canChooseFiles = false
                     panel.canChooseDirectories = true
                     panel.canCreateDirectories = true
                     panel.allowsMultipleSelection = false
-                    if !currentDir.isEmpty && FileManager.default.fileExists(atPath: currentDir) {
-                        panel.directoryURL = URL(fileURLWithPath: currentDir)
-                    } else {
-                        panel.directoryURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Desktop")
-                    }
+                    panel.directoryURL = startDir
                     if panel.runModal() == .OK {
                         selectedURL = panel.url
                     }
@@ -687,12 +952,16 @@ final class LocalHTTPServer {
                 return
 
             case "/api/reveal-folder":
-                guard let dir = storage.resolveStorageURL().rawPath else {
-                    sendJSON(fd: fd, status: 400, payload: ["error": "尚未设置存储位置"])
+                guard let fileURL = storage.resolveCurrentFileURL().url else {
+                    sendJSON(fd: fd, status: 400, payload: ["error": "尚未设置数据文件"])
                     return
                 }
                 DispatchQueue.main.async {
-                    NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: dir)
+                    if FileManager.default.fileExists(atPath: fileURL.path) {
+                        NSWorkspace.shared.activateFileViewerSelecting([fileURL])
+                    } else {
+                        NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: fileURL.deletingLastPathComponent().path)
+                    }
                 }
                 sendJSON(fd: fd, status: 200, payload: ["ok": true])
                 return
@@ -719,7 +988,7 @@ final class LocalHTTPServer {
     }
 }
 
-// MARK: - Helper to check existing running instance
+// MARK: - Helper to check & forward to existing running instance
 
 func findRunningServicePort(basePort: UInt16, maxAttempts: UInt16 = 11) -> UInt16? {
     for offset in 0..<maxAttempts {
@@ -744,7 +1013,18 @@ func findRunningServicePort(basePort: UInt16, maxAttempts: UInt16 = 11) -> UInt1
     return nil
 }
 
-// MARK: - App Delegate (Menu Bar + Auto Open Browser)
+func forwardFileToRunningInstance(port: UInt16, filePath: String) {
+    guard let url = URL(string: "http://127.0.0.1:\(port)/api/switch-file") else { return }
+    var req = URLRequest(url: url, timeoutInterval: 1.5)
+    req.httpMethod = "POST"
+    req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    req.httpBody = try? JSONSerialization.data(withJSONObject: ["path": filePath])
+    let sem = DispatchSemaphore(value: 0)
+    URLSession.shared.dataTask(with: req) { _, _, _ in sem.signal() }.resume()
+    _ = sem.wait(timeout: .now() + 1.8)
+}
+
+// MARK: - App Delegate (Menu Bar + Document Opening + Auto Open Browser)
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: NSStatusItem?
@@ -752,18 +1032,48 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var server: LocalHTTPServer?
     private var storage: StorageManager?
     private var currentPort: UInt16 = BASE_PORT
+    private var pendingOpenURLs: [URL] = []
+    private var launched = false
     private let headlessMode: Bool
     private let customConfigPath: String?
     private let customPort: UInt16?
+    private let cliFilePath: String?
 
-    init(headlessMode: Bool, customConfigPath: String?, customPort: UInt16?) {
+    init(headlessMode: Bool, customConfigPath: String?, customPort: UInt16?, cliFilePath: String?) {
         self.headlessMode = headlessMode
         self.customConfigPath = customConfigPath
         self.customPort = customPort
+        self.cliFilePath = cliFilePath
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard let first = urls.first(where: { $0.isFileURL }) else { return }
+        if !launched {
+            pendingOpenURLs.append(first)
+            return
+        }
+        handleOpenedFile(first)
+    }
+
+    func application(_ sender: NSApplication, openFile filename: String) -> Bool {
+        let url = URL(fileURLWithPath: filename)
+        if !launched {
+            pendingOpenURLs.append(url)
+            return true
+        }
+        handleOpenedFile(url)
+        return true
+    }
+
+    private func handleOpenedFile(_ fileURL: URL) {
+        guard let sm = storage else { return }
+        _ = sm.bindExternalOpenedFile(fileURL)
+        openInBrowser(reloadToken: String(Int(Date().timeIntervalSince1970 * 1000)))
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let preferredPort = customPort ?? BASE_PORT
+        let initialOpenURL: URL? = pendingOpenURLs.last ?? (cliFilePath.map { URL(fileURLWithPath: $0) })
 
         let appBundleURL = Bundle.main.bundleURL
         let appParentURL = appBundleURL.deletingLastPathComponent()
@@ -785,10 +1095,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSApp.terminate(nil)
         }
 
-        // 先尝试直接绑定首选端口（空闲时 0ms 秒开）；仅当首选端口已被占用时再检查是否已有本应用实例
         var boundPort: UInt16? = srv.start(preferredPort: preferredPort, maxAttempts: 1)
         if boundPort == nil {
             if !headlessMode, let existingPort = findRunningServicePort(basePort: preferredPort) {
+                if let fileURL = initialOpenURL {
+                    forwardFileToRunningInstance(port: existingPort, filePath: fileURL.path)
+                }
                 if let url = URL(string: "http://127.0.0.1:\(existingPort)/") {
                     NSWorkspace.shared.open(url)
                 }
@@ -811,15 +1123,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         self.server = srv
         self.currentPort = finalPort
+        self.launched = true
+
+        if let fileURL = initialOpenURL {
+            _ = sm.bindExternalOpenedFile(fileURL)
+        }
 
         if !headlessMode {
             setupStatusBar(storage: sm)
-            sm.onStorageChanged = { [weak self] dir in
-                self?.updatePathMenu(dir: dir)
+            sm.onStorageChanged = { [weak self] path in
+                self?.updatePathMenu(filePath: path)
             }
-            if let url = URL(string: "http://127.0.0.1:\(finalPort)/") {
-                NSWorkspace.shared.open(url)
-            }
+            openInBrowser()
         }
     }
 
@@ -845,15 +1160,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         let menu = NSMenu()
-        let openItem = NSMenuItem(title: "打开日程管理", action: #selector(openInBrowser), keyEquivalent: "o")
+        let openItem = NSMenuItem(title: "打开日程管理", action: #selector(openInBrowserAction), keyEquivalent: "o")
         openItem.target = self
         menu.addItem(openItem)
 
-        let pathItem = NSMenuItem(title: "尚未选择存储位置", action: #selector(revealStorageFolder), keyEquivalent: "")
+        let pathItem = NSMenuItem(title: "尚未选择数据文件", action: #selector(revealStorageFile), keyEquivalent: "")
         pathItem.target = self
         menu.addItem(pathItem)
         self.pathMenuItem = pathItem
-        updatePathMenu(dir: storage.resolveStorageURL().rawPath)
+        updatePathMenu(filePath: storage.resolveCurrentFileURL().rawPath)
 
         menu.addItem(NSMenuItem.separator())
 
@@ -865,27 +1180,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.statusItem = item
     }
 
-    private func updatePathMenu(dir: String?) {
+    private func updatePathMenu(filePath: String?) {
         guard let item = pathMenuItem else { return }
-        if let d = dir, !d.isEmpty {
-            let name = URL(fileURLWithPath: d).lastPathComponent
-            item.title = "在访达中打开：\(name)"
+        if let p = filePath, !p.isEmpty {
+            let name = URL(fileURLWithPath: p).lastPathComponent
+            item.title = "在访达中显示：\(name)"
             item.isEnabled = true
         } else {
-            item.title = "尚未选择存储位置"
+            item.title = "尚未选择数据文件"
             item.isEnabled = false
         }
     }
 
-    @objc private func openInBrowser() {
-        if let url = URL(string: "http://127.0.0.1:\(currentPort)/") {
+    private func openInBrowser(reloadToken: String? = nil) {
+        let suffix = reloadToken != nil ? "?open=\(reloadToken!)" : ""
+        if let url = URL(string: "http://127.0.0.1:\(currentPort)/\(suffix)") {
             NSWorkspace.shared.open(url)
         }
     }
 
-    @objc private func revealStorageFolder() {
-        if let dir = storage?.resolveStorageURL().rawPath {
-            NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: dir)
+    @objc private func openInBrowserAction() {
+        openInBrowser()
+    }
+
+    @objc private func revealStorageFile() {
+        if let fileURL = storage?.resolveCurrentFileURL().url {
+            if FileManager.default.fileExists(atPath: fileURL.path) {
+                NSWorkspace.shared.activateFileViewerSelecting([fileURL])
+            } else {
+                NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: fileURL.deletingLastPathComponent().path)
+            }
         }
     }
 
@@ -899,6 +1223,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 var headless = false
 var customConfig: String? = nil
 var customPort: UInt16? = nil
+var cliFile: String? = nil
 
 let args = CommandLine.arguments
 var i = 1
@@ -910,14 +1235,18 @@ while i < args.count {
         if i + 1 < args.count { customConfig = args[i + 1]; i += 1 }
     case "--port":
         if i + 1 < args.count, let p = UInt16(args[i + 1]) { customPort = p; i += 1 }
+    case "--file":
+        if i + 1 < args.count { cliFile = args[i + 1]; i += 1 }
     default:
-        break
+        if !args[i].hasPrefix("-"), FileManager.default.fileExists(atPath: args[i]) {
+            cliFile = args[i]
+        }
     }
     i += 1
 }
 
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
-let delegate = AppDelegate(headlessMode: headless, customConfigPath: customConfig, customPort: customPort)
+let delegate = AppDelegate(headlessMode: headless, customConfigPath: customConfig, customPort: customPort, cliFilePath: cliFile)
 app.delegate = delegate
 app.run()
