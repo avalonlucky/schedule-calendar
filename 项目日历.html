@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.1.11"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.1.12"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#26262b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:flex;height:100dvh;--red:#ee4345;--line:#e6e6ea}button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:8px;padding:7px 10px;min-width:0}button{cursor:pointer;white-space:nowrap}button:hover{background:#00000009}aside{background:#f5f5f7;width:235px;flex:none;padding:22px 17px;display:flex;flex-direction:column;overflow:auto;border-right:1px solid var(--line)}header,.row{display:flex;align-items:center;gap:6px}.row{justify-content:space-between}strong{font-size:19px}.logo{background:white;border-radius:9px;box-shadow:0 1px 5px #0002;border-top:7px solid var(--red);width:31px;text-align:center;line-height:24px;margin-right:5px}main{flex:1;min-width:0;display:flex;flex-direction:column}header{padding:17px 24px;border-bottom:1px solid var(--line)}input,select,textarea{background:#eeeef1}.box{background:white;box-shadow:0 1px 4px #0002}.primary,.primary:hover{background:var(--red);color:white}.primary:hover{filter:brightness(.95)}#search{margin-left:auto;width:clamp(80px,17vw,230px);background:#f4f4f6}.toolbar{padding:20px 25px}h1{font-size:29px;margin:0;letter-spacing:-1px}h1 span{font-weight:400;color:#777780}.arrow{font-size:22px;line-height:18px}hr{border:0;border-top:1px solid #dddde2;width:100%}small{color:#84848d;font-size:12px}.project{display:flex;align-items:center;gap:7px;padding:3px 0}.project label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.project input{width:16px;height:16px;flex:none;cursor:pointer}.project button{padding:5px;color:#888}.foot{margin-top:auto;padding-top:25px}.foot button{font-size:13px;color:#64646b}#view{flex:1;overflow:auto}.drop{background:#fff4f1!important}dialog{border:0;border-radius:18px;width:min(420px,94vw);padding:23px;box-shadow:0 16px 70px #0003;color:inherit}dialog::backdrop{background:#20203040}form{display:grid;gap:14px}form label{display:grid;gap:6px;color:#64646b;font-size:13px}form input,select,textarea{width:100%;font-size:15px;padding:10px;color:#222;background:#f5f5f7}textarea{resize:vertical}.menu{display:none}.danger{color:var(--red)}#hint{font-size:12px;color:#888;padding:9px 21px;border-top:1px solid var(--line)}
 @media(max-width:850px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:2;box-shadow:5px 0 30px #0002}.show,.menu{display:flex}header,.toolbar{padding:12px 8px}h1{font-size:21px}.wide{display:none}.menu{padding:6px}#hint{padding:8px}.arrow{padding:7px}}
@@ -552,6 +552,16 @@ header .todayBtn[aria-pressed=true]::after,header nav button[aria-pressed=true]:
 #updateBar .updateLater{padding:6px 10px;border-radius:8px;background:white;color:#4f627a;border:1px solid #d3e0f2;font-size:12.5px}
 #updateBar .updateLater:hover{background:#f5f8fd}
 #updateBtn.hasUpdate{color:#1763cc;font-weight:600}
+/* 项目行折叠 */
+.rowFoldBtn{flex:none;width:20px;height:20px;padding:0;margin-top:8px;align-self:flex-start;border-radius:5px;color:#9aa2ae;display:grid;place-items:center;font-size:11px}
+.rowFoldBtn:hover{background:#eff2f6;color:#465264}
+.sheet tr.projectCollapsed td,.sheet tr.projectCollapsed td.pin{height:36px;padding-top:4px;padding-bottom:4px;vertical-align:middle}
+.sheet tr.projectCollapsed .rowFoldBtn{margin-top:0;align-self:center}
+.sheet tr.projectCollapsed .plaque{min-width:0;overflow:hidden;padding:4px 6px 4px 15px}
+.sheet tr.projectCollapsed .plaque:before{top:50%;transform:translateY(-50%)}
+.sheet tr.projectCollapsed .plaque b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}
+.sheet tr.projectCollapsed td:not(.pin){cursor:pointer}
+.sheet tr.projectCollapsed td:not(.pin):hover:after,.sheet tr.projectCollapsed td:not(.pin):hover:before{display:none}
 /* 极简去阴影与去多余过渡 */
 dialog,#modal,#modal.quick,#notice,#storageSetup,#keysHelp,#projectMenu,#taskHover{box-shadow:none!important;border:1px solid #dce2ea}
 #projectPanel{box-shadow:none!important;border-left:1px solid #e2e6ee}
@@ -1288,6 +1298,14 @@ function toggleQuickRow(){
  try{localStorage.setItem(quickRowKey,quickRowOpen?'1':'0')}catch{}
  render()
 }
+const collapsedProjectsKey=storage+'.collapsedProjects'
+const collapsedProjects=new Set((()=>{try{const arr=JSON.parse(localStorage.getItem(collapsedProjectsKey)||'[]');return Array.isArray(arr)?arr:[]}catch{return []}})())
+function toggleProjectRow(id){
+ if(collapsedProjects.has(id))collapsedProjects.delete(id)
+ else collapsedProjects.add(id)
+ try{localStorage.setItem(collapsedProjectsKey,JSON.stringify([...collapsedProjects]))}catch{}
+ render()
+}
 const panel=$('projectPanel')
 function openQuickPanel(day=key(focusDay)){
  selectedProject='__quick__';panelDay=day
@@ -1483,8 +1501,11 @@ const quickRowHtml=quickRowOpen
  }).join('')}</tr>`
  :`<tr class="quickRow collapsed"><td class="pin" onclick="toggleQuickRow()"><button type="button" class="quickFoldBtn" aria-expanded="false" aria-label="展开快速任务行" title="展开快速任务" onclick="event.stopPropagation();toggleQuickRow()">▸</button></td>${days.map(d=>`<td class="${cls(d)}" onclick="toggleQuickRow()" title="点击展开快速任务"></td>`).join('')}</tr>`
 view.innerHTML=`<table class="sheet" style="--n:${days.length}"><thead><tr><th class="pin">项目 <small style="display:inline">${ps.length}</small></th>${days.map(d=>`<th data-date="${key(d)}" class="${cls(d)}">${d.getDate()}<small>${key(d)===today?'今天':'周'+week[(d.getDay()+6)%7]}</small></th>`).join('')}</tr></thead><tbody>${quickRowHtml}${ps.map(p=>{
-let all=db.t.filter(t=>t.p===p.id),n=all.filter(t=>t.status===2).length
-return `<tr style="--c:${p.color}"><td class="pin"><div class="row"><button class="plaque" aria-description="拖到本行日期，添加同名子任务" data-project-drag="${p.id}" aria-label="查看${esc(p.name)}详情" onclick="details('${p.id}')"><b>${esc(p.name)}</b><small>${n}/${all.length} 完成</small>${p.start&&p.due?'<small class="projectPeriod"><span>'+esc(p.start.slice(5).replace('-','/'))+' 开始</span> <span>'+esc(String(p.due).slice(5).replace('-','/'))+' 截止</span></small>':''}</button><div class="tools">${addButton(p.id)}</div></div></td>${days.map(d=>{
+let all=db.t.filter(t=>t.p===p.id),n=all.filter(t=>t.status===2).length,folded=collapsedProjects.has(p.id)
+if(folded){
+ return `<tr class="projectCollapsed" style="--c:${p.color}"><td class="pin"><div class="row"><button type="button" class="rowFoldBtn" aria-expanded="false" aria-label="展开${esc(p.name)}" title="展开项目行" onclick="event.stopPropagation();toggleProjectRow('${p.id}')">▸</button><button class="plaque" data-project-drag="${p.id}" data-project-tip="${esc(p.name)}" title="${esc(p.name)}" aria-label="查看${esc(p.name)}详情" onclick="details('${p.id}')"><b>${esc(p.name)}</b></button></div></td>${days.map(d=>`<td class="${cls(d)}" title="点击展开「${esc(p.name)}」" onclick="toggleProjectRow('${p.id}')"></td>`).join('')}</tr>`
+}
+return `<tr style="--c:${p.color}"><td class="pin"><div class="row"><button type="button" class="rowFoldBtn" aria-expanded="true" aria-label="折叠${esc(p.name)}" title="折叠项目行" onclick="event.stopPropagation();toggleProjectRow('${p.id}')">▾</button><button class="plaque" aria-description="拖到本行日期，添加同名子任务" data-project-drag="${p.id}" aria-label="查看${esc(p.name)}详情" onclick="details('${p.id}')"><b>${esc(p.name)}</b><small>${n}/${all.length} 完成</small>${p.start&&p.due?'<small class="projectPeriod"><span>'+esc(p.start.slice(5).replace('-','/'))+' 开始</span> <span>'+esc(String(p.due).slice(5).replace('-','/'))+' 截止</span></small>':''}</button><div class="tools">${addButton(p.id)}</div></div></td>${days.map(d=>{
 let day=key(d)
 return `<td class="${cls(d)}" data-day="${day}" data-pid="${p.id}" aria-label="${esc(p.name)} · ${day} 添加子任务" onclick="edit(null,'${day}',0,'${p.id}',this)">${bars(day,p.id)}</td>`
 }).join('')}</tr>`}).join('')}
@@ -1728,6 +1749,22 @@ function hideTaskHover(){
  hoverCard.hidden=true
 }
 view.addEventListener('pointerover',e=>{
+ const tipEl=e.target.closest('[data-project-tip]')
+ if(tipEl&&!tipEl.contains(e.relatedTarget)&&e.pointerType!=='touch'&&!drag&&!projectDrag&&!e.buttons){
+  hideTaskHover()
+  hoverTimer=setTimeout(()=>{
+   if(!tipEl.isConnected||drag||projectDrag||!tipEl.matches(':hover')||document.querySelector('dialog[open]'))return
+   const p=getP(tipEl.dataset.projectDrag)
+   const r=tipEl.getBoundingClientRect()
+   hoverCard.style.setProperty('--accent',p?.color||'#1967d2')
+   hoverCard.innerHTML=`<div class="context" style="font-size:13px;color:#202124;font-weight:500">${esc(tipEl.dataset.projectTip)}</div>`
+   hoverCard.hidden=false
+   let w=hoverCard.offsetWidth,h=hoverCard.offsetHeight
+   hoverCard.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px'
+   hoverCard.style.top=Math.max(8,r.bottom+h+10<innerHeight?r.bottom+6:r.top-h-6)+'px'
+  },150)
+  return
+ }
  const el=e.target.closest('.chip')
  if(!el||el.contains(e.relatedTarget)||e.pointerType==='touch'||drag||e.buttons)return
  hideTaskHover()
@@ -1745,7 +1782,7 @@ view.addEventListener('pointerover',e=>{
  },260)
 })
 view.addEventListener('pointerout',e=>{
- let el=e.target.closest('.chip')
+ let el=e.target.closest('.chip,[data-project-tip]')
  if(el&&!el.contains(e.relatedTarget))hideTaskHover()
 })
 view.addEventListener('scroll',()=>{if(!hoverCard.hidden)hideTaskHover()})
