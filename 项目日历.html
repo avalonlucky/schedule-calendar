@@ -1,0 +1,2194 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.1.0"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#26262b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:flex;height:100dvh;--red:#ee4345;--line:#e6e6ea}button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:8px;padding:7px 10px;min-width:0}button{cursor:pointer;white-space:nowrap}button:hover{background:#00000009}aside{background:#f5f5f7;width:235px;flex:none;padding:22px 17px;display:flex;flex-direction:column;overflow:auto;border-right:1px solid var(--line)}header,.row{display:flex;align-items:center;gap:6px}.row{justify-content:space-between}strong{font-size:19px}.logo{background:white;border-radius:9px;box-shadow:0 1px 5px #0002;border-top:7px solid var(--red);width:31px;text-align:center;line-height:24px;margin-right:5px}main{flex:1;min-width:0;display:flex;flex-direction:column}header{padding:17px 24px;border-bottom:1px solid var(--line)}input,select,textarea{background:#eeeef1}.box{background:white;box-shadow:0 1px 4px #0002}.primary,.primary:hover{background:var(--red);color:white}.primary:hover{filter:brightness(.95)}#search{margin-left:auto;width:clamp(80px,17vw,230px);background:#f4f4f6}.toolbar{padding:20px 25px}h1{font-size:29px;margin:0;letter-spacing:-1px}h1 span{font-weight:400;color:#777780}.arrow{font-size:22px;line-height:18px}hr{border:0;border-top:1px solid #dddde2;width:100%}small{color:#84848d;font-size:12px}.project{display:flex;align-items:center;gap:7px;padding:3px 0}.project label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.project input{width:16px;height:16px;flex:none;cursor:pointer}.project button{padding:5px;color:#888}.foot{margin-top:auto;padding-top:25px}.foot button{font-size:13px;color:#64646b}#view{flex:1;overflow:auto}.drop{background:#fff4f1!important}dialog{border:0;border-radius:18px;width:min(420px,94vw);padding:23px;box-shadow:0 16px 70px #0003;color:inherit}dialog::backdrop{background:#20203040}form{display:grid;gap:14px}form label{display:grid;gap:6px;color:#64646b;font-size:13px}form input,select,textarea{width:100%;font-size:15px;padding:10px;color:#222;background:#f5f5f7}textarea{resize:vertical}.menu{display:none}.danger{color:var(--red)}#hint{font-size:12px;color:#888;padding:9px 21px;border-top:1px solid var(--line)}
+@media(max-width:850px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:2;box-shadow:5px 0 30px #0002}.show,.menu{display:flex}header,.toolbar{padding:12px 8px}h1{font-size:21px}.wide{display:none}.menu{padding:6px}#hint{padding:8px}.arrow{padding:7px}}
+
+body{--left:218px;--line:#e4e5ea;--red:#df4044;background:#f6f6f8;color:#24252b}
+aside{display:none;position:fixed;inset:0 auto 0 0;z-index:10;background:#fafafc;box-shadow:6px 0 32px #11142421}
+aside.show,.menu{display:flex}
+#shade{display:none;position:fixed;inset:0;z-index:9;background:#17192226}
+aside.show+#shade{display:block}
+main{padding:0 22px}
+main>header{margin:0 -22px;background:white;gap:12px}
+.menu{font-size:17px;color:#666873}
+
+.toolbar{padding:17px 0;min-height:76px}
+h1{font-size:26px;font-weight:650}
+.box{border:1px solid var(--line);box-shadow:0 1px 2px #10132807}
+.box:hover{background:#fafafa}
+#view{border:1px solid var(--line);border-radius:14px;background:white;isolation:isolate}
+#hint{border:0;padding:13px 0;color:#737580}
+
+.chip{border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 11%,white);color:color-mix(in srgb,var(--c) 61%,black);box-shadow:none}
+.chip:hover{background:color-mix(in srgb,var(--c) 18%,white);filter:none}
+
+.active,.active:hover{background:color-mix(in srgb,var(--c) 75%,black);border-color:transparent;color:white}
+.finished,.finished:hover{background:#f0f0f3;color:#777986;text-decoration:line-through;border-color:#c5c6cd}
+.sheet .chip{border-radius:5px;display:block;width:100%;white-space:normal;overflow-wrap:anywhere;font-size:12px;font-weight:500;padding:5px 1px;margin:3px 0;line-height:1.4}
+.sheet{border-spacing:0;table-layout:fixed;width:max(100%,calc(var(--left) + var(--n)*62px));font-size:13px}
+.sheet th,.sheet td{border-right:1px solid #e9e9ee;border-bottom:1px solid var(--line);text-align:center;padding:4px;overflow-wrap:anywhere}
+.sheet th{height:63px;position:sticky;top:0;z-index:3;background:#f6f6f8;font-size:16px}
+.sheet th small{display:block;font-weight:400;margin-top:4px;color:#787a86}
+.sheet .weekend{background:#fafafc}.sheet th.weekend{background:#eeeef3}
+.sheet .current{background:#fff5f5;box-shadow:inset 1px 0 #f7cccc,inset -1px 0 #f7cccc}
+.sheet th.current{background:#df4044;color:white}.sheet th.current small{color:white}
+.sheet .pin{position:sticky;left:0;z-index:2;background:#ffffff;width:var(--left);padding:11px;box-shadow:3px 0 7px #17192409}
+.sheet th.pin{z-index:4;background:#f6f6f8;text-align:left;font-size:14px;padding-left:18px}
+.sheet td{height:108px}.sheet tr:hover td:not(.pin):not(.current){background:#fcfcfd}
+.sheet td[data-day]{cursor:pointer;vertical-align:middle}.sheet td[data-day]:hover{background:#ffeeee!important}
+.sheet td[data-day]:empty:hover:before{content:'＋';font-size:19px;color:#df4044}
+.plaque{border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 10%,white);text-align:left;flex:1;white-space:normal;overflow-wrap:anywhere;padding:11px}
+.plaque b{font-size:15px}.projectPeriod span{white-space:nowrap;display:inline-block;margin-right:4px}.plaque small{display:block;margin:6px 0;color:#666875}
+.track{display:block;background:#0001;height:4px;border-radius:4px;overflow:hidden}.track i{display:block;height:100%;background:var(--c)}
+.addrow{border:1px dashed #d1d2da;color:var(--red);width:100%;padding:12px}
+#form{min-width:0;grid-template-columns:minmax(0,1fr)}.details{max-height:46vh;overflow:auto}.details button{white-space:normal;overflow-wrap:anywhere;text-align:left;width:100%;border-bottom:1px solid #eee}.details small{white-space:nowrap}
+@media(max-width:850px){body{--left:150px}main{padding:0 7px}main>header{margin:0 -7px}.sheet .pin{padding:5px}.plaque{padding:7px}.plaque b{font-size:13px}.toolbar{padding:12px 0}#search{min-width:0}header{gap:3px}}
+.sheet td[data-day]:has(.chip){position:relative;padding-bottom:18px;padding-top:18px}
+.sheet td[data-day]:has(.chip):hover:after{content:'＋';position:absolute;bottom:1px;left:0;right:0;color:#df4044;line-height:16px}
+@media(max-width:520px){main>header strong{display:none}#search{width:45px;flex:1}main>header .primary{padding:7px 4px}.toolbar>div:first-child{gap:5px!important}h1{font-size:18px}#newP{font-size:12px;padding:6px}.toolbar .row{gap:3px}}
+
+@media(max-width:850px){
+main>header{gap:5px;padding:11px 8px}
+.toolbar{min-height:64px}
+
+h1{font-size:20px}
+#hint{padding:8px 2px}
+
+}
+@media(max-width:600px){
+main>header{display:grid;grid-template-columns:auto 1fr auto;gap:8px}
+main>header .wide{display:inline;font-size:15px}
+main>header strong.wide{display:none}
+
+main #search{width:100%;margin:0}
+main>header .primary{padding:7px 10px}
+h1{font-size:17px;letter-spacing:-.5px}
+
+.toolbar{flex-wrap:wrap;gap:5px}
+.toolbar>div:first-child{gap:6px!important}
+.toolbar .box{padding:6px}
+#newP{font-size:12px}
+#view{border-radius:10px}
+}
+
+nav{display:flex;gap:2px;background:#eff0f3;padding:3px;border-radius:10px}
+nav button{padding:6px 17px;color:#666873;flex:1}
+nav button[aria-pressed=true]{background:white;color:#24252b;box-shadow:0 1px 4px #0002}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));min-height:100%;grid-template-rows:38px repeat(var(--rows),minmax(94px,1fr))}
+.dow{text-align:center;line-height:38px;background:#f6f6f8;color:#686975;position:sticky;top:0;z-index:1}
+.cell{padding:5px;border-top:1px solid var(--line);border-right:1px solid var(--line);cursor:pointer}
+.cell:nth-child(7n),.cell:nth-child(7n-1){background:#fafafc}
+.calendar .cell:hover,.calendar .cell.drop{background:#fff4f4}
+.cell .date{display:block;padding:0;margin:0 0 5px auto;border-radius:50%;width:27px;height:27px}
+.outside .date{color:#a1a2ac}.cell .today{background:var(--red);color:white}
+.cell .chip{width:100%;display:block;overflow:hidden;text-overflow:ellipsis;text-align:left;margin:4px 0;padding:5px 7px;font-size:13px;border-radius:5px}
+.weekly .chip{white-space:normal;overflow-wrap:anywhere;padding:10px;line-height:1.6}
+.weekly small{display:block;color:inherit;opacity:.85}
+@media(max-width:850px){nav button{padding:6px 10px}}
+@media(max-width:600px){nav{grid-column:1/-1;grid-row:2}.cell{padding:2px}.cell .chip{padding:4px 2px;font-size:11px}.weekly{display:flex;flex-direction:column}.weekly .dow{display:none}.weekly .cell{flex:1;padding:7px 8px 7px 78px;position:relative;min-height:65px}.weekly .date{position:absolute;left:7px;top:10px;width:66px;border-radius:14px}.weekly .chip{padding:6px;font-size:13px}}
+.mobileDay{display:none}@media(max-width:600px){.mobileDay{display:inline}}
+
+/* Shared typography and controls */
+body{background:white;--line:#eeeef1;--red:#db393d;--left:202px}
+main{padding:0 clamp(12px,2.4vw,46px)}
+main>header{margin:0;padding:19px 0 9px;border:none}
+main>header strong{font-size:17px;letter-spacing:.02em}
+.menu{padding:6px 2px}
+nav,nav button[aria-pressed=true],.box,#view{background:none;border:0;box-shadow:none;border-radius:0}
+nav{padding:0;gap:5px}
+nav button{padding:7px 12px;color:#787981}
+nav button[aria-pressed=true]{font-weight:650;color:var(--red)}
+main #search{background:#f6f6f8;border-radius:6px}
+main>header .primary,main>header .primary:hover,#newP{background:none;color:var(--red);font-weight:500}
+main>header .primary{padding-right:0}
+.toolbar{min-height:68px;padding:12px 0 15px}
+h1{font-size:24px;letter-spacing:-.5px}h1 span{color:inherit}
+.box{border-radius:5px;padding:6px 8px}
+.box:hover,#newP:hover,nav button:hover{background:#f6f6f8}
+#hint{text-align:center;padding:14px}#hint:empty{display:none}
+aside{background:white;box-shadow:none}
+#shade{background:#1f20251a}
+.sheet th,.sheet td,.sheet .pin,.sheet th.pin,.sheet .current,.dow,.cell{border:none;box-shadow:none;background:white}
+.sheet th,.sheet th.pin,.sheet th.weekend{height:55px;font-weight:550;font-size:14px;background:white}
+.sheet th.pin,.sheet .pin{padding-left:2px}
+.sheet th.pin{color:#75767f}
+.sheet th small{font-size:11px;margin-top:3px;color:#92939a}
+.sheet td,.sheet td.pin{height:86px;border-top:1px solid var(--line)}
+.sheet td.weekend,.cell:nth-child(7n),.cell:nth-child(7n-1){background:#fafafb}
+.sheet th.current,.sheet th.current small{background:white;color:var(--red);font-weight:650}
+.sheet td.current{background:#fff8f8}
+.sheet td[data-day]:hover,.sheet tr td.drop,.calendar .cell:hover{background:#f5f5f7!important}
+.plaque,.plaque:hover{background:none;border:0;padding:8px 0 8px 16px;position:relative}
+.plaque:before{content:'';position:absolute;left:0;top:15px;width:7px;height:7px;border-radius:50%;background:var(--c)}
+.plaque b{font-size:14px;font-weight:550}
+.plaque small{margin:5px 0 0;color:#85868f;font-size:12px}
+.sheet .chip,.cell .chip{border:0;border-radius:5px;background:color-mix(in srgb,var(--c) 13%,white);color:color-mix(in srgb,var(--c) 64%,black);padding:4px 2px}
+.cell .chip{padding:5px 7px}
+.chip.active{font-weight:600;background:color-mix(in srgb,var(--c) 25%,white);text-decoration:none}
+.chip.finished{background:#f0f1f3;color:#757780;text-decoration:line-through;font-weight:400}
+.chip:hover{filter:brightness(.96)}
+.dow{font-size:12px;color:#86878e}
+.cell{border-top:1px solid var(--line);border-right:1px solid #f5f5f7;padding:6px}
+.cell:nth-child(7n){border-right:none}
+.cell .date{margin:0 auto 5px}
+.weekly .chip{padding:8px 5px;text-decoration:none;font-weight:550}
+.weekly .finished{text-decoration:line-through}
+.weekly small{font-weight:400;color:#7d7e86}
+@media(max-width:850px){body{--left:150px}nav button{padding:6px 9px}.sheet .pin{padding-right:3px}.plaque b{font-size:13px}.toolbar{min-height:58px}h1{font-size:20px}}
+@media(max-width:600px){
+body{--left:126px}main{padding:0 9px}main>header{padding:10px 0 0;gap:6px}
+nav{gap:0}nav button{padding:8px}
+h1{font-size:17px}.toolbar{padding:7px 0;min-height:54px}
+.cell{padding:2px}.cell .chip{font-size:11px;padding:4px 1px}
+.weekly .cell{padding:7px 8px 7px 78px;border-right:none}
+.weekly .date{margin:0}.sheet .pin .row{gap:0}.plaque{padding-left:11px}.plaque small{font-size:11px}
+}
+
+#modal,#notice{padding:20px;border:1px solid #0001;border-radius:15px;box-shadow:0 10px 38px #1c243521;max-height:calc(100dvh - 24px);overflow:auto}
+#modal.quick{position:fixed;inset:auto;margin:0;width:min(338px,94vw);padding:16px}
+#modal.quick::backdrop{background:#15172008}
+.quick .context{display:flex;align-items:center;gap:7px;color:#666973;font-size:13px;overflow-wrap:anywhere}
+.context:before{content:'';width:8px;height:8px;background:var(--accent);border-radius:50%;flex:none}
+.quick #form{gap:10px}
+.quick input[name=title]{font-size:18px;font-weight:550;background:white;padding:5px 2px;outline:0}
+#form input,#form textarea{appearance:none;border:0;background:#f6f6f8}
+#form input:focus-visible,#form textarea:focus-visible{outline:2px solid #dedee4}
+#form .quickName{background:white;outline:none}
+.when{display:grid;grid-template-columns:1fr 88px;gap:7px}
+.when button,.when input{background:#f5f5f7;padding:9px 6px;font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
+.when input:focus{background:#eeeef3}
+.pick{padding:5px 0;color:#42434b}
+.pick[hidden]{display:none}
+.dategrid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px;margin-top:6px}
+.dategrid small{padding:5px 0}
+.dategrid button{padding:7px 0;font-size:13px}
+.pick button.selected,.options .selected{background:#fff0f0;color:var(--red);font-weight:600}
+.dategrid .selected{background:var(--red)!important;color:white!important}
+.options{display:flex;gap:5px;flex-wrap:wrap;max-height:135px;overflow:auto}
+.options button{font-size:13px;background:#f5f5f7;white-space:normal;overflow-wrap:anywhere}
+.options button:hover,.pick button:hover{background:#eeeef1}
+.pickerTitle{display:block;margin-bottom:6px;color:#71727a;font-size:13px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;padding:4px}
+.swatches button{width:23px;height:23px;border-radius:50%;background:var(--swatch)}
+.swatches .selected{outline:2px solid var(--swatch);outline-offset:2px}
+.quick .primary{background:var(--accent);padding:7px 17px}
+#err{color:#c43c40;font-size:13px}#err:empty{display:none}
+.chip time{display:block;font-size:11px;opacity:.85;font-variant-numeric:tabular-nums}
+#notice{width:min(320px,90vw)}#notice p{margin:0 0 18px;line-height:1.6}
+#notice .row{justify-content:flex-end}
+#form .row strong{font-size:17px}
+body{--red:#1967d2;--line:#e8ebef;color:#202124;background:#fff;--left:196px}
+main{padding:0 20px}
+main>header{display:flex;gap:12px;align-items:center;padding:14px 0;margin:0}
+main>header .brand{font-size:19px;font-weight:550;white-space:nowrap;margin-right:10px}
+main>header .menu{padding:8px;color:#4b5665}
+main>header .toolbar{display:flex;align-items:center;min-height:0;gap:2px;padding:0}
+.toolbar .arrow{font-size:25px;color:#545b64;border-radius:50%;height:35px;width:35px;padding:0}
+.toolbar .todayBtn{border:1px solid #dadce0;border-radius:18px;padding:7px 15px;margin-right:6px}
+.toolbar h1{font-weight:500;font-size:21px;margin-left:9px;white-space:nowrap}
+main #search{width:clamp(105px,13vw,215px);background:#f2f5f8;border-radius:20px;padding:9px 15px}
+main>header nav{background:#f1f4f8;gap:0;border-radius:24px;padding:3px}
+nav button,nav button[aria-pressed=true]{border-radius:20px;font-size:13px;padding:7px 13px}
+nav button[aria-pressed=true],.options .selected,.pick button.selected{background:#d4e5ff;color:#12488f}
+#newP,main>header .primary,main>header .primary:hover{font-size:14px;padding:9px 13px;border-radius:22px}
+main>header .primary,main>header .primary:hover,.quick .primary{background:#1967d2;color:white}
+#newP{color:#35425a}
+#newP:hover{background:#f1f4f8}
+.sheet th.current,.sheet th.current small{color:var(--red)}
+.sheet td.current,.calendar .cell:hover{background:#f5f9ff}
+.sheet td[data-day]:empty:hover:before,.sheet td[data-day]:has(.chip):hover:after{color:var(--red)}
+.sheet td[data-day]:has(.chip){padding:17px 3px}
+.sheet .chip,.cell .chip{position:relative;cursor:grab;user-select:none}
+.chip i{position:absolute;top:0;bottom:0;width:7px;cursor:ew-resize;z-index:1}
+.chip i:first-child[data-edge=start]{left:0}
+.chip i[data-edge=end]{right:0}
+.chip i:hover{background:#0002;border-radius:4px}
+.chip.extends{border-top-right-radius:0;border-bottom-right-radius:0}
+.chip.continues{border-top-left-radius:0;border-bottom-left-radius:0}
+
+#view{user-select:none}
+#view [data-day].marked,#view [data-day].marked:hover{background:#dceaff!important}
+.moving,.moving *{cursor:grabbing!important}
+#modal.quick{width:min(368px,95vw);padding:19px 21px;border:0;box-shadow:0 4px 26px #14284029,0 1px 5px #14284018}
+#modal.quick #form input.quickName{
+background:transparent;border:0;border-bottom:2px solid #1967d2;
+border-radius:0;outline:none;box-shadow:none;padding:5px 2px;
+}
+#more>button{cursor:pointer;color:#375578;font-size:13px;padding:6px 0}
+#more>button::before{content:'';display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin:0 9px 2px 2px}
+#more>button[aria-expanded=true]::before{transform:rotate(45deg)}
+#more textarea{margin-top:10px}
+.range .when{margin:5px 0;grid-template-columns:minmax(0,1fr) 94px}
+.range .when button,.range .when input{background:#f2f5f9!important;color:#27384e;font-size:13px}
+.subject,.memo,.timing{white-space:pre-wrap;overflow-wrap:anywhere}
+.memo{max-height:160px;overflow:auto;color:#555f70}
+.timing{color:#4d5662;line-height:1.7}
+.details small{white-space:normal;text-align:right}
+@media(hover:hover){.tools{opacity:0}.sheet tr:hover .tools,.tools:focus-within{opacity:1}}
+@media(max-width:1120px){main>header .brand{display:none}main>header{gap:5px}.toolbar h1{font-size:18px}main{padding:0 12px}}
+@media(max-width:930px){
+main>header{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px;padding:9px 0}
+main>header .toolbar{grid-column:1/4;grid-row:2;gap:0}
+main>header nav{grid-column:4;grid-row:2;justify-self:end}
+main>header #search{width:100%;margin:0}
+main>header #newP{grid-column:3;grid-row:1}
+main>header .primary{grid-column:4;grid-row:1;justify-self:end}
+body{--left:146px}
+}
+@media(max-width:650px){
+main{padding:0 8px}body{--left:123px}
+main>header{display:flex;flex-wrap:wrap;gap:4px}
+main>header #search{flex:1;width:50px;min-width:45px}
+main>header .toolbar{order:4;flex:1;min-width:0}
+main>header nav{order:5}
+main>header:after{content:'';flex-basis:100%;order:3;height:0}
+main>header .toolbar h1{font-size:15px;margin-left:3px}
+.toolbar .todayBtn{padding:5px 7px;margin:0;font-size:12px}
+.toolbar .arrow{width:24px;font-size:20px}
+nav button,nav button[aria-pressed=true]{padding:6px 8px;font-size:12px}
+body[data-view="2"] .toolbar h1{font-size:13px;white-space:normal}
+main>header .primary,#newP{padding:7px 9px}
+}
+
+.projectDates .when{grid-template-columns:48px 1fr 46px;align-items:center}
+.projectDates .when span{font-size:13px;color:#676d79}
+.projectDates .when .clearDate{background:none!important;color:#687284;font-size:12px}
+.projectStart{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;text-align:left;font-size:13px;font-weight:600;color:color-mix(in srgb,var(--c) 72%,black);padding:5px 3px}
+@media(max-width:600px){.projectStart{font-size:11px;padding:4px 1px}}
+
+.addProjectRow{position:sticky;left:0;width:var(--left);display:flex;justify-content:flex-start;padding:8px 0;--name-x:18px}
+@media(max-width:600px){.addProjectRow{--name-x:13px}}
+#view{--add-size:32px}
+.addProjectRow .addButton{margin-left:calc(var(--name-x) - var(--add-size)/2)}
+.addButton{display:grid;place-items:center;width:var(--add-size);height:var(--add-size);padding:0;border-radius:8px;color:#858994;background:transparent}
+.addButton:hover,.addButton:focus-visible{background:#f3f4f6;color:#555b68}
+.addButton:active{background:#e8eaef}
+
+.sheet td[data-day],.sheet td[data-day]:has(.chip){position:relative;padding:16px 3px}
+.slots{position:relative;height:calc(var(--lanes) * var(--pitch,44px));pointer-events:none}
+#view .slots .chip{position:absolute;z-index:1;pointer-events:auto;left:0;top:calc((var(--lane) + .5) * var(--pitch,44px));transform:translateY(-50%);width:calc((100% + var(--gap,6px)) * var(--span) - var(--gap,6px));margin:0;line-height:16px;padding:4px 2px;max-height:40px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.slots .chip time{display:inline;margin-right:4px}
+.sheet td[data-day]:hover:after,.sheet td[data-day]:has(.chip):hover:after{content:'＋';position:absolute;bottom:0;left:0;right:0;color:var(--red);line-height:16px;pointer-events:none}
+
+.calendar,.calendar.weekly{display:grid;grid-template-rows:38px repeat(var(--rows),minmax(auto,1fr));--gap:8px;--pitch:30px}
+.calendar .dow{display:block;z-index:3}
+.calendar .cell{box-sizing:border-box;padding:5px 4px 10px;min-height:94px;min-width:0;border-right:none;box-shadow:inset -1px 0 #f3f4f6}
+.calendar .cell .date{position:static;width:27px;margin:0 auto 5px}
+.calendar .mobileDay{display:none}
+#view .calendar .slots .chip{display:block;padding:4px 6px;white-space:nowrap;text-overflow:ellipsis;text-align:left;max-height:26px}
+.calendar.weekly{--pitch:76px}
+#view .weekly .slots .chip{padding:8px;max-height:72px}
+.weekly .slots small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.weekly .slots .chip time{display:inline}
+@media(max-width:600px){
+.calendar,.calendar.weekly{--gap:4px}
+.calendar .cell,.calendar.weekly .cell{padding-inline:2px}
+#view .calendar .slots .chip{padding-inline:3px}
+.calendar.weekly{--pitch:70px}
+}
+.sheet td[data-day]:not(:last-child),.calendar .cell:not(:nth-child(7n)){box-shadow:inset -1px 0 #edf0f4}
+.calendar .cell:nth-child(7n){box-shadow:none}
+
+#view .dragSource{opacity:.24}
+.moving #view [data-day]:hover:after{display:none}
+#dragLayer,#dragLayer *{pointer-events:none}
+#dragLayer{position:fixed;inset:0;z-index:40}
+.dragBar{position:absolute;display:block;background:color-mix(in srgb,var(--ink) 24%,white);color:color-mix(in srgb,var(--ink) 60%,black);box-shadow:inset 0 0 0 1.5px var(--ink),0 3px 8px #2030451c;border-radius:6px;font-weight:600;font-size:13px;line-height:30px;height:30px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;text-align:center;padding:0 5px}
+#dragLabel{position:fixed;z-index:41;pointer-events:none;background:#243143;color:white;max-width:calc(100vw - 16px);padding:7px 11px;border-radius:8px;font-size:13px;box-shadow:0 3px 10px #19335022;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-variant-numeric:tabular-nums}
+#dragLabel:empty{display:none}
+.moving #view .sheet th.dragDate,.moving #view .cell.marked .date{background:#1967d2;color:white}
+.moving #view .sheet th.dragDate small{color:white}
+#taskHover{position:fixed;z-index:60;pointer-events:none;background:white;box-shadow:0 4px 22px #23334a20,0 1px 4px #23334a12;border:1px solid #e6eaf0;border-radius:12px;width:max-content;max-width:min(356px,94vw);max-height:65vh;overflow:hidden;padding:14px 16px;font-size:13px;line-height:1.55;overflow-wrap:anywhere;color:#485565}
+#taskHover strong{display:block;font-size:16px;color:#202124;margin:5px 0}
+#taskHover p{white-space:pre-wrap;margin:7px 0 0}
+#taskHover small{display:block;margin-top:9px;font-size:12px}
+#view .calendar .slots .groupBar{cursor:pointer;font-weight:600;padding:4px 6px;text-align:left;max-height:26px}
+.groupBar span{display:inline-block;font-size:14px}
+.calendar.weekly{--pitch:52px}
+#view .weekly .slots .chip:not(.groupBar){padding:5px;max-height:46px}
+.weekly .slots .chip small:first-child{display:none}
+@media(max-width:600px){#view .calendar .slots .groupBar{padding:4px 1px;font-size:11px}.groupBar span{font-size:11px}}
+#view .slots .chip{
+ --unit:calc(100% + var(--gap,6px));
+ --barWidth:max(26px,calc(var(--unit) * var(--length) - var(--gap,6px)));
+ width:var(--barWidth);
+ left:clamp(0px,calc(var(--unit) * var(--offset)),calc(var(--unit) * var(--span) - var(--barWidth) - var(--gap,6px)));
+}
+#view .sheet .slots .chip time{overflow-wrap:normal;white-space:nowrap}
+.chip i[data-edge]{width:min(12px,25%)}
+.chip:hover i[data-edge]:after{content:"";position:absolute;top:22%;bottom:22%;width:2px;background:currentColor;opacity:.5;border-radius:2px}
+.chip i[data-edge=start]:after{left:3px}
+.chip i[data-edge=end]:after{right:3px}
+#view .calendar .slots .chip.groupBar,.startRow{display:flex;align-items:center;gap:2px;padding:0;height:24px}
+.foldProject{display:flex;align-items:center;gap:4px;padding:0 0 0 5px;height:100%;min-width:0;font:inherit;color:inherit;flex:0 1 auto}
+.foldProject span:last-child{font-size:inherit;text-overflow:ellipsis;overflow:hidden}
+.calendar .addButton{flex:none;width:22px;height:22px;padding:0;color:inherit;border-radius:5px}
+.calendar .addButton svg{width:14px;height:14px}
+.calendar .addButton:hover{background:#0001}
+.startRow .projectStart{min-width:0}
+#view .calendar .slots .chip.groupBar{cursor:default}
+@media(max-width:600px){.calendar .addButton{width:16px}.foldProject{padding-left:1px;gap:1px}}
+#archive{position:sticky;left:0;width:100%;margin:14px 0 36px;border-top:1px solid #e6e9ef;min-height:78px;background:white}
+#archiveTitle,.archivedRow{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 8px;gap:8px}
+#archiveTitle{color:#475467;font-weight:600}
+#archiveTitle small{font-weight:400}
+.archivedRow{padding:4px 8px}
+.archivedName{flex:1;white-space:normal;text-align:left;display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:9px 4px;min-width:0}
+.archivedName .context{color:#394455;font-size:14px}
+.archivedName small{font-size:12px}
+.restore,.addSub{color:#1967d2}
+.sheet .plaque{cursor:grab}
+#archive.ready{position:sticky;bottom:6px;z-index:8;min-height:76px;max-height:150px;overflow:auto;border-radius:10px;outline:1px dashed #81a7d7;background:#f5f9ff}
+#archive.over{background:#e5f6ee;outline:2px solid #359969}
+.projectMoving,.projectMoving *{cursor:grabbing!important;user-select:none}
+#projectGhost{pointer-events:none;position:fixed;z-index:50;background:#26334a;color:white;border-radius:7px;padding:8px 14px;max-width:65vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#projectPanel{position:fixed;inset:0 0 0 auto;margin:0;width:min(435px,100vw);height:100dvh;max-height:100dvh;max-width:100vw;border:0;border-radius:0;padding:0 24px 28px;background:#fff;box-shadow:-6px 0 30px #26364d16;overflow:auto;overscroll-behavior:contain}
+#projectPanel::backdrop{background:#17233212}
+.panelHead{position:sticky;top:0;background:white;padding:18px 0 12px;z-index:1}
+#projectPanel h2{font-size:23px;line-height:1.35;margin:8px 0;overflow-wrap:anywhere}
+.dates,.empty{font-size:13px;color:#737b86;line-height:1.7}
+.panelActions{margin:18px 0 24px;padding-bottom:22px;border-bottom:1px solid #eaedf1;justify-content:flex-start;gap:10px}
+.editP{background:#f1f3f6}
+.panelList{margin-top:8px}
+.subRow{display:flex;align-items:flex-start;gap:7px;padding:9px 0;border-bottom:1px solid #f0f1f5}
+.subName{text-align:left;flex:1;white-space:normal;overflow-wrap:anywhere;line-height:1.5;padding:4px}
+.subName small{display:block;margin-top:3px;color:#737b86}
+.subName .subNote{white-space:pre-wrap;color:#596579}
+.taskCheck{flex:none;margin-top:6px;border:1.5px solid #b0b6c0;background:white;width:19px;height:19px;border-radius:50%;padding:0;font-size:12px}
+.taskCheck[aria-checked=true]{background:#258862;border-color:#258862;color:white}
+.taskCheck[aria-checked=true]+button span{text-decoration:line-through;color:#868b95}
+.editSub{color:#677384;font-size:12px}
+@media(max-width:600px){.archivedName{gap:4px;flex-direction:column;align-items:flex-start}#projectPanel{padding-inline:16px}}
+.calendar .foldProject{flex:none;width:15px;padding:0;justify-content:center}.groupName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0;font:inherit;text-align:left}
+@media(max-width:600px){.calendar .foldProject{width:10px}.calendar .groupName{font-size:11px;text-overflow:clip}}
+.copying #view .dragSource{opacity:1}
+body.copying,body.copying *{cursor:copy!important}
+.copying .dragBar{outline:1px dashed var(--ink);outline-offset:2px}
+.todayBtn[aria-pressed=true]{background:#e7f0ff;color:#1763cc;border-color:#c9defe}
+.agenda{max-width:900px;margin:16px auto;padding:0 12px 40px}
+.agenda h2{font-size:14px;color:#717681;margin:26px 0 8px}
+.agenda article{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:14px 0}
+.agenda time{width:96px;font-size:13px;font-variant-numeric:tabular-nums;color:#656b76}
+.agenda .check{border:1.5px solid var(--c);color:var(--c);border-radius:50%;width:20px;height:20px;padding:0}
+.agenda .subject{flex:1;text-align:left;overflow-wrap:anywhere;font-weight:600}
+.agenda .check[aria-pressed=true]+.subject{text-decoration:line-through;color:#858793}
+.agenda .owner{background:color-mix(in srgb,var(--c) 12%,white);border-radius:6px;padding:5px 9px;max-width:32%;overflow-wrap:anywhere}
+.agenda p{color:#777d88;text-align:center;margin:48px auto}
+@media(max-width:600px){.agenda article{gap:6px}.agenda time{width:48px}.agenda{padding:0}}
+/* 子任务只缩进内容，保留日期位置和拖动边界 */
+.calendar.weekly{--pitch:36px}
+#view .calendar .slots .chip[data-id]{
+ padding:4px 4px 4px min(26px,calc(var(--barWidth) - 6px));font-size:12px;font-weight:400;
+ background:color-mix(in srgb,var(--c) 6%,white);
+
+}
+#view .calendar .slots .chip[data-id]::before{
+ content:"";position:absolute;left:7px;top:0;height:50%;width:12px;
+ border:solid var(--c);border-width:0 0 1.5px 1.5px;
+ border-bottom-left-radius:4px;opacity:.8;pointer-events:none
+}
+#view .calendar .slots .chip[data-id]:hover{background:color-mix(in srgb,var(--c) 15%,white)}
+#view .calendar .slots .chip[data-id].finished{background:#f4f5f6}
+#view .calendar .slots .chip[data-id].active{font-weight:600}
+.backups{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px;padding:6px 0 max(6px,env(safe-area-inset-bottom));color:#626875;font-size:13px}
+.backups button:hover{background:#edf3fc;color:#1763cc}
+.backups small{color:#bd3434}
+.panelActions{flex-wrap:wrap}
+.backups .removeProject,.panelActions .removeProject{color:#bd3434}
+.removeProject:hover,.backups .removeProject:hover{background:#fff1f1;color:#a32323}
+#notice p{overflow-wrap:anywhere}
+#projectMenu{position:fixed;inset:auto;margin:0;padding:5px;border:1px solid var(--line);border-radius:11px;box-shadow:0 5px 22px #18264022;background:white}
+#projectMenu{width:170px;max-height:calc(100dvh - 12px);overflow:auto}
+#projectMenu button{display:block;width:100%;text-align:left;color:#293243;padding:8px 12px;font-size:14px}
+#projectMenu button:hover,#projectMenu button:focus-visible{background:#edf4ff;color:#165fc7}
+#projectMenu button:last-child{color:#bc3030;margin-top:4px}
+#projectMenu button:last-child:hover{background:#fff1f1}
+#projectMenu hr{border:0;border-top:1px solid var(--line);margin:4px}
+#undoBtn:enabled{color:#1763cc}
+#undoBtn:disabled{opacity:.45;cursor:default}
+.backups{flex-wrap:wrap}
+#form .dragTitle{cursor:move;touch-action:none;user-select:none}
+#form .taskRange .when{grid-template-columns:56px minmax(0,1fr) 112px;align-items:center;font-size:13px;color:#616978}
+#form .taskRange .allDay{font-size:12px;padding:4px 0;color:#637089}
+#form .taskRange .allDay[aria-pressed=true]{color:#135fc5;font-weight:600}
+#projectMenu button[aria-pressed=true]{background:#ecf4ff;color:#135fc5}
+#projectMenu button[aria-pressed=true]::after{content:"✓";float:right}
+:root{--progress-ink:#b42332;--progress-bg:#ffe2e5}
+#view .chip.active[data-id],#view .calendar .slots .chip[data-id].active,
+#form .options:has(input[name=status]) button.selected[data-value="1"],
+#projectMenu button[data-status="1"][aria-pressed=true],.agenda .state[data-status="1"],.subName .state[data-status="1"]{
+ color:var(--progress-ink);background:var(--progress-bg)
+}
+#view .calendar .slots .chip[data-id].active::before{border-color:var(--progress-ink)}
+.subName .state,.agenda .state{display:inline-block;font-size:11px;font-weight:500;padding:2px 5px;margin-right:5px;border-radius:5px;color:#586479;background:#eff1f5}
+
+.state[data-status="2"]{color:#18704a;background:#e3f6ea}
+@media(max-width:400px){#form .taskRange .when{grid-template-columns:1fr 108px}#form .taskRange .when span{grid-column:1/-1}}
+button,input,textarea{appearance:none;-webkit-appearance:none}
+textarea{resize:none}
+:focus-visible{outline:2px solid #78aafa;outline-offset:2px}
+*{scrollbar-width:thin;scrollbar-color:#cdd6e4 transparent}
+#form .when .timeKey{display:flex;align-items:center;justify-content:center;gap:8px;min-height:36px}
+#form .timeKey svg{color:#577191}
+#form .when .timeKey[aria-expanded=true]{background:#e1edff!important;color:#135ac1;box-shadow:inset 0 0 0 1px #96bcf6}
+#picker[data-kind=clock]{padding:12px;border:1px solid #dfe7f2;border-radius:14px;margin:4px 0 8px;background:#fbfcff}
+#picker .clockHead{display:flex;gap:8px;align-items:center;font-size:13px}
+#picker #digits{margin:0 0 0 auto;width:77px;padding:6px;text-align:center;background:white;border:1px solid #c7d8f0;color:#174a93;font:600 15px system-ui;font-variant-numeric:tabular-nums}
+#picker .clockHead button{background:#1967d2;color:white;padding:7px 12px}
+#picker .clockSlots{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+#picker .clockSlots button{padding:6px 0;font-size:13px;color:#344760;font-variant-numeric:tabular-nums}
+#picker .clockSlots button:hover{background:#ebf2ff}
+#picker .clockSlots button[aria-pressed=true]{color:white;background:#1967d2;font-weight:600}
+#picker small.unit{display:block;color:#69788f;margin:8px 0 4px}
+#notice p{white-space:pre-line;line-height:1.7}
+#searchBox{position:relative;display:flex;align-items:center;min-width:0}
+#searchBox input{padding-right:30px}
+#searchBox button{position:absolute;right:4px;color:#5f7089}
+#search:placeholder-shown+button{display:none}
+#scaleBtn{background:#edf3fd;color:#165cb9;border-radius:16px;font-size:13px;padding:6px 11px;margin-left:10px;white-space:nowrap}
+#scaleBtn[hidden]{display:none}
+body.grab #view,body.grab #view *{cursor:grab!important;user-select:none}
+body.panning #view,body.panning #view *{cursor:grabbing!important;user-select:none}
+@media(max-width:900px){body[data-view="0"] .toolbar h1{font-size:13px;white-space:normal}#scaleBtn{font-size:12px;margin-left:3px;padding:5px 7px}}
+#storageSetup{width:min(410px,92vw);padding:26px;border:0;border-radius:19px;box-shadow:0 18px 60px #172a4926;color:#202936}
+#storageSetup::backdrop{background:#13234042;backdrop-filter:blur(3px)}
+#storageSetup h2{font-size:20px;margin:0 0 10px}
+#storageSetup p{font-size:14px;line-height:1.7;color:#576578;margin:0 0 18px;overflow-wrap:anywhere}
+#storageSetup button{display:block;width:100%;padding:12px;border-radius:10px;font-size:14px;font-weight:600}
+#storageSetup .primary{background:#1967d2;color:white}
+#storageSetup .secondary{background:#f1f5fb;color:#395270;margin-top:9px}
+#storageSetup small{display:block;margin-top:14px;color:#6a7789;line-height:1.6}
+#storageSetup #setupInfo{white-space:pre-line}
+#storageSetup #desktopSteps{padding:14px 15px;background:#f2f6fd;color:#334865;border-radius:12px;font-size:14px;line-height:1.75;white-space:pre-line;margin:0 0 16px;overflow-wrap:anywhere}
+#storageSetup #chooseDir[hidden],#storageSetup #loadExisting[hidden],#storageSetup #cancelSetup[hidden],#storageSetup #revealDir[hidden]{display:none}
+#storageSetup #loadExisting{background:transparent;color:#1967d2;margin-top:6px}
+#storageSetup .pathBox{padding:10px 12px;background:#f4f7fc;border-radius:10px;font-size:12px;color:#395270;margin:0 0 14px;word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+#storageSetup .pathBox[hidden]{display:none}
+#resumeFolder:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;padding:10px 14px;background:#edf4ff;color:#27456e;font-size:14px}
+#resumeFolder button{padding:7px 14px;border-radius:8px;background:#1967d2;color:white}
+header .todayBtn::after,header nav button::after{content:attr(aria-keyshortcuts);display:inline-block;margin-left:5px;font-size:11px;font-weight:500;opacity:.38;font-variant-numeric:tabular-nums}
+header .todayBtn[aria-pressed=true]::after,header nav button[aria-pressed=true]::after{opacity:.48}
+@media(max-width:600px){header .todayBtn::after,header nav button::after{margin-left:3px;font-size:10px}}
+/* 快速任务（10分钟内清单） */
+.sheet tr.quickRow td{background:#fcfdff;height:auto;min-height:66px;vertical-align:top;padding:8px 5px 18px}
+.sheet tr.quickRow td.weekend{background:#f7f9fc}
+.sheet tr.quickRow td.current{background:#fff8f8}
+.sheet tr.quickRow td.pin{background:#f8fbff;vertical-align:middle;padding:10px 11px}
+.sheet tr.quickRow .plaque{border-left:none;border:1px solid #d9efef;background:#f3fbfb;border-radius:8px;cursor:pointer}
+.sheet tr.quickRow .plaque b{color:#0f5e62}
+.sheet tr.quickRow .plaque small{color:#4d7a7d}
+.quickCellList{display:flex;flex-direction:column;gap:4px;text-align:left}
+.quickItem{display:flex;align-items:flex-start;gap:5px;padding:3px 5px;border-radius:6px;background:white;border:1px solid #d9efef;font-size:12px;line-height:1.35;color:#1f3b40;transition:background .12s,border-color .12s}
+.quickItem:hover{background:#f0fafa;border-color:#9bd7d7}
+.quickItem.done{background:#f5f7f8;border-color:#e5e8ec;color:#8a929e}
+.quickItem.done .quickText{text-decoration:line-through;color:#8a929e}
+.quickCheck{flex:none;width:14px;height:14px;margin-top:1px;border-radius:50%;border:1.5px solid #0ea5a4;background:white;color:white;padding:0;display:grid;place-items:center;font-size:10px;line-height:1}
+.quickCheck[aria-pressed=true]{background:#0ea5a4;border-color:#0ea5a4}
+.quickText{flex:1;min-width:0;text-align:left;padding:0;font-size:12px;line-height:1.35;color:inherit;white-space:normal;overflow-wrap:anywhere}
+.quickText:hover{background:none}
+.quickNoteDot{display:inline-block;margin-left:3px;font-size:10px;opacity:.55}
+.calendar .quickCalList{display:flex;flex-direction:column;gap:3px;margin-top:4px}
+.calendar .quickItem{padding:2px 4px;font-size:11px;gap:4px;border-radius:5px}
+.calendar .quickCheck{width:12px;height:12px;font-size:9px;margin-top:1px}
+.calendar .quickText{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:600px){.calendar .quickItem{padding:2px;gap:2px}.calendar .quickText{font-size:10px}}
+.quickAddInline{display:flex;align-items:center;gap:8px;margin:10px 0 6px;padding:6px 8px;background:#f4fbfb;border:1px solid #cce9e9;border-radius:10px}
+.quickAddInline input[type=text]{flex:1;background:transparent;padding:6px 4px;font-size:14px;color:#1d2e33}
+.quickAddInline input[type=text]:focus{outline:none}
+.quickAddInline button{background:#0ea5a4;color:white;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600}
+.quickAddInline button:hover{filter:brightness(.95);background:#0ea5a4}
+.agenda .quickBadge{font-size:11px;color:#0e7a7a;background:#e6f7f7;padding:2px 7px;border-radius:99px;font-weight:500}
+.agenda article.quickAgendaItem .check{border-color:#0ea5a4;color:#0ea5a4}
+.agenda article.quickAgendaItem .check[aria-pressed=true]{background:#0ea5a4;color:white}
+/* 已完成子集树状层级 */
+.archiveChildren{margin:0 8px 8px 20px;padding:2px 0 4px 14px;border-left:1.5px solid #e5eaf1}
+.archiveGroup{padding:2px 0 8px}
+.archiveGroup:last-child{padding-bottom:2px}
+.archiveSubTitle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:6px 8px;color:#5a6778;font-size:12.5px;font-weight:500;border-radius:7px}
+.archiveSubTitle:hover{background:#f4f7fb}
+.archiveSubTitle small{font-weight:400;font-size:11.5px;color:#8893a3}
+.archiveGroup .archivedRow{padding:4px 6px 4px 16px}
+.archivedQuickRow{display:flex;align-items:center;gap:10px;padding:5px 8px 5px 16px;border-radius:7px}
+.archivedQuickRow:hover{background:#f7fafb}
+.archivedQuickMark{flex:none;width:17px;height:17px;border-radius:50%;background:#e3f6f5;color:#0f8282;display:grid;place-items:center;font-size:10px;font-weight:700}
+.archivedQuickInfo{flex:1;min-width:0;text-align:left;padding:2px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.archivedQuickInfo b{font-size:13.5px;font-weight:500;color:#394455}
+.archivedQuickInfo .noteHint{font-size:11px;color:#8a96a6}
+.archivedQuickDel{color:#8c96a6;font-size:12px;padding:4px 8px}
+.archivedQuickDel:hover{color:#bc3030;background:#fff1f1}
+.archiveEmpty{padding:4px 18px 6px;font-size:12px;color:#9aa3b2}
+.switchQuickLink{color:#0d8a89;font-size:13px;padding:4px 8px}
+.switchQuickLink:hover{background:#eaf8f8}
+.quickMetaBox{padding:9px 11px;background:#f6f8fb;border-radius:9px;font-size:12px;color:#627082;line-height:1.7;display:grid;gap:2px}
+/* 在线更新提示条 */
+#updateBar:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:9px 14px;background:#eef5ff;border-bottom:1px solid #d5e5ff;color:#1e4273;font-size:13px}
+#updateBar .updateText{line-height:1.5}
+#updateBar .updateActions{display:flex;align-items:center;gap:6px}
+#updateBar .updateNow{padding:6px 13px;border-radius:8px;background:#1967d2;color:white;font-size:12.5px;font-weight:600}
+#updateBar .updateNow:hover{filter:brightness(.95);background:#1967d2}
+#updateBar .updateNow:disabled{opacity:.6;cursor:wait}
+#updateBar .updateLater{padding:6px 10px;border-radius:8px;background:white;color:#4f627a;border:1px solid #d3e0f2;font-size:12.5px}
+#updateBar .updateLater:hover{background:#f5f8fd}
+#updateBtn.hasUpdate{color:#1763cc;font-weight:600}
+</style>
+<main inert><header>
+<strong class="brand">日程管理</strong>
+<div class="toolbar"><button class="todayBtn" onclick="focusDay=now();switchView(3)">今天</button><button class="arrow" aria-label="上一页" onclick="move(-1)">‹</button><button class="arrow" aria-label="下一页" onclick="move(1)">›</button><h1 id="heading"></h1><button id="scaleBtn" onclick="toggleScale()" aria-keyshortcuts="Meta+1 Control+1"></button></div>
+<div id="searchBox"><input type="text" autocomplete="off" id="search" placeholder="搜索任务" aria-label="搜索任务"><button aria-label="清空搜索" onclick="$('search').value='';render();$('search').focus()">×</button></div>
+<nav aria-label="视图"><button onclick="switchView(0)">排期</button><button onclick="switchView(1)">月历</button><button onclick="switchView(2)">周历</button></nav>
+</header><div id="updateBar" hidden><span class="updateText" id="updateText"></span><div class="updateActions"><button type="button" id="updateNowBtn" class="updateNow">立即更新</button><button type="button" id="updateLaterBtn" class="updateLater">暂不更新</button></div></div><div id="resumeFolder" hidden><span id="resumeText"></span><button id="resumeAction">授权编辑</button></div><div id="view"></div><div id="hint"></div><footer class="backups" aria-label="数据备份">
+<button style="margin-right:auto;white-space:nowrap" onclick="$('keysHelp').showModal()">⌨ 快捷键</button>
+<dialog id="keysHelp" style="max-width:min(92vw,420px);line-height:1.9"><div class="row"><strong>快捷键与拖动操作</strong><button aria-label="关闭" onclick="$('keysHelp').close()">✕</button></div>
+<p>1 今天　2 排期　3 月历　4 周历<br>Q　快速添加 10 分钟内快速任务<br>⌘ / Ctrl + Z　撤销上一步<br>Esc　取消拖动或关闭弹窗</p>
+<p>排期每日 07:00 至次日 00:00，拖动一步为 30 分钟。<br>排期中按住空格并左右拖动，浏览前后日期。<br>⌘ / Ctrl + 1 或 M　切换 15 天与整月</p><p>拖动项目名到本行日期，创建同名子任务。<br>按住 Option / Alt 拖动任务，复制到新日期。<br>拖动项目名到「已完成」，归档项目。</p></dialog>
+<small id="save" role="status"></small>
+<button id="undoBtn" aria-description="撤销上一步（⌘Z / Ctrl+Z）" disabled onclick="undoChange()">↶ 撤销</button>
+<button id="clearAll" class="removeProject" onclick="removeProjects()">一键清空</button>
+<button id="folderBtn" aria-description="查看或更改日程数据存储位置">连接数据文件夹</button>
+<button id="updateBtn" hidden>检查更新</button>
+<button onclick="backup()">导出副本</button>
+<button onclick="$('file').click()">导入备份</button>
+<input hidden type="file" id="file" accept=".json">
+</footer></main>
+<div id="taskHover" role="tooltip" hidden></div><div id="dragLayer" aria-hidden="true"></div><div id="dragLabel"></div><div hidden id="projectGhost"></div><dialog id="projectPanel" aria-label="项目详情"></dialog><dialog id="modal"><form id="form" novalidate></form></dialog>
+<div id="projectMenu" popover></div>
+<dialog id="storageSetup" aria-labelledby="setupTitle">
+<h2 id="setupTitle">选择日程存储位置</h2>
+<p id="setupInfo"></p>
+<div id="setupPath" class="pathBox" hidden></div>
+<button id="chooseDir" class="primary">选择文件夹</button>
+<button id="revealDir" class="secondary" hidden>在访达中打开文件夹</button>
+<button id="cancelSetup" class="secondary" hidden>关闭</button>
+<button id="loadExisting" hidden>导出未保存的日程副本</button>
+
+</dialog>
+<dialog id="notice"><p></p><div class="row"><button id="cancelNotice">取消</button><button id="okNotice" class="primary">确定</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id),now=()=>new Date(),pad=n=>String(n).padStart(2,'0'),key=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-'),date=s=>new Date(s+'T12:00:00'),add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n,12),esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),uid=()=>crypto.randomUUID()
+const states=['待处理','进行中','已完成'],week=[...'一二三四五六日'],storage='projectCalendar.v1'
+let mode=0,focusDay=now(),drag=null
+let db={p:['产品设计','市场运营','研发迭代','个人事务'].map((name,i)=>({name,id:String(i),color:['#3478ed','#f28a24','#31ae72','#9960dc'][i]})),t:[],q:[]}
+;['需求梳理','内容选题会','首页线框图','接口联调','整理灵感库','设计评审','版本回归测试','活动页面上线','项目周会','更新组件库','素材拍摄','阅读计划','修复登录问题','用户访谈','发布月报','迭代复盘','准备演示稿','整理工作记录'].forEach((title,i)=>{let d=new Date(focusDay.getFullYear(),focusDay.getMonth(),[2,3,5,7,8,10,11,12,15,17,18,20,22,24,26,28,28,30][i]);db.t.push({id:uid(),title,p:String([0,1,0,2,3,0,2,1,2,0,1,3,2,0,1,2,0,3][i]),day:key(d),status:i<6?2:i%3===0?1:0,note:'',demo:true})})
+function normalizeColors(data){
+ for(const p of data.p)if(p.color.toLowerCase()==='#ed5268')p.color='#6571a8'
+ if(!Array.isArray(data.q))data.q=[]
+ return data
+}
+function valid(x){return Array.isArray(x?.p)&&x.p.every(p=>(p.completedAt==null||Number.isFinite(p.completedAt))&&(!p.start||typeof p.start==='string'&&key(date(p.start))===p.start)&&typeof p.name==='string'&&/^[\w-]+$/.test(p.id)&&typeof p.id==='string'&&/^#[a-f0-9]{6}$/i.test(p.color))&&Array.isArray(x.t)&&x.t.every(t=>typeof t.title==='string'&&(!t.time||typeof t.time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t.time))&&(!t.end||typeof t.end==='string'&&key(date(t.end))===t.end&&t.end>=t.day)&&(!t.until||typeof t.until==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t.until))&&typeof t.note==='string'&&typeof t.id==='string'&&/^[\w-]+$/.test(t.id)&&x.p.some(p=>p.id===t.p)&&[0,1,2].includes(t.status)&&typeof t.day==='string'&&key(date(t.day))===t.day)&&(x.q==null||(Array.isArray(x.q)&&x.q.every(q=>typeof q.id==='string'&&/^[\w-]+$/.test(q.id)&&typeof q.title==='string'&&typeof q.day==='string'&&key(date(q.day))===q.day&&typeof q.done==='boolean'&&(q.note==null||typeof q.note==='string')&&(q.createdAt==null||Number.isFinite(q.createdAt))&&(q.completedAt==null||Number.isFinite(q.completedAt)))))&&[x.p,x.t,x.q||[]].every(a=>new Set(a.map(v=>v.id)).size===a.length)}
+const migratedKey=storage+'.fileOnly.'+location.pathname
+let freshPage=true,legacyConflict=null,unsaved=false
+try{
+ const embedded=decodeURIComponent(document.querySelector('[name=schedule-snapshot]').content)
+ let raw=localStorage.getItem(migratedKey)?null:localStorage.getItem(storage)
+ if(!localStorage.getItem(migratedKey)&&embedded&&embedded!==raw){
+  const verified=localStorage.getItem(storage+'.verified.'+location.pathname)
+  if(!raw||raw===verified)raw=embedded;else legacyConflict=embedded
+ }
+ freshPage=!raw
+ if(raw){let x=JSON.parse(raw);if(!valid(x))throw Error();db=normalizeColors(x)}}catch{ freshPage=true;$('save').textContent='无法读取旧版缓存，请核对数据文件' }
+const undoStack=[]
+let snapshot=JSON.stringify(db)
+function undoChange(){
+ if(!undoStack.length||drag||projectDrag||document.querySelector('dialog[open]'))return
+ snapshot=undoStack.pop()
+ db=normalizeColors(JSON.parse(snapshot))
+ save()
+}
+document.addEventListener('keydown',e=>{
+ if(!(e.metaKey||e.ctrlKey)||e.shiftKey||e.altKey||e.key.toLowerCase()!=='z'||e.isComposing)return
+ if(e.target.isContentEditable||e.target.closest?.('input,textarea,select')||document.querySelector('dialog[open]'))return
+ e.preventDefault()
+ if(!e.repeat)undoChange()
+})
+function syncRanges(){
+ const ranges=new Map()
+ for(const t of db.t){
+  const due=visibleEnd(t)
+  const r=ranges.get(t.p)||{start:t.day,due}
+  if(t.day<r.start)r.start=t.day
+  if(due>r.due)r.due=due
+  ranges.set(t.p,r)
+ }
+ for(const p of db.p){
+  const r=ranges.get(p.id)
+  if(r||p.autoDates)Object.assign(p,r||{start:'',due:''},{autoDates:true})
+ }
+}
+function sameTask(p,day,end=day){
+ db.t.push({id:uid(),p:p.id,title:p.name,day,end:end||day,status:0,note:'',time:'',until:''})
+}
+function save(){
+ freshPage=false
+ syncRanges()
+ const next=JSON.stringify(db)
+ if(next!==snapshot){
+  undoStack.push(snapshot)
+  if(undoStack.length>30)undoStack.shift()
+  snapshot=next
+ }
+ $('undoBtn').disabled=!undoStack.length
+ $('save').textContent='';const saved=writeBackup(next);render();return saved}
+function go(d){focusDay=d;render();reveal()}
+function move(n){if(!mode&&!fullMonth)return go(add(focusDay,n*15));if(mode===3){view.scrollTop=0;return go(add(focusDay,n))}go(mode===2?add(focusDay,n*7):new Date(focusDay.getFullYear(),focusDay.getMonth()+n,1))}
+
+const getP=id=>db.p.find(p=>p.id===id),getT=id=>db.t.find(t=>t.id===id),getQ=id=>(db.q||=[]).find(x=>x.id===id)
+function taskClass(t){return ["","active","finished"][t.status]}
+function quickItemsForDay(day,q=''){
+ return (db.q||[]).filter(item=>item.day===day&&(!q||(item.title+' '+(item.note||'')).toLowerCase().includes(q))).sort((a,b)=>Number(a.done)-Number(b.done))
+}
+function formatTimestamp(ts){
+ if(!Number.isFinite(ts))return ''
+ const d=new Date(ts)
+ return key(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())
+}
+function addQuickTask(title,day=key(focusDay),note=''){
+ const clean=String(title||'').trim()
+ if(!clean)return false
+ ;(db.q||=[]).push({id:uid(),title:clean,day:day||key(now()),done:false,note:String(note||'').trim(),createdAt:Date.now()})
+ $('search').value=''
+ save()
+ return true
+}
+function toggleQuickTask(id){
+ const item=getQ(id)
+ if(!item)return
+ item.done=!item.done
+ if(item.done){item.completedAt=Date.now();archiveOpen=true;archiveQuickOpen=true}
+ else delete item.completedAt
+ save()
+}
+function removeQuickTask(id){
+ const item=getQ(id)
+ if(!item)return
+ db.q=(db.q||[]).filter(x=>x.id!==id)
+ save()
+}
+function openQuickModal(idOrDay,anchor){
+ const existing=idOrDay&&getQ(idOrDay)
+ const day=existing?existing.day:(idOrDay&&/^\d{4}-\d{2}-\d{2}$/.test(idOrDay)?idOrDay:key(focusDay))
+ const b=$('modal'),f=$('form')
+ origin=anchor?.getBoundingClientRect()
+ b.className='quick'
+ b.style.setProperty('--accent','#0ea5a4')
+ const metaLines=existing?[
+  '安排日期：'+existing.day,
+  existing.createdAt?'创建时间：'+formatTimestamp(existing.createdAt):'',
+  existing.done&&existing.completedAt?'完成时间：'+formatTimestamp(existing.completedAt):''
+ ].filter(Boolean):[]
+ f.innerHTML=`<div class="row"><b class="context">⚡ ${existing?'快速任务详情':'新建快速任务'}</b><button type="button" aria-label="关闭" onclick="$('modal').close()">✕</button></div>
+<input name="title" class="quickName" autocomplete="off" autofocus required placeholder="10 分钟内小事，如：名片设计" value="${esc(existing?.title||'')}" aria-label="快速任务名称">
+<div class="range projectDates"><div class="when"><span>日期</span><input type="hidden" name="day" id="chosenDay" value="${esc(day)}"><button type="button" id="dayBtn" onclick="openDays(false)">${dateLabel(day)}</button><span></span></div><div id="picker" class="pick" hidden></div></div>
+<label>备注（可选）<textarea name="note" rows="3" placeholder="补充说明、链接或注意事项">${esc(existing?.note||'')}</textarea></label>
+${metaLines.length?'<div class="quickMetaBox">'+metaLines.map(line=>'<span>'+esc(line)+'</span>').join('')+'</div>':''}
+<div id="err" role="alert"></div>
+<div class="row">${existing?'<button type="button" id="delQuick" class="danger">删除</button>':'<small>无需记录时间段与项目</small>'}<div style="display:flex;gap:6px">${existing?'<button type="button" id="toggleQuickBtn">'+(existing.done?'标为未完成':'标为已完成')+'</button>':''}<button class="primary">保存</button></div></div>`
+ if(existing){
+  $('delQuick').onclick=()=>{b.close();removeQuickTask(existing.id)}
+  $('toggleQuickBtn').onclick=()=>{b.close();toggleQuickTask(existing.id)}
+ }
+ f.onsubmit=e=>{
+  e.preventDefault()
+  const v=Object.fromEntries(new FormData(f))
+  if(!(v.title||'').trim()){$('err').textContent='请输入任务名称';place();return}
+  if(existing){
+   existing.title=v.title.trim()
+   existing.day=v.day||existing.day
+   existing.note=(v.note||'').trim()
+   b.close();save()
+  }else{
+   b.close()
+   addQuickTask(v.title,v.day||day,v.note||'')
+  }
+ }
+ b.showModal();place();f.elements.title.focus()
+}
+function quickItemHtml(item){
+ return `<div class="quickItem ${item.done?'done':''}" data-quick-id="${item.id}" onclick="event.stopPropagation()">
+  <button type="button" class="quickCheck" aria-label="${item.done?'取消完成':'完成'} ${esc(item.title)}" aria-pressed="${item.done}" onclick="event.stopPropagation();toggleQuickTask('${item.id}')">${item.done?'✓':''}</button>
+  <button type="button" class="quickText" onclick="event.stopPropagation();openQuickModal('${item.id}',this)">${esc(item.title)}${item.note?'<span class="quickNoteDot" title="'+esc(item.note)+'">📝</span>':''}</button>
+ </div>`
+}
+const viewShortcuts=[...document.querySelectorAll('header .todayBtn, header nav button')]
+viewShortcuts.forEach((button,index)=>{
+ const key=String(index+1)
+ button.setAttribute('aria-keyshortcuts',key)
+ button.dataset.hint=button.textContent+'（快捷键 '+key+'）'
+})
+document.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.isComposing||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||drag||projectDrag)return
+ if(document.querySelector('dialog[open]')||e.target.isContentEditable||e.target.closest?.('input,textarea,select'))return
+ if(e.key.toLowerCase()==='q'){e.preventDefault();openQuickModal(key(focusDay));return}
+ if(!/^[1-4]$/.test(e.key))return
+ e.preventDefault()
+ viewShortcuts[Number(e.key)-1].click()
+})
+let fullMonth=false,pan=null,spaceHeld=false
+function rangeHeading(first){
+ const last=add(first,14)
+ const label=d=>(d.getMonth()+1)+'/'+d.getDate()
+ $('heading').textContent=first.getFullYear()+'年 '+label(first)+' – '+(first.getFullYear()===last.getFullYear()?'':last.getFullYear()+'年 ')+label(last)
+}
+function toggleScale(){
+ if(mode||drag||projectDrag||pan)return
+ releaseSpace()
+ fullMonth=!fullMonth
+ view.scrollLeft=0
+ render();reveal()
+}
+function releaseSpace(){
+ spaceHeld=false;document.body.classList.remove('grab')
+}
+document.addEventListener('keydown',e=>{
+ if(pan&&e.key==='Escape'){finishPan(true);releaseSpace();return}
+ if(mode||drag||projectDrag||e.isComposing||e.altKey||e.shiftKey||document.querySelector('dialog[open]')||e.target.closest('input,textarea,[contenteditable]'))return
+ if((e.metaKey||e.ctrlKey)?e.key==='1':e.key==='m'){
+  e.preventDefault();if(!e.repeat)toggleScale()
+ }else if(e.code==='Space'&&!e.metaKey&&!e.ctrlKey&&!fullMonth){
+  e.preventDefault();spaceHeld=true;document.body.classList.add('grab')
+ }
+})
+window.addEventListener('keyup',e=>{if(e.code==='Space')releaseSpace()})
+$('view').addEventListener('pointerdown',e=>{
+ if(!spaceHeld||mode||fullMonth||pan||e.button!==0)return
+ e.preventDefault();e.stopImmediatePropagation()
+ clearTimeout(clickTimer)
+ pan={id:e.pointerId,x:e.clientX,scroll:view.scrollLeft,offset:0}
+ view.setPointerCapture(e.pointerId)
+ document.body.classList.add('panning')
+ render()
+ pan.width=view.querySelector('th[data-date]').getBoundingClientRect().width
+ view.scrollLeft=15*pan.width+pan.scroll
+},true)
+window.addEventListener('pointermove',e=>{
+ if(!pan||e.pointerId!==pan.id)return
+ e.stopImmediatePropagation()
+ const w=pan.width
+ pan.offset=Math.max(-15,Math.min(15,(pan.x-e.clientX)/w))
+ view.scrollLeft=(15+pan.offset)*w+pan.scroll
+ rangeHeading(add(focusDay,Math.round(pan.offset)-7))
+},true)
+function finishPan(cancel){
+ if(!pan)return
+ const g=pan;pan=null
+ document.body.classList.remove('panning')
+ if(view.hasPointerCapture(g.id))view.releasePointerCapture(g.id)
+ if(!cancel)focusDay=add(focusDay,Math.round(g.offset))
+ render();view.scrollLeft=g.scroll
+}
+window.addEventListener('pointerup',e=>{
+ if(pan&&pan.id===e.pointerId){e.stopImmediatePropagation();finishPan(false)}
+},true)
+$('view').addEventListener('lostpointercapture',e=>{if(pan?.id===e.pointerId)finishPan(true)})
+window.addEventListener('blur',()=>{finishPan(true);releaseSpace()})
+function switchView(i){releaseSpace();mode=i;view.scrollTop=view.scrollLeft=0;render();reveal()}
+function dayAgenda(tasks,q){
+ const d=key(focusDay),items=tasks.filter(t=>covers(t,d))
+ const quickList=quickItemsForDay(d,q)
+ $('heading').textContent=(focusDay.getMonth()+1)+'月'+focusDay.getDate()+'日 周'+week[(focusDay.getDay()+6)%7]
+ $('hint').textContent=''
+ const owner=p=>`<button class="owner" data-project-id="${p.id}" style="--c:${p.color}" onclick="details('${p.id}')">${esc(p.name)}</button>`
+ const milestones=db.p.filter(p=>(p.start===d||p.due===d)&&p.name.toLowerCase().includes(q))
+ const start=t=>t.day<d?'00:00':t.time||'00:00'
+ function section(label,list){
+  if(!list.length)return ''
+  return `<h2>${label} · ${list.length}</h2>`+list.map(t=>{
+   const p=getP(t.p),done=t.status===2,end=spanEnd(t)>d?'24:00':t.until
+   const range=t.time||t.until?start(t)+(end?' – '+end:''):'全天'
+   return `<article data-id="${t.id}" style="--c:${p.color}"><time>${esc(range)}</time>
+    <button class="check" aria-label="完成 ${esc(t.title)}" aria-pressed="${done}" onclick="toggleTask('${t.id}')">${done?'✓':''}</button>
+    <button class="subject" onclick="edit('${t.id}')">${esc(t.title)}</button>${stateBadge(t)}${owner(p)}</article>`
+  }).join('')
+ }
+ const quickRows=quickList.map(item=>`<article class="quickAgendaItem" data-quick-id="${item.id}" style="--c:#0ea5a4"><time>≤10分钟</time>
+  <button class="check" aria-label="完成 ${esc(item.title)}" aria-pressed="${item.done}" onclick="toggleQuickTask('${item.id}')">${item.done?'✓':''}</button>
+  <button class="subject" onclick="openQuickModal('${item.id}',this)">${esc(item.title)}</button><span class="quickBadge">快速任务</span></article>`).join('')
+ const quickSection=`<h2>⚡ 快速任务 · ${quickList.length}</h2>
+  <form class="quickAddInline" onsubmit="event.preventDefault();const inp=this.querySelector('input');if(addQuickTask(inp.value,'${d}'))inp.value=''">
+   <input type="text" autocomplete="off" placeholder="快速记一条 10 分钟内小事（如：名片设计），回车添加" aria-label="添加快速任务">
+   <button type="submit">添加</button>
+  </form>${quickRows}`
+ const rows=milestones.map(p=>`<article><time>${p.start===p.due?'开始并截止':p.start===d?'项目开始':'项目截止'}</time>${owner(p)}</article>`).join('')
+ view.innerHTML='<section class="agenda">'+(rows?'<h2>项目节点</h2>'+rows:'')+
+  quickSection+
+  section('全天',items.filter(t=>!t.time&&!t.until))+
+  section('定时任务',items.filter(t=>t.time||t.until).sort((a,b)=>start(a).localeCompare(start(b))))+
+  (items.length||quickList.length?'':`<p>${q?'当天没有匹配的任务':'当天暂无项目任务'}</p>`)+'</section>'
+}
+function render(){
+ syncRanges()
+if(projectMenu.matches(':popover-open'))projectMenu.hidePopover()
+$('clearAll').disabled=!db.p.length&&!(db.q||[]).length
+if(panel.open)refreshPanel()
+hideTaskHover()
+document.body.dataset.view=mode
+document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',String(mode===i)))
+let y=focusDay.getFullYear(),m=focusDay.getMonth(),days=Array.from({length:new Date(y,m+1,0).getDate()},(_,i)=>new Date(y,m,i+1,12))
+
+
+
+$('heading').innerHTML=y+'年 <span>'+(m+1)+'月</span>'
+
+let q=$('search').value.trim().toLowerCase(),tasks=db.t.filter(t=>[t.title,t.note,getP(t.p).name].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.day+(a.time||'')).localeCompare(b.day+(b.time||'')))
+document.querySelector('.todayBtn').setAttribute('aria-pressed',String(mode===3&&key(focusDay)===key(now())))
+if(mode===3)dayAgenda(tasks,q)
+else if(mode)calendar(days,tasks,q)
+else{
+ if(!fullMonth){
+  days=Array.from({length:pan?45:15},(_,i)=>add(focusDay,i-(pan?22:7)))
+  rangeHeading(add(focusDay,-7))
+ }
+ timeline(days,tasks,q,key(now()))
+}
+$('scaleBtn').hidden=!!mode
+$('scaleBtn').textContent=fullMonth?'15 天':'整月'
+
+
+}
+
+$('search').oninput=render
+function show(title,body,submit,remove){
+$('modal').className=''
+$('modal').removeAttribute('style')
+let f=$('form');f.innerHTML='<div class="row"><strong>'+title+'</strong><button type="button" onclick="$(\'modal\').close()">✕</button></div>'+body+'<div class="row">'+(remove?'<button type="button" id="del" class="danger">删除</button>':'<span></span>')+'<button class="primary">保存</button></div>'
+f.insertAdjacentHTML('beforeend','<div role="alert" id="err"></div>')
+f.onsubmit=e=>{e.preventDefault();let data=Object.fromEntries(new FormData(f));if(!check(data))return;if(submit(data)!==false){$('modal').close();save()}}
+if(remove)$('del').onclick=async()=>{if(await remove()){$('modal').close();save()}}
+$('modal').showModal()}
+function edit(id,day,status=0,pid,anchor){
+if(!id)return quick(pid,day,anchor)
+let t=getT(id)
+show('编辑子任务',`<label>子任务名称<input name="title" autofocus required value="${esc(t.title)}" placeholder="子任务名称"></label>${rangeFields(t)}${choices('status','状态',states.map((v,i)=>[i,v]),t.status)}<label>备注<textarea name="note" rows="3">${esc(t.note)}</textarea></label>`,v=>{
+ applyStatus(t,+v.status)
+ Object.assign(t,v,{status:+v.status,demo:false})
+ if(!panel.open&&(mode||!view.querySelector('th[data-date="'+v.day+'"]')))focusDay=date(v.day)
+ $('search').value=''
+ if(!panel.open)requestAnimationFrame(()=>reveal(t.id))
+},()=>removeTask(t))
+$('form').firstElementChild.classList.add('dragTitle')
+const copy=document.createElement('button')
+copy.type='button'
+copy.textContent='保存为副本'
+copy.onclick=()=>{
+ const data=Object.fromEntries(new FormData($('form')))
+ if(!check(data))return
+ $('modal').close()
+ copyTask(t,data)
+}
+$('del').after(copy)
+}
+function copyTask(t,values={}){
+ const copy={...t,...values,id:uid(),p:t.p,status:+(values.status??t.status),demo:false}
+ copy.title=copy.title.trim()+'（副本）'
+ db.t.push(copy)
+ expanded.add(t.p)
+ $('search').value=''
+ if(!panel.open)focusDay=date(copy.day)
+ save()
+ if(!panel.open)requestAnimationFrame(()=>reveal(copy.id))
+}
+function stateBadge(t){
+ return `<span class="state" data-status="${t.status}">${states[t.status]}</span>`
+}
+async function removeTask(t){
+ if(!await notice(`删除「${getP(t.p).name}」中的子任务「${t.title}」？刷新前可撤销。`,true))return false
+ db.t=db.t.filter(x=>x!==t)
+ return true
+}
+function project(id){let p=getP(id)||{id:uid(),autoDates:true,start:"",due:"",name:'',color:['#ba6041','#906287','#ac822c','#498274','#6571a8'][db.p.length%5]}
+show(id?'编辑项目':'新建项目',`<label>项目名称<input name="name" autofocus required pattern=".*\\S.*" value="${esc(p.name)}"></label><small>${p.start&&p.due?esc(p.start)+" 至 "+esc(p.due)+" · ":""}日期随子任务自动更新</small>${palette(p.color)}${projectNote(p.description)}`,v=>{Object.assign(p,v);if(!id){db.p.push(p);$('search').value='';mode=0;requestAnimationFrame(()=>{reveal();view.querySelector('.addProjectRow')?.scrollIntoView({block:'nearest',inline:'nearest'})})}},id&&(()=>removeProjects(id,true)))}
+async function removeProjects(id,fromEditor=false){
+ const all=id===undefined,p=all?null:getP(id)
+ if((!db.p.length&&!(db.q||[]).length)||(!all&&!p))return false
+ const count=all?db.t.length:db.t.filter(t=>t.p===id).length
+ const qCount=all?(db.q||[]).length:0
+ const msg=all?`清空当前全部 ${db.p.length} 个项目（含已完成）、${count} 个子任务${qCount?'和 '+qCount+' 条快速任务':''}？刷新前可撤销，建议先导出副本。`:`删除项目「${p.name}」和其中的 ${count} 个子任务？刷新前可撤销。`
+ if(!await notice(msg,true))return false
+ db.p=all?[]:db.p.filter(x=>x.id!==id)
+ db.t=all?[]:db.t.filter(t=>t.p!==id)
+ if(all)db.q=[]
+ if(all){expanded.clear();$('search').value=''}else expanded.delete(id)
+ if(!db.p.length&&!(db.q||[]).length){mode=0;view.scrollTop=view.scrollLeft=0;$('search').value=''}
+ if(!fromEditor)save()
+ return true
+}
+let view=$('view')
+const projectMenu=$('projectMenu')
+document.addEventListener('contextmenu',e=>{
+ const host=e.target.closest('#view,#projectPanel')
+ if(!host||e.target.closest('.addButton,#projectMenu'))return
+ const qEl=e.target.closest('[data-quick-id]')
+ if(qEl){
+  const qItem=getQ(qEl.dataset.quickId)
+  if(!qItem)return
+  e.preventDefault();hideTaskHover();clearTimeout(clickTimer)
+  const actions=[
+   [qItem.done?'标为未完成':'标为已完成',()=>toggleQuickTask(qItem.id)],
+   ['编辑快速任务',()=>openQuickModal(qItem.id,qEl)],
+   ['删除快速任务',()=>removeQuickTask(qItem.id)]
+  ]
+  if(projectMenu.matches(':popover-open'))projectMenu.hidePopover()
+  const parent=panel.open?panel:document.body
+  if(projectMenu.parentNode!==parent)parent.append(projectMenu)
+  projectMenu.replaceChildren()
+  projectMenu.setAttribute('aria-label',qItem.title)
+  for(const [label,action] of actions){
+   if(label.startsWith('删除'))projectMenu.append(document.createElement('hr'))
+   const button=document.createElement('button')
+   button.textContent=label
+   button.onclick=()=>{projectMenu.hidePopover();action()}
+   projectMenu.append(button)
+  }
+  projectMenu.showPopover()
+  projectMenu.style.left=Math.max(4,Math.min(e.clientX,innerWidth-projectMenu.offsetWidth-6))+'px'
+  projectMenu.style.top=Math.max(4,Math.min(e.clientY,innerHeight-projectMenu.offsetHeight-6))+'px'
+  return
+ }
+ const el=e.target.closest('[data-project-drag],[data-project-id],[data-summary],[data-id],[data-task-id]')
+ if(!el)return
+ const data=el.dataset
+ const task=getT(data.taskId||data.id)
+ const id=task?.p||data.projectDrag||data.projectId||data.summary?.split('|')[0]
+ const p=getP(id)
+ if(!p)return
+ e.preventDefault()
+ hideTaskHover()
+ clearTimeout(clickTimer)
+ const day=el.closest('[data-day]')?.dataset.day||key(focusDay)
+ const actions=task?[
+  ['编辑子任务',()=>edit(task.id)],
+  ['复制子任务',()=>copyTask(task)],
+  ...states.map((label,index)=>[label,()=>{applyStatus(task,index);save()},task.status===index]),
+  ...(!panel.open?[['查看所属项目',()=>details(id,task.day)]]:[]),
+  ['删除子任务',async()=>{if(await removeTask(task))save()}]
+ ]:[
+  ['查看项目详情',()=>details(id,day)],
+  ['添加子任务',()=>quick(id,day,el)],
+  ['编辑项目',()=>project(id)],
+  [p.completedAt?'恢复到排期':'完成项目',()=>setCompleted(id,!p.completedAt)],
+  ['删除项目',()=>removeProjects(id)]
+ ]
+ if(projectMenu.matches(':popover-open'))projectMenu.hidePopover()
+ const parent=panel.open?panel:document.body
+ if(projectMenu.parentNode!==parent)parent.append(projectMenu)
+ projectMenu.replaceChildren()
+ projectMenu.setAttribute('aria-label',task?.title||p.name)
+ for(const [label,action,selected] of actions){
+  if(label.startsWith('删除')||label===states[0])projectMenu.append(document.createElement('hr'))
+  const button=document.createElement('button')
+  button.textContent=label
+  if(selected!==undefined)button.dataset.status=states.indexOf(label)
+  if(selected!==undefined)button.setAttribute("aria-pressed",String(selected))
+  button.onclick=()=>{projectMenu.hidePopover();action()}
+  projectMenu.append(button)
+ }
+ projectMenu.showPopover()
+ projectMenu.style.left=Math.max(4,Math.min(e.clientX,innerWidth-projectMenu.offsetWidth-6))+'px'
+ projectMenu.style.top=Math.max(4,Math.min(e.clientY,innerHeight-projectMenu.offsetHeight-6))+'px'
+})
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='项目排期-'+key(now())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('file').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!valid(x))throw Error();if(await notice('用备份替换当前全部项目和任务？',true)){db=normalizeColors(x);$('search').value='';save()}}catch{notice('无法读取该备份')}finally{e.target.value=''}}
+const expanded=new Set(),summaryTasks=new Map()
+function toggleGroup(pid){
+ if(expanded.has(pid))expanded.delete(pid);else expanded.add(pid)
+ render()
+}
+function projectRuns(tasks,first,last,scheduled){
+ const entries=[]
+ for(const p of scheduled){
+  if(p.start<=last&&p.due>=first){
+   entries.push({day:p.start<first?first:p.start,end:p.due>last?last:p.due,p:p.id,summary:true,children:[]})
+  }
+ }
+ for(const p of db.p){
+  const list=tasks.filter(t=>t.p===p.id&&t.day<=last&&visibleEnd(t)>=first)
+  let run
+  for(const t of list){
+   const day=t.day<first?first:t.day,end=visibleEnd(t)>last?last:visibleEnd(t)
+   if(!run||day>shiftDay(run.end,1)){
+    run={day,end,p:p.id,summary:true,children:[]}
+    entries.push(run)
+    summaryTasks.set(p.id+'|'+day,run.children)
+   }
+   if(end>run.end)run.end=end
+   run.children.push(t)
+  }
+ }
+ return entries.sort((a,b)=>a.day.localeCompare(b.day)).flatMap(run=>expanded.has(run.p)?[run,...run.children]:[run])
+}
+function barStyle(t,day,bar){
+ const items=t.summary&&t.children.length?t.children:[t]
+ let left=1,right=1
+ for(const task of items){
+  const end=visibleEnd(task)
+  const [startInset,endInset]=fractions(task,task.day===day,end===bar.end)
+  if(task.day<=day)left=Math.min(left,startInset)
+  if(end>=bar.end)right=Math.min(right,endInset)
+ }
+ const size=Math.max(0,bar.span-left-right)
+ return `--c:${getP(t.p).color};--lane:${bar.lane};--span:${bar.span};--offset:${left};--length:${size}`
+}
+function summaryButton(t,day,bar){
+ let p=getP(t.p),open=expanded.has(p.id)
+ return `<div class="chip groupBar" onclick="event.stopPropagation()" style="${barStyle(t,day,bar)}" data-summary="${p.id}|${day}">${t.children.length?`<button class="foldProject" aria-expanded="${open}" aria-label="${open?'收起':'展开'}${esc(p.name)}的子任务" onclick="event.stopPropagation();toggleGroup('${p.id}')">${open?'▾':'▸'}</button>`:'<span style="width:4px"></span>'}<button class="groupName" onclick="details('${p.id}','${day}')">${esc(p.name)}</button>${addButton(p.id,day)}</div>`
+}
+function taskBars(tasks,firstDay,lastDay,byProject=false,scheduled=[]){
+if(!byProject)tasks=projectRuns(tasks,firstDay,lastDay,scheduled)
+let parentLane=-1
+// Reserve one track for the whole visible interval, including both endpoints.
+let groups=new Map(),tracks=new Map()
+for(const t of tasks){
+ if(t.day>lastDay||visibleEnd(t)<firstDay)continue
+ const start=t.day<firstDay?firstDay:t.day,end=visibleEnd(t)>lastDay?lastDay:visibleEnd(t)
+ const group=byProject?t.p:""
+ if(!tracks.has(group))tracks.set(group,[])
+ const ends=tracks.get(group)
+ let lane=ends.findIndex((d,i)=>d<start&&(byProject||t.summary||i>parentLane))
+ if(lane<0)lane=ends.length
+ if(t.summary)parentLane=lane
+ ends[lane]=end
+ const k=group+'|'+start
+ if(!groups.has(k))groups.set(k,[])
+ groups.get(k).push({t,lane,span:distance(start,end)+1,end})
+}
+return (day,group='')=>{
+ const lanes=tracks.get(group)?.length||0
+ const items=groups.get(group+'|'+day)||[]
+ return `<div class="slots" style="--lanes:${lanes}">${items.map(bar=>bar.t.summary?summaryButton(bar.t,day,bar):chip(bar.t,day,bar)).join('')}</div>`
+}
+}
+function calendar(days,tasks,q){
+summaryTasks.clear()
+const weekly=mode===2,base=weekly?focusDay:days[0],offset=(base.getDay()+6)%7,start=add(base,-offset),end=add(start,6)
+const rows=weekly?1:Math.ceil((days.length+offset)/7),today=key(now()),fmt=d=>(d.getMonth()+1)+'月'+d.getDate()+'日'
+if(weekly)$('heading').textContent=fmt(start)+' – '+fmt(end)
+const scheduled=db.p.filter(p=>p.start&&p.due&&p.start<=p.due&&p.name.toLowerCase().includes(q)&&!db.t.some(t=>t.p===p.id))
+const weeks=Array.from({length:rows},(_,i)=>taskBars(tasks,key(add(start,i*7)),key(add(start,i*7+6)),false,scheduled))
+let count=0
+view.innerHTML=`<div class="calendar ${weekly?'weekly':''}" style="--rows:${rows}">${week.map(w=>'<div class="dow">周'+w+'</div>').join('')}${Array.from({length:rows*7},(_,i)=>{
+let d=add(start,i),day=key(d),list=tasks.filter(t=>covers(t,day))
+let starts=db.p.filter(p=>p.start===day&&!scheduled.includes(p)&&!list.some(t=>t.p===p.id)&&p.name.toLowerCase().includes(q))
+let qList=quickItemsForDay(day,q)
+count+=list.length+starts.length+qList.length+scheduled.filter(p=>p.start<=day&&day<=p.due).length
+return `<div class="cell ${!weekly&&d.getMonth()!==base.getMonth()?'outside':''}" data-day="${day}" onclick="createAt('${day}',this)"><button class="date ${day===today?'today':''}" aria-label="${day} 新建项目或快速任务">${weekly?'<span class=mobileDay>周'+week[i]+' </span>':''}${d.getDate()}</button>${weeks[Math.floor(i/7)](day)}${starts.map(p=>`<div class="startRow"><button class="projectStart" data-project-id="${p.id}" style="--c:${p.color}" aria-label="项目开始 ${esc(p.name)}" onclick="event.stopPropagation();details('${p.id}','${day}')"> ${esc(p.name)}</button>${addButton(p.id,day)}</div>`).join('')}${qList.length?'<div class="quickCalList">'+qList.map(quickItemHtml).join('')+'</div>':''}</div>`
+}).join('')}</div>`
+$('hint').textContent=q&&!count?'当前日期范围没有匹配的任务':''
+}
+function fitColumns(){
+let table=view.querySelector('.sheet');if(!table)return
+let left=table.querySelector('th.pin').offsetWidth,room=view.clientWidth-left
+let n=table.querySelectorAll('th[data-date]').length
+if(room>0&&view.clientWidth>=850){table.style.width=(left+n*room/(fullMonth?n:15))+'px';return}
+if(room>0)table.style.width=(left+n*room/Math.min(n,Math.max(1,Math.floor(room/61))))+'px'
+}
+window.addEventListener('resize',()=>{if(!mode)reveal()})
+function reveal(id){
+if(mode){if(id)view.querySelector('[data-id="'+id+'"]')?.scrollIntoView({block:'nearest'});return}
+
+let el=id?view.querySelector('[data-id="'+id+'"]'):view.querySelector('th[data-date="'+key(focusDay)+'"]')
+if(!el)return
+fitColumns();let left=view.querySelector('.pin').offsetWidth
+let width=view.querySelector('th[data-date]').getBoundingClientRect().width
+let index=(el.closest('td,th').cellIndex-1)
+view.scrollLeft=Math.max(0,index-Math.floor((view.clientWidth-left)/width/2))*width
+if(id)el.scrollIntoView({block:'nearest',inline:'nearest'})
+}
+let selectedProject=null,panelDay,archiveOpen=true,archiveProjectsOpen=true,archiveQuickOpen=true,projectDrag=null
+const panel=$('projectPanel')
+function openQuickPanel(day=key(focusDay)){
+ selectedProject='__quick__';panelDay=day
+ refreshPanel()
+ if(!panel.open)panel.showModal()
+ panel.scrollTop=0
+}
+function details(id,day=key(focusDay)){
+ selectedProject=id;panelDay=day
+ refreshPanel()
+ if(!panel.open)panel.showModal()
+ panel.scrollTop=0
+}
+panel.addEventListener('click',e=>{if(e.target===panel&&e.clientX<panel.getBoundingClientRect().left)panel.close()})
+function refreshPanel(){
+ if(selectedProject==='__quick__'){
+  const all=(db.q||[]).slice().sort((a,b)=>a.done!==b.done?(a.done?1:-1):(a.day.localeCompare(b.day)))
+  const todo=all.filter(x=>!x.done),done=all.filter(x=>x.done).sort((a,b)=>(b.completedAt||0)-(a.completedAt||0))
+  const pos=panel.scrollTop
+  panel.style.setProperty('--accent','#0ea5a4')
+  panel.innerHTML=`<div class="row panelHead"><span class="context">⚡ 快速任务清单</span><button aria-label="关闭快速任务清单" onclick="panel.close()">✕</button></div>
+  <h2>快速任务</h2>
+  <div class="dates">10 分钟以内即可完成的小事 · 无需时间段与所属项目</div>
+  <form class="quickAddInline" onsubmit="event.preventDefault();const inp=this.querySelector('input[type=text]');const d=this.querySelector('input[type=date]').value||'${panelDay}';if(addQuickTask(inp.value,d)){inp.value='';inp.focus()}">
+   <input type="text" autocomplete="off" placeholder="输入小事（如：名片设计），回车添加" aria-label="快速任务名称">
+   <input type="date" value="${esc(panelDay)}" aria-label="日期" style="width:126px;padding:5px 6px;font-size:12px;background:white;border:1px solid #cde5e5;border-radius:7px">
+   <button type="submit">添加</button>
+  </form>
+  <div class="row" style="margin-top:16px"><b>待完成　<small>${todo.length} 项</small></b></div>
+  <div class="panelList">${todo.map(item=>`<div class="subRow" data-quick-id="${item.id}">
+   <button class="taskCheck" role="checkbox" aria-checked="false" aria-label="${esc(item.title)}" onclick="toggleQuickTask('${item.id}')"></button>
+   <button class="subName" onclick="openQuickModal('${item.id}',this)"><span>${esc(item.title)}</span><small>${esc(item.day)}</small>${item.note?'<small class="subNote">'+esc(item.note)+'</small>':''}</button>
+   <button class="editSub" onclick="removeQuickTask('${item.id}')">删除</button></div>`).join('')||'<p class="empty">暂无待办快速任务</p>'}</div>
+  <div class="row" style="margin-top:20px"><b>已完成　<small>${done.length} 项</small></b></div>
+  <div class="panelList">${done.map(item=>`<div class="subRow" data-quick-id="${item.id}">
+   <button class="taskCheck" role="checkbox" aria-checked="true" aria-label="${esc(item.title)}" onclick="toggleQuickTask('${item.id}')">✓</button>
+   <button class="subName" onclick="openQuickModal('${item.id}',this)"><span>${esc(item.title)}</span>${item.note?'<small class="subNote">'+esc(item.note)+'</small>':''}</button>
+   <button class="editSub" onclick="removeQuickTask('${item.id}')">删除</button></div>`).join('')||'<p class="empty">还没有已完成的快速任务</p>'}</div>`
+  panel.scrollTop=pos
+  return
+ }
+ const p=getP(selectedProject)
+ if(!p){panel.close();return}
+ const list=db.t.filter(t=>t.p===p.id).sort((a,b)=>(a.day+(a.time||'')).localeCompare(b.day+(b.time||'')))
+ const done=list.filter(t=>t.status===2).length
+ const pos=panel.scrollTop
+ panel.style.setProperty('--accent',p.color)
+ panel.innerHTML=`<div class="row panelHead"><span class="context">${p.completedAt?'已完成':'项目详情'}</span><button aria-label="关闭项目详情" onclick="panel.close()">✕</button></div>
+ <h2>${esc(p.name)}</h2>
+ <div class="dates">${p.start?esc(p.start)+' 开始':'未设置开始日期'}　${p.due?esc(p.due)+' 截止':'未设置截止日期'}</div>
+ ${p.description?'<p class="memo">'+esc(p.description)+'</p>':''}
+ <div class="row panelActions"><button class="editP" onclick="project(selectedProject)">编辑项目</button><button id="finishProject" class="primary" onclick="setCompleted(selectedProject,${!p.completedAt})">${p.completedAt?'恢复到排期':'完成项目'}</button><button class="removeProject" onclick="removeProjects(selectedProject)">删除项目</button></div>
+ <div class="row"><b>子任务　<small>${done} / ${list.length} 完成</small></b><button class="addSub" onclick="quick(selectedProject,panelDay,this)">＋ 添加子任务</button></div>
+ <div class="panelList">${list.map(t=>`<div class="subRow" data-task-id="${t.id}">
+ <button class="taskCheck" role="checkbox" aria-checked="${t.status===2}" aria-label="${esc(t.title)}" onclick="toggleTask('${t.id}')">${t.status===2?'✓':''}</button>
+ <button class="subName" onclick="edit('${t.id}')"><span>${esc(t.title)}</span><small>${stateBadge(t)}${esc(schedule(t))}</small>${t.note?'<small class="subNote">'+esc(t.note)+'</small>':''}</button>
+ <button class="editSub" onclick="edit('${t.id}')">编辑</button></div>`).join('')||'<p class="empty">还没有子任务</p>'}</div>`
+ panel.scrollTop=pos
+}
+function applyStatus(t,status){
+ if(t.status===status)return
+ if(status===2)t.beforeDone=t.status
+ t.status=status
+ t.demo=false
+}
+function toggleTask(id){
+ const t=getT(id)
+ applyStatus(t,t.status===2?(t.beforeDone===1?1:0):2)
+ save()
+}
+function setCompleted(id,done){
+ const p=getP(id)
+ if(done){p.completedAt=Date.now();archiveOpen=true}
+ else{delete p.completedAt}
+ save()
+}
+function completedList(q){
+ const list=db.p.filter(p=>p.completedAt&&(!q||p.name.toLowerCase().includes(q)||db.t.some(t=>t.p===p.id&&(t.title+' '+t.note).toLowerCase().includes(q)))).sort((a,b)=>b.completedAt-a.completedAt)
+ const qDone=(db.q||[]).filter(item=>item.done&&(!q||(item.title+' '+(item.note||'')).toLowerCase().includes(q))).sort((a,b)=>(b.completedAt||0)-(a.completedAt||0))
+ const total=list.length+qDone.length
+ return `<section id="archive" aria-label="已完成归档">
+ <button id="archiveTitle" aria-expanded="${archiveOpen}" onclick="archiveOpen=!archiveOpen;render()"><span>${archiveOpen?'▾':'▸'}　已完成　<small>${total}</small></span><small>拖动项目到这里完成</small></button>
+ ${archiveOpen?`<div class="archiveChildren">
+ <div class="archiveGroup">
+  <button class="archiveSubTitle" aria-expanded="${archiveProjectsOpen}" onclick="archiveProjectsOpen=!archiveProjectsOpen;render()"><span>${archiveProjectsOpen?'▾':'▸'}　项目归档　<small>${list.length}</small></span></button>
+  ${archiveProjectsOpen?(list.map(p=>{
+   let tasks=db.t.filter(t=>t.p===p.id)
+   return `<div class="archivedRow" style="--accent:${p.color}"><button class="archivedName" data-project-id="${p.id}" onclick="details('${p.id}')"><b class="context">${esc(p.name)}</b><small>${tasks.filter(t=>t.status===2).length}/${tasks.length} 子任务完成　·　${key(new Date(p.completedAt))} 完成</small></button><button class="restore" onclick="setCompleted('${p.id}',false)">恢复</button></div>`
+  }).join('')||'<div class="archiveEmpty">暂无已完成项目</div>'):''}
+ </div>
+ <div class="archiveGroup">
+  <button class="archiveSubTitle" aria-expanded="${archiveQuickOpen}" onclick="archiveQuickOpen=!archiveQuickOpen;render()"><span>${archiveQuickOpen?'▾':'▸'}　⚡ 快速任务　<small>${qDone.length}</small></span><small>点击条目查看详情</small></button>
+  ${archiveQuickOpen?(qDone.map(item=>`<div class="archivedQuickRow" data-quick-id="${item.id}"><span class="archivedQuickMark">✓</span><button class="archivedQuickInfo" onclick="openQuickModal('${item.id}',this)"><b>${esc(item.title)}</b>${item.note?'<span class="noteHint">📝</span>':''}</button><button class="restore" onclick="toggleQuickTask('${item.id}')">恢复</button><button class="archivedQuickDel" onclick="removeQuickTask('${item.id}')">删除</button></div>`).join('')||'<div class="archiveEmpty">暂无已完成的快速任务</div>'):''}
+ </div></div>`:''}</section>`
+}
+function projectTarget(e,g){
+ const cell=hitDay(e)
+ return cell?.dataset.pid===g.id?cell:null
+}
+function endProjectDrag(){
+ projectDrag?.cell?.classList.remove('marked')
+ projectDrag=null
+ $('archive')?.classList.remove('ready','over')
+ document.body.classList.remove('projectMoving')
+ $('projectGhost').hidden=true
+}
+$('view').addEventListener('pointerdown',e=>{
+ const el=e.target.closest('[data-project-drag]')
+ if(!el||e.button!==0||e.pointerType==='touch')return
+ projectDrag={id:el.dataset.projectDrag,x:e.clientX,y:e.clientY}
+})
+document.addEventListener('pointermove',e=>{
+ const g=projectDrag,zone=$('archive')
+ if(!g||!zone||!(e.buttons&1))return
+ if(!g.moving&&Math.hypot(g.x-e.clientX,g.y-e.clientY)<6)return
+ g.moving=true
+ document.body.classList.add('projectMoving')
+ const ghost=$('projectGhost')
+ g.cell?.classList.remove('marked')
+ g.cell=projectTarget(e,g)
+ g.cell?.classList.add('marked')
+ ghost.hidden=false;ghost.textContent=getP(g.id).name+(g.cell?' ＋ '+g.cell.dataset.day:'')
+ ghost.style.left=Math.min(e.clientX+12,innerWidth-ghost.offsetWidth-6)+'px'
+ ghost.style.top=Math.max(4,e.clientY-42)+'px'
+ zone.classList.add('ready')
+ g.over=zone.contains(document.elementFromPoint(e.clientX,e.clientY))
+ zone.classList.toggle('over',g.over)
+})
+document.addEventListener('pointerup',e=>{
+ const g=projectDrag
+ if(!g)return
+ const dropped=g.moving&&$('archive')?.contains(document.elementFromPoint(e.clientX,e.clientY))
+ endProjectDrag()
+ if(!g.moving)return
+ suppress=true;setTimeout(()=>suppress=false,100)
+ if(dropped)setCompleted(g.id,true)
+ else{
+  const cell=projectTarget(e,g)
+  if(cell){sameTask(getP(g.id),cell.dataset.day);save()}
+ }
+})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&projectDrag){suppress=true;endProjectDrag()}})
+window.addEventListener('blur',endProjectDrag)
+document.addEventListener('pointercancel',endProjectDrag)
+function addButton(pid,day){
+const task=pid!==undefined
+return `<button type="button" class="addButton" aria-label="${task?'添加子任务':'新增项目'}" onclick="event.stopPropagation();${day?"quick('"+pid+"','"+day+"',this)":task?"edit(null,null,0,'"+pid+"',this)":"project()"}"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 8h12M8 2v12"/></svg></button>`
+}
+function timeline(days,tasks,q,today){
+let x=view.scrollLeft,y=view.scrollTop,month=key(days[0]).slice(0,7)
+const firstDay=key(days[0]),lastDay=key(days[days.length-1])
+const bars=taskBars(tasks,firstDay,lastDay,true)
+let ps=db.p.filter(p=>!p.completedAt&&(!q||p.name.toLowerCase().includes(q)||tasks.some(t=>t.p===p.id&&t.day<=lastDay&&spanEnd(t)>=firstDay)))
+let cls=d=>key(d)===today?'current':(d.getDay()===0||d.getDay()===6?'weekend':'')
+const qAll=db.q||[],qTodoCount=qAll.filter(x=>!x.done).length,qDoneCount=qAll.length-qTodoCount
+const quickRowHtml=`<tr class="quickRow"><td class="pin"><div class="row"><button class="plaque" aria-label="查看快速任务清单" onclick="openQuickPanel()"><b>⚡ 快速任务</b><small>${qTodoCount} 待办 · ${qDoneCount} 完成</small><small>10 分钟内清单 · 按 Q 速记</small></button><div class="tools"><button type="button" class="addButton" aria-label="添加快速任务" onclick="event.stopPropagation();openQuickModal('${today}',this)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 8h12M8 2v12"/></svg></button></div></div></td>${days.map(d=>{
+let day=key(d),items=quickItemsForDay(day,q)
+return `<td class="${cls(d)}" data-day="${day}" aria-label="快速任务 · ${day} 添加" onclick="openQuickModal('${day}',this)">${items.length?'<div class="quickCellList">'+items.map(quickItemHtml).join('')+'</div>':''}</td>`
+}).join('')}</tr>`
+view.innerHTML=`<table class="sheet" style="--n:${days.length}"><thead><tr><th class="pin">项目 <small style="display:inline">${ps.length}</small></th>${days.map(d=>`<th data-date="${key(d)}" class="${cls(d)}">${d.getDate()}<small>${key(d)===today?'今天':'周'+week[(d.getDay()+6)%7]}</small></th>`).join('')}</tr></thead><tbody>${quickRowHtml}${ps.map(p=>{
+let all=db.t.filter(t=>t.p===p.id),n=all.filter(t=>t.status===2).length
+return `<tr style="--c:${p.color}"><td class="pin"><div class="row"><button class="plaque" aria-description="拖到本行日期，添加同名子任务" data-project-drag="${p.id}" aria-label="查看${esc(p.name)}详情" onclick="details('${p.id}')"><b>${esc(p.name)}</b><small>${n}/${all.length} 完成</small>${p.start&&p.due?'<small class="projectPeriod"><span>'+esc(p.start.slice(5).replace('-','/'))+' 开始</span> <span>'+esc(String(p.due).slice(5).replace('-','/'))+' 截止</span></small>':''}</button><div class="tools">${addButton(p.id)}</div></div></td>${days.map(d=>{
+let day=key(d)
+return `<td class="${cls(d)}" data-day="${day}" data-pid="${p.id}" aria-label="${esc(p.name)} · ${day} 添加子任务" onclick="edit(null,'${day}',0,'${p.id}',this)">${bars(day,p.id)}</td>`
+}).join('')}</tr>`}).join('')}
+</tbody></table><div class="addProjectRow">${addButton()}</div>${completedList(q)}`
+fitColumns();view.scrollLeft=x;view.scrollTop=y
+$('hint').textContent=ps.length||db.p.some(p=>p.completedAt)?'':q?'本月没有匹配的任务':'暂无进行中的项目'
+}
+function notice(message,ask=false){
+let box=$('notice');box.querySelector('p').textContent=message;$('cancelNotice').hidden=!ask
+return new Promise(resolve=>{box.returnValue='';box.onclose=()=>resolve(box.returnValue==='ok')
+$('okNotice').onclick=()=>box.close('ok');$('cancelNotice').onclick=()=>box.close();box.showModal()})
+}
+function check(v){
+let fail=msg=>{$('err').textContent=msg;return false}
+if(!(v.title??v.name??'').trim())return fail('请输入名称')
+for(let field of ['time','until'])if(v[field]){
+let m=v[field].trim().replace('：',':').match(/^(\d{1,2}):?(\d{2})$/)
+if(!m||+m[1]>23||+m[2]>59)return fail('请按 09:30 的格式输入时间')
+v[field]=pad(+m[1])+':'+m[2]
+}
+if(v.start&&v.due&&v.due<v.start)return fail('截止日期不能早于开始日期')
+if(v.end&&v.end<v.day)return fail('结束日期不能早于开始日期')
+if(v.until&&!v.time)return fail('请填写开始时间')
+if(v.until&&v.day===v.end&&v.until<=v.time)return fail('结束时间需晚于开始时间')
+return true
+}
+function choose(btn){
+let parent=btn.parentElement;parent.querySelector('input').value=btn.dataset.value
+parent.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b===btn))
+}
+function choices(name,title,items,value){
+return `<div><span class="pickerTitle">${title}</span><div class="options"><input type="hidden" name="${name}" value="${value}">${items.map(([id,label])=>`<button type="button" class="${value===id?'selected':''}" data-value="${id}" onclick="choose(this)">${esc(label)}</button>`).join('')}</div></div>`
+}
+function palette(color){
+let colors=[...new Set([color,'#3478ed','#31ae72','#9960dc','#f28a24','#388795','#ba6041','#6571a8','#71717a'])]
+return `<div><span class="pickerTitle">项目颜色</span><div class="swatches"><input type="hidden" name="color" value="${color}">${colors.map(c=>`<button type="button" aria-label="${c}" data-value="${c}" class="${c===color?'selected':''}" style="--swatch:${c}" onclick="choose(this)"></button>`).join('')}</div></div>`
+}
+function dateLabel(value){
+if(!value)return '设置截止日期'
+let d=date(value)
+return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日'
+}
+let ending=false
+function openDays(last=false){
+closeClock()
+let change=ending!==last;ending=last
+let p=$('picker')
+if(!change&&!p.hidden&&p.dataset.kind==='day'){p.hidden=true;place();return}
+let d=date($(ending?'lastDay':'chosenDay').value||$('chosenDay').value||key(focusDay));daysPanel(d.getFullYear(),d.getMonth())
+}
+function daysPanel(y,m){
+let first=new Date(y,m,1),p=$('picker'),offset=(first.getDay()+6)%7
+y=first.getFullYear();m=first.getMonth();p.hidden=false;p.dataset.kind='day'
+p.innerHTML=`<div class="row"><button type="button" onclick="daysPanel(${y},${m-1})">‹</button><b>${y} 年 ${m+1} 月</b><button type="button" onclick="daysPanel(${y},${m+1})">›</button></div><div class="dategrid">${week.map(w=>'<small>'+w+'</small>').join('')}${'<span></span>'.repeat(offset)}${Array.from({length:new Date(y,m+1,0).getDate()},(_,i)=>{
+let v=key(new Date(y,m,i+1));return `<button type="button" aria-label="${v}" class="${v===$(ending?'lastDay':'chosenDay').value?'selected':''}" onclick="pickDay('${v}')">${i+1}</button>`
+}).join('')}</div><button type="button" class="danger" onclick="pickDay('${key(now())}')">今天</button>`
+place()
+}
+function pickDay(v){
+let a=$('chosenDay'),b=$('lastDay')
+if(ending&&b){b.value=v;$('endBtn').textContent=dateLabel(v)}
+else{
+if(b&&a.name==='day'){b.value=shiftDay(v,Math.max(0,distance(a.value,b.value)));$('endBtn').textContent=dateLabel(b.value)}
+a.value=v;$('dayBtn').textContent=v?dateLabel(v):'设置开始日期'
+}
+$('picker').hidden=true;place()
+}
+let origin
+function place(){
+let box=$('modal');if(!box.open||!box.classList.contains('quick'))return
+let w=box.offsetWidth,h=box.offsetHeight,r=origin
+box.style.left=Math.max(8,Math.min(innerWidth-w-8,r?r.left+r.width/2-w/2:(innerWidth-w)/2))+'px'
+box.style.top=Math.max(8,Math.min(innerHeight-h-8,r?(r.bottom+8+h<innerHeight?r.bottom+8:r.top-h-8):(innerHeight-h)/2))+'px'
+}
+window.addEventListener('resize',place)
+$('modal').addEventListener('click',e=>{
+let b=$('modal'),r=b.getBoundingClientRect()
+if(e.target===b&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))b.close()
+})
+function spanEnd(t){return t.end||t.day}
+function visibleEnd(t){return t.until==='00:00'&&spanEnd(t)>t.day?shiftDay(spanEnd(t),-1):spanEnd(t)}
+function covers(t,d){return t.day<=d&&d<=visibleEnd(t)}
+function shiftDay(d,n){return key(add(date(d),n))}
+function distance(a,b){return Math.round((date(b)-date(a))/86400000)}
+function schedule(t){
+if(!mode&&!t.time&&!t.until)return t.day+' 07:00 至 '+shiftDay(spanEnd(t),1)+' 00:00'
+let a=t.day+(t.time?' '+t.time:'')
+if(!t.time)return a+(spanEnd(t)!==t.day?' 至 '+t.end:'')+' · 全天'
+return a+(spanEnd(t)!==t.day?' 至 '+t.end+(t.until?' '+t.until:''):t.until?' – '+t.until:!t.time?' · 全天':'')
+}
+function rangeFields(t){
+ const row=(label,last,day,time)=>`<div class="when"><span>${label}</span><input id="${last?'lastDay':'chosenDay'}" name="${last?'end':'day'}" type="hidden" value="${day}"><button type="button" id="${last?'endBtn':'dayBtn'}" onclick="openDays(${last})">${dateLabel(day)}</button><input type="hidden" name="${last?'until':'time'}" value="${esc(time||'')}"><button type="button" class="timeKey" aria-expanded="false" aria-controls="picker" aria-label="${label}" onclick="openClock(this)"><b>${esc(time||'设置')}</b><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button></div>`
+ return `<div class="range taskRange">${row('开始时间',false,t.day,t.time)}${row('结束时间',true,spanEnd(t),t.until)}<button type="button" class="allDay" aria-pressed="${!t.time&&!t.until}" onclick="updateAllDay(true)">全天</button><div id="picker" class="pick" hidden></div></div>`
+}
+function closeClock(){
+ const picker=$('picker')
+ if(!picker||picker.dataset.kind!=='clock'||picker.hidden)return
+ picker.hidden=true
+ $('form').querySelectorAll('.timeKey').forEach(b=>b.setAttribute('aria-expanded','false'))
+ place()
+}
+function openClock(btn){
+ const active=btn.getAttribute('aria-expanded')==='true'
+ closeClock()
+ if(active)return
+ const picker=$('picker'),field=btn.previousElementSibling
+ const initial=field.value||$('form').elements.time.value||'09:00'
+ btn.setAttribute('aria-expanded','true')
+ picker.dataset.kind='clock'
+ picker.hidden=false
+ const slots=(n,step)=>Array.from({length:n},(_,i)=>'<button type="button" aria-pressed="false">'+pad(i*step)+'</button>').join('')
+ picker.innerHTML='<div class="clockHead"><strong>'+btn.getAttribute('aria-label')+'</strong><input id="digits" autocomplete="off" inputmode="numeric" maxlength="5" aria-label="输入时分" value="'+initial+'"><button type="button">完成</button></div><small class="unit">小时</small><div class="clockSlots">'+slots(24,1)+'</div><small class="unit">分钟 · 可在上方输入任意分钟</small><div class="clockSlots">'+slots(12,5)+'</div>'
+ const input=$('digits')
+ let parts=initial.split(':')
+ function paint(){
+  picker.querySelectorAll('.clockSlots').forEach((row,i)=>Array.from(row.children).forEach(b=>{
+   b.setAttribute('aria-pressed',String(b.textContent===parts[i]))
+   b.onclick=()=>{parts[i]=b.textContent;input.value=parts.join(':');commit(i===1)}
+  }))
+ }
+ function commit(done){
+  const m=input.value.match(/^(\d{1,2})[:：]?(\d\d)$/)
+  if(!m||+m[1]>23||+m[2]>59){$('err').textContent='请输入有效时间，例如 09:35';input.focus();return}
+  $('err').textContent=''
+  parts=[pad(+m[1]),m[2]]
+  field.value=parts.join(':')
+  updateAllDay();paint()
+  if(done){closeClock();btn.focus()}
+ }
+ input.oninput=()=>{field.value=input.value;updateAllDay();if(/^([01]\d|2[0-3]):?[0-5]\d$/.test(input.value))commit(false)}
+ input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();commit(true)}}
+ picker.querySelector('.clockHead button').onclick=()=>commit(true)
+ paint();place();input.select();picker.scrollIntoView({block:'nearest'})
+}
+$('modal').addEventListener('cancel',e=>{
+ if($('picker')&&!$('picker').hidden){e.preventDefault();closeClock();$('picker').hidden=true;place()}
+})
+function updateAllDay(clear=false){
+ if(clear)closeClock()
+ for(const b of $('form').querySelectorAll('.timeKey'))b.querySelector('b').textContent=clear?'设置':b.previousElementSibling.value||'设置'
+
+ const f=$('form').elements
+ if(clear)f.time.value=f.until.value=''
+ $('form').querySelector('.allDay').setAttribute('aria-pressed',String(!f.time.value&&!f.until.value))
+}
+let movingBox
+const modalBox=$('modal')
+modalBox.addEventListener('pointerdown',e=>{
+ const head=e.target.closest('.dragTitle')
+ if(!head||e.button!==0||e.target.closest('button'))return
+ const r=modalBox.getBoundingClientRect()
+ movingBox={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top}
+ head.setPointerCapture(e.pointerId)
+})
+modalBox.addEventListener('pointermove',e=>{
+ if(!movingBox||movingBox.id!==e.pointerId)return
+ const left=Math.max(0,Math.min(innerWidth-modalBox.offsetWidth,e.clientX-movingBox.x))
+ const top=Math.max(0,Math.min(innerHeight-modalBox.offsetHeight,e.clientY-movingBox.y))
+ Object.assign(modalBox.style,{position:'fixed',margin:'0',inset:'auto',left:left+'px',top:top+'px'})
+})
+modalBox.addEventListener('lostpointercapture',()=>movingBox=null)
+modalBox.addEventListener('close',()=>{
+ movingBox=null
+ if(!modalBox.open)modalBox.removeAttribute('style')
+})
+function projectDates(start='',due=''){
+return `<div class="range projectDates"><div class="when"><span>开始</span><input type="hidden" name="start" id="chosenDay" value="${esc(start)}"><button type="button" id="dayBtn" onclick="openDays(false)">${start?dateLabel(start):'设置开始日期'}</button><button type="button" class="clearDate" onclick="ending=false;pickDay('')">清除</button></div>
+<div class="when"><span>截止</span><input type="hidden" name="due" id="lastDay" value="${esc(due)}"><button type="button" id="endBtn" onclick="openDays(true)">${dateLabel(due)}</button><button type="button" class="clearDate" onclick="ending=true;pickDay('')">清除</button></div><div id="picker" class="pick" hidden></div></div>`
+}
+function projectNote(value=''){return `<label>项目备注（可选）<textarea name="description" rows="3" placeholder="目标、要求或其他说明">${esc(value)}</textarea></label>`}
+function createAt(day,anchor,end){
+const b=$('modal'),f=$('form')
+origin=anchor.getBoundingClientRect()
+b.className='quick'
+f.innerHTML=`<div class="row"><strong>新建项目</strong><div><button type="button" class="switchQuickLink" onclick="openQuickModal('${day}',{getBoundingClientRect:()=>origin})">⚡ 改为快速任务</button><button type="button" aria-label="关闭" onclick="$('modal').close()">✕</button></div></div>
+<input class="quickName" name="name" autofocus autocomplete="off" placeholder="添加项目名称" aria-label="项目名称">
+<small>将在 ${day}${end&&end!==day?" 至 "+end:""} 添加同名子任务</small>
+${palette(['#3478ed','#31ae72','#9960dc','#f28a24','#388795'][db.p.length%5])}
+${projectNote()}
+<div id="err" role="alert"></div><div class="row"><small>日期随子任务自动更新</small><button class="primary">保存</button></div>`
+f.onsubmit=e=>{
+e.preventDefault()
+let v=Object.fromEntries(new FormData(f))
+if(!check(v)){place();return}
+let p={...v,name:v.name.trim(),id:uid()}
+db.p.push(p);sameTask(p,day,end);b.close();$('search').value='';focusDay=date(p.start||day);save()
+if(p.start)view.querySelector('[data-day="'+p.start+'"]')?.scrollIntoView({block:'nearest'})
+}
+b.showModal();place();f.elements.name.focus()
+}
+function quick(pid,day,anchor,end){
+if(!pid&&day&&mode)return createAt(day,anchor,end)
+let fixed=!!pid,p=getP(pid)||db.p.find(x=>!x.completedAt)||db.p[0],b=$('modal'),f=$('form')
+origin=anchor?.getBoundingClientRect()
+day=day||key(focusDay)
+b.className='quick';b.style.setProperty('--accent',p.color)
+f.innerHTML=`<div class="row"><b class="context">${fixed?esc(p.name):'新建任务'}</b><button type="button" aria-label="关闭" onclick="$('modal').close()">✕</button></div>
+<input name="title" class="quickName" autocomplete="off" autofocus placeholder="添加子任务名称" aria-label="子任务名称">
+${rangeFields({day,end})}
+${fixed?'':choices('p','所属项目',db.p.map(x=>[x.id,x.name]),p.id)}
+<div id="more"><button type="button" aria-expanded="false" aria-controls="extraFields">更多选项</button><div id="extraFields" hidden>${choices('status','状态',states.map((v,i)=>[i,v]),0)}<textarea name="note" aria-label="备注" rows="2" placeholder="添加备注"></textarea></div></div>
+<div id="err" role="alert"></div><div class="row"><small>时间留空为全天</small><button class="primary">保存</button></div>`
+$('more').firstElementChild.onclick=function(){const box=$('extraFields');box.hidden=!box.hidden;this.setAttribute('aria-expanded',String(!box.hidden));place()}
+f.onsubmit=e=>{
+e.preventDefault();let v=Object.fromEntries(new FormData(f))
+if(!check(v)){place();return}
+let t={...v,id:uid(),p:pid||v.p,title:v.title.trim(),status:+v.status}
+if(mode&&fixed)expanded.add(pid);db.t.push(t);b.close();if(!panel.open&&(mode||!view.querySelector('th[data-date="'+t.day+'"]')))focusDay=date(t.day);$('search').value='';save();if(!panel.open)requestAnimationFrame(()=>reveal(t.id))
+}
+b.showModal();place();f.elements.title.focus()
+}
+function preview(id,anchor){
+let t=getT(id);if(!t||!anchor.isConnected||$('modal').open)return
+let p=getP(t.p),b=$('modal'),f=$('form')
+origin=anchor.getBoundingClientRect();b.className='quick';b.style.setProperty('--accent',p.color)
+f.innerHTML=`<div class="row"><b class="context">${esc(p.name)}</b><div><button type="button" id="modify">编辑</button><button type="button" aria-label="关闭" onclick="$('modal').close()">✕</button></div></div>
+<strong class="subject">${esc(t.title)}</strong><div class="timing">${esc(schedule(t))}</div>
+${t.note?'<div class="memo">'+esc(t.note)+'</div>':''}
+<div class="row"><small>${states[t.status]}</small><button type="button" class="primary" id="complete">${t.status===2?'重新打开':'标为完成'}</button></div>`
+$('modify').onclick=()=>{b.close();edit(id)}
+$('complete').onclick=()=>{b.close();toggleTask(id)}
+b.showModal();place()
+}
+let clickTimer
+function inspectTask(e,el){
+e.stopPropagation();clearTimeout(clickTimer)
+if(e.detail>1){edit(el.dataset.id);return}
+clickTimer=setTimeout(()=>preview(el.dataset.id,el),e.detail?270:0)
+}
+function workSpan(){return mode?1440:1020}
+function scaleMinute(time){return Math.max(0,minuteValue(time)-(1440-workSpan()))}
+function fractions(t,first,last){
+ const left=first&&t.time?scaleMinute(t.time)/workSpan():0
+ const right=last&&t.until&&t.until!=='00:00'?1-scaleMinute(t.until)/workSpan():0
+ return [left,right]
+}
+function chip(t,day,bar){
+let p=getP(t.p),first=day===t.day,last=bar.end===visibleEnd(t)
+return `<button class="chip ${taskClass(t)} ${first?'':'continues'} ${last?'':'extends'}" data-id="${t.id}" style="${barStyle(t,day,bar)}" aria-label="${esc(p.name+' · '+t.title+' · '+schedule(t))}" onclick="inspectTask(event,this)">${first?'<i data-edge="start"></i>':''}${esc(t.title)}${last?'<i data-edge="end"></i>':''}</button>`
+}
+const hoverCard=$('taskHover')
+let hoverTimer
+function hideTaskHover(){
+ clearTimeout(hoverTimer)
+ hoverCard.hidden=true
+}
+view.addEventListener('pointerover',e=>{
+ const el=e.target.closest('.chip')
+ if(!el||el.contains(e.relatedTarget)||e.pointerType==='touch'||drag||e.buttons)return
+ hideTaskHover()
+ hoverTimer=setTimeout(()=>{
+  const list=summaryTasks.get(el.dataset.summary),t=list?.[0]||getT(el.dataset.id)
+  if(!t||!el.isConnected||drag||!el.matches(':hover')||document.querySelector('dialog[open]'))return
+  const p=getP(t.p),r=el.getBoundingClientRect()
+  hoverCard.style.setProperty('--accent',p.color)
+  hoverCard.innerHTML=`<div class="context">${esc(p.name)} · ${states[t.status]}</div><strong>${esc(t.title)}</strong><div>${esc(schedule(t))}</div>${t.note?'<p>'+esc(t.note)+'</p>':''}`
+  if(list)hoverCard.innerHTML=`<div class="context">${esc(p.name)} · ${list.length} 项子任务</div>${list.slice(0,4).map(item=>`<strong>${esc(item.title)}</strong><div>${esc(schedule(item))} · ${states[item.status]}</div>${item.note?'<p>'+esc(item.note)+'</p>':''}`).join('')}<small>点击${expanded.has(p.id)?'收起':'展开'}子任务</small>`
+  hoverCard.hidden=false
+  let w=hoverCard.offsetWidth,h=hoverCard.offsetHeight
+  hoverCard.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX-w/2))+'px'
+  hoverCard.style.top=Math.max(8,r.bottom+h+10<innerHeight?r.bottom+8:r.top-h-8)+'px'
+ },260)
+})
+view.addEventListener('pointerout',e=>{
+ let el=e.target.closest('.chip')
+ if(el&&!el.contains(e.relatedTarget))hideTaskHover()
+})
+view.addEventListener('scroll',()=>{if(!hoverCard.hidden)hideTaskHover()})
+document.addEventListener('pointerdown',hideTaskHover,true)
+window.addEventListener('blur',hideTaskHover)
+function minuteValue(v){return Number(v.slice(0,2))*60+Number(v.slice(3))}
+function clockText(n){let v=(n%1440+1440)%1440;return pad(Math.floor(v/60))+':'+pad(v%60)}
+function magnet(g,start,end){
+ const previous=g.snap
+ g.snap=null
+ if(g.bypass||g.extra)return 0
+ const candidates=g.edge?[g.edge]:g.task.time&&!g.task.until?['start']:['start','end']
+ let best=Infinity
+ for(const edge of candidates){
+  const actual=edge==='start'?start:end
+  const raw=actual+(g.rawSteps-g.steps)*30
+  const span=workSpan(),base=Math.floor(raw/span)*span
+  const point=[base,base+span-720,base+span].reduce((a,b)=>Math.abs(a-raw)<=Math.abs(b-raw)?a:b)
+  if(g.edge==='start'&&point>end-30||g.edge==='end'&&point<start+30)continue
+  const locked=previous?.edge===edge&&previous.point===point
+  const radius=Math.min(g.unit/16,point%workSpan()===0?7:5)+(locked?2:0)
+  const gap=Math.abs(raw-point)*g.unit/workSpan()
+  if((!mode&&Math.abs(raw-point)>=15)||gap>radius||gap>=best)continue
+  best=gap;g.snap={point,edge,delta:point-actual}
+ }
+ return g.snap?.delta||0
+}
+// Hold the leading edge at the day boundary, then catch up smoothly.
+function resistDay(g,raw){
+ if(mode||!raw)return raw
+ const t=g.task,span=workSpan(),dir=Math.sign(raw)
+ const start=t.time?scaleMinute(t.time):0
+ const end=t.until?scaleMinute(t.until):t.time?start+30:span
+ const useEnd=g.edge?g.edge==='end':dir>0
+ const origin=useEnd?end:start
+ const period=span/30
+ const first=dir>0?(span-(origin%span))%span:origin%span
+ const gap=first===0&&((useEnd&&dir<0)||(!useEnd&&dir>0))?period:first/30
+ const dist=Math.abs(raw)
+ if(dist<gap)return raw
+ const boundary=gap+Math.floor((dist-gap)/period)*period
+ const beyond=dist-boundary
+ const hold=Math.min(14/g.unit,0.17)*period
+ const limit=boundary-((useEnd&&dir<0||!useEnd&&dir>0)?1:0)
+ if(beyond<hold)return dir*Math.max(0,limit)
+ if(beyond>=2*hold)return raw
+ return dir*(boundary+2*(beyond-hold))
+}
+function timelineClock(g){
+ const t=g.task,n=g.steps+g.extra
+ const allDay=!t.time&&!t.until
+ const span=workSpan(),offset=1440-span
+ const clock=v=>clockText(offset+((v%span)+span)%span)
+ let start=t.time?scaleMinute(t.time):0
+ let end=distance(t.day,spanEnd(t))*span+(allDay?span:t.until?scaleMinute(t.until):start+30)
+ if(!mode&&end<=start)end=start+30
+ if(g.edge==='start')start=Math.min(start+n*30,end-30)
+ else if(g.edge==='end')end=Math.max(start+30,end+n*30)
+ else{start+=n*30;end+=n*30}
+ const correction=magnet(g,start,end)
+ if(g.edge!=='end')start+=correction
+ if(g.edge!=='start')end+=correction
+ const full=allDay&&start%span===0&&end%span===0
+ g.a=shiftDay(t.day,Math.floor(start/span))
+ g.time=full?'':clock(start)
+ g.until=full||(!g.edge&&t.time&&!t.until)?'':end%span===0?'00:00':clock(end)
+ g.b=shiftDay(t.day,Math.floor((full?end-1:!g.until?end-30:end)/span))
+ if(!mode&&!allDay){
+  if(!g.edge&&(start-scaleMinute(t.time||'00:00'))%span===0){
+   g.time=t.time;g.until=t.until;g.b=shiftDay(spanEnd(t),distance(t.day,g.a))
+  }else if(g.edge==='end'){g.a=t.day;g.time=t.time}
+  else if(g.edge==='start'&&t.until){g.b=spanEnd(t);g.until=t.until}
+ }
+}
+function adjustClock(g){
+ if(!mode||g.horizontal)return timelineClock(g)
+ g.snap=null
+ const t=g.task
+ g.a=g.baseA;g.b=g.baseB;g.time=t.time||'';g.until=t.until||''
+ const steps=g.steps+g.extra
+ if(!steps)return
+ // Work in local wall-clock minutes so day changes preserve the displayed times.
+ let start=t.time?minuteValue(t.time):540
+ let finish=distance(g.baseA,g.baseB)*1440+(t.until?minuteValue(t.until):start+30)
+ const change=steps*30
+ if(g.edge==='start')start=Math.min(start+change,finish-30)
+ else if(g.edge==='end')finish=Math.max(start+30,finish+change)
+ else{start+=change;finish+=change}
+ g.a=shiftDay(g.baseA,Math.floor(start/1440))
+ g.time=clockText(start)
+ if(t.until||!t.time||g.edge){
+  g.until=clockText(finish)
+  g.b=shiftDay(g.baseA,Math.floor(finish/1440))
+ }else g.b=shiftDay(g.baseB,Math.floor(start/1440))
+}
+function dragKeys(g,e){
+ g.copy=e.altKey&&!g.edge
+ g.bypass=e.shiftKey
+ document.body.classList.toggle('copying',g.copy)
+}
+function updateDragKeys(e){
+ if(!['Alt','Shift'].includes(e.key)||!drag?.moved||!drag.task)return
+ dragKeys(drag,e)
+ if(!drag.dest)return
+ adjustClock(drag);resetPreview();drawDrag(drag,drag.pointer)
+}
+document.addEventListener('keydown',updateDragKeys)
+document.addEventListener('keyup',updateDragKeys)
+function nudgeDrag(g,step){
+ if(g.snap)g.extra+=g.snap.delta/30
+ g.extra+=step
+ adjustClock(g);resetPreview();drawDrag(g,g.pointer)
+}
+view.addEventListener('wheel',e=>{
+ const g=drag
+ if(!g?.moved||!g.task||!g.dest||!e.deltaY)return
+ e.preventDefault()
+ g.wheel=(g.wheel||0)+e.deltaY*(e.deltaMode?16:1)
+ if(Math.abs(g.wheel)>=35){nudgeDrag(g,Math.sign(g.wheel));g.wheel=0}
+},{passive:false})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape')hideTaskHover()
+ if(!drag?.moved||!drag.task||!drag.dest||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return
+ e.preventDefault();nudgeDrag(drag,['ArrowUp','ArrowLeft'].includes(e.key)?-1:1)
+})
+
+function hitDay(e){
+ const stack=document.elementsFromPoint(e.clientX,e.clientY)
+ for(const el of stack){
+  if(el.matches('.pin,.dow,th[data-date]'))return
+  if(el.matches('[data-day]'))return el
+ }
+}
+function resetPreview(){
+ for(const el of view.querySelectorAll('.marked,.dragDate'))el.classList.remove('marked','dragDate')
+ $('dragLayer').replaceChildren()
+}
+function drawDrag(g,e){
+ const area=view.getBoundingClientRect(),left=mode?area.left:view.querySelector('.pin').getBoundingClientRect().right
+ const top=view.querySelector(mode?'.dow':'thead').getBoundingClientRect().bottom
+ const layer=$('dragLayer'),label=$('dragLabel')
+ layer.style.clipPath=`inset(${top}px ${innerWidth-area.right}px ${innerHeight-area.bottom}px ${left}px)`
+ if(g.dest){
+  const project=getP(g.to||g.task?.p),color=project?.color||'#1967d2'
+  const rows=new Map()
+  const last=g.until==='00:00'&&g.a<g.b?shiftDay(g.b,-1):g.b
+  for(const el of g.cells){
+   let d=el.dataset.day
+   if(el.dataset.pid!==g.to||d<g.a||d>last)continue
+   let r=el.getBoundingClientRect()
+   if(r.right<=left||r.left>=area.right||r.bottom<=top||r.top>=area.bottom)continue
+   let run=rows.get(r.top)
+   const [a,b]=fractions(g,d===g.a,d===last)
+   if(run){run.right=r.right-b*r.width;run.limit=r.right}
+   else rows.set(r.top,{left:r.left+a*r.width,right:r.right-b*r.width,limit:r.right,bottom:r.bottom})
+   el.classList.add('marked')
+   g.headings.get(d)?.classList.add('dragDate')
+  }
+  for(const [y,r] of rows){
+   let bar=document.createElement('div')
+   bar.className='dragBar';bar.style.setProperty('--ink',color)
+   let x=Math.max(left,Math.min(r.left,r.limit-32))+3
+   bar.style.left=x+'px';bar.style.width=Math.max(26,Math.min(r.right,area.right)-x-3)+'px'
+   let center=g.edge?g.center:e.clientY-g.offset
+   bar.style.top=Math.max(y+(mode?32:4),Math.min(r.bottom-34,center-15))+'px'
+   bar.textContent=g.task?.title||'新建'
+   layer.append(bar)
+  }
+  if(g.snap){
+   const {point,edge}=g.snap
+   const midnight=point%workSpan()===0
+   const day=shiftDay(g.task.day,Math.floor(point/workSpan())-(midnight&&edge==='end'?1:0))
+   const col=g.cells.find(el=>el.dataset.day===day&&el.dataset.pid===g.to)
+   if(col){
+    const r=col.getBoundingClientRect(),line=document.createElement('div')
+    let x=midnight?(edge==='end'?r.right:r.left):r.left+r.width*(1-720/workSpan())
+    line.className='snapGuide'
+    line.style.cssText='position:absolute;left:'+Math.round(x-1)+'px;top:'+r.top+'px;height:'+r.height+'px;width:2px;background:#1967d2;border-radius:1px'
+    layer.append(line)
+   }
+  }
+  const fmt=d=>d.slice(5).replace('-','月')+'日'
+  const dates=g.a.slice(0,4)!==g.b.slice(0,4)?g.a+' – '+g.b:fmt(g.a)+(g.a===g.b?'':' – '+fmt(g.b))
+  label.textContent=(project?project.name+' · ':'')+dates+(g.a===g.b?'':' · '+(distance(g.a,g.b)+1)+' 天')
+  if(g.task){
+   const timeRange=g.time?g.time+(g.until?' – '+g.until:''):'全天'
+   label.textContent=timeRange
+  }
+ }else label.textContent='松开取消'
+ label.style.left=Math.max(8,Math.min(innerWidth-label.offsetWidth-8,e.clientX+14))+'px'
+ label.style.top=(e.clientY>top+60?e.clientY-label.offsetHeight-24:Math.min(innerHeight-label.offsetHeight-8,e.clientY+26))+'px'
+}
+function cancelGesture(){
+ drag=null;resetPreview();$('dragLabel').textContent=''
+ view.querySelectorAll('.dragSource').forEach(el=>el.classList.remove('dragSource'))
+ document.body.classList.remove('moving','copying')
+}
+let suppress=false
+view.addEventListener('click',e=>{if(suppress){e.stopImmediatePropagation();e.preventDefault();suppress=false}},true)
+$('view').addEventListener('pointerdown',e=>{
+suppress=false
+if(e.target.closest('.pin,#archive,.projectStart,.groupBar,.addButton,.quickRow,.quickItem,.quickAddInline')||e.button!==0||e.pointerType==='touch'||$('modal').open)return
+let cell=hitDay(e);if(!cell)return
+let button=e.target.closest('.chip')
+let bounds=button?.getBoundingClientRect()
+let center=bounds?bounds.top+bounds.height/2:e.clientY
+drag={scroll:view.scrollLeft,unit:cell.getBoundingClientRect().width,steps:0,extra:0,center,offset:e.clientY-center,cell,day:cell.dataset.day,pid:cell.dataset.pid,task:button&&getT(button.dataset.id),edge:e.altKey?undefined:e.target.dataset.edge,x:e.clientX,y:e.clientY}
+})
+document.addEventListener('pointermove',e=>{
+if(!drag||!(e.buttons&1))return
+let g=drag
+if(!g.moved&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<(g.task?Math.min(4,g.unit/96):5))return
+if(!g.moved){
+ clearTimeout(clickTimer);g.moved=true;document.body.classList.add('moving')
+ g.cells=Array.from(view.querySelectorAll('[data-day]'))
+ g.headings=new Map(Array.from(view.querySelectorAll('th[data-date]'),el=>[el.dataset.date,el]))
+ if(g.task)view.querySelectorAll('[data-id="'+g.task.id+'"]').forEach(el=>el.classList.add('dragSource'))
+}
+let rect=view.getBoundingClientRect()
+if(e.clientX>rect.right-20)view.scrollLeft+=12
+if(e.clientX<rect.left+20+(mode?0:view.querySelector('.pin').offsetWidth))view.scrollLeft-=12
+let cell=hitDay(e)
+g.dest=cell
+resetPreview()
+if(!cell)return drawDrag(g,e)
+let d=cell.dataset.day,t=g.task
+g.to=g.edge||!t?g.pid:cell.dataset.pid
+if(!t){g.a=d<g.day?d:g.day;g.b=d>g.day?d:g.day}
+else{
+ g.pointer=e;dragKeys(g,e)
+ const dx=e.clientX-g.x+view.scrollLeft-g.scroll,dy=e.clientY-g.y
+ const weekShift=mode?Math.round((distance(g.day,d)-dx/g.unit)/7):0
+ g.horizontal=!mode||!!g.edge||weekShift!==0||Math.abs(dx)>=Math.abs(dy)
+ if(g.horizontal){
+  g.rawSteps=resistDay(g,dx*(workSpan()/30)/g.unit+weekShift*336)
+  g.steps=Math.round(g.rawSteps)
+ }else{
+  g.baseA=t.day;g.baseB=spanEnd(t)
+  g.steps=Math.abs(dy)>=10?Math.sign(dy)*Math.max(1,Math.round(Math.abs(dy)/16)):0
+ }
+ adjustClock(g)
+}
+drawDrag(g,e)
+})
+document.addEventListener('pointerup',()=>{
+if(!drag)return
+let g=drag;cancelGesture()
+if(!g.moved)return
+suppress=true;setTimeout(()=>suppress=false,80)
+if(!g.dest)return
+let t=g.task
+if(!t){quick(g.pid,g.a,g.dest,g.b);return}
+const time=g.time??t.time,until=g.until??t.until
+if(g.a===g.b&&until&&until<=time){notice('结束时间需晚于开始时间，请在编辑中调整。');return}
+const changes={day:g.a,end:g.b,time,until,p:g.to||t.p,demo:false}
+if(g.copy)db.t.push({...t,...changes,id:uid()})
+else Object.assign(t,changes)
+save()
+})
+window.addEventListener('blur',cancelGesture)
+document.addEventListener('pointercancel',cancelGesture)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(drag?.moved)suppress=true;clearTimeout(clickTimer);cancelGesture()}})
+const folderBtn=$('folderBtn'), filename='日程数据.json', rw={mode:'readwrite'}
+let directory=null, remembered=null, previous=null, writing=false, pending=null
+let serverMode=false, serverDir=null, serverDirName='', serverPlatform=''
+const diskKey=storage+'.verified.'+location.pathname
+const folderStoreKey='default-storage-folder'
+function reportFolder(msg,ok=false){
+ folderBtn.textContent=msg
+ folderBtn.style.color=ok?'#17734b':'#a3520a'
+}
+function lastVerified(){
+ try{return localStorage.getItem(diskKey)}catch{return null}
+}
+function stamp(){
+ unsaved=false
+ try{localStorage.setItem(migratedKey,'1')}catch{}
+}
+function updateFolderHint(){
+ const locationText=serverMode?serverDir:(directory?directory.name:'')
+ const qLen=(db.q||[]).length
+ folderBtn.dataset.hint=(locationText?('存储位置：'+locationText+' · '):'')+db.p.length+' 个项目，'+db.t.length+' 个子任务'+(qLen?'，'+qLen+' 条快速任务':'')+'（点击可查看或更改位置）'
+}
+reportFolder(window.showDirectoryPicker?'选择存储文件夹':'请通过「日程管理.app」或 Chrome / Edge 打开')
+function rememberFolder(handle){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('calendarFolders',1)
+  req.onupgradeneeded=()=>req.result.createObjectStore('locations')
+  req.onerror=()=>reject(req.error)
+  req.onsuccess=()=>{
+   const dbh=req.result,tx=dbh.transaction('locations',handle?'readwrite':'readonly'),store=tx.objectStore('locations')
+   if(handle){
+    const op=store.put(handle,folderStoreKey)
+    tx.oncomplete=()=>{dbh.close();resolve(op.result)}
+    tx.onabort=()=>reject(tx.error)
+   }else{
+    const op1=store.get(folderStoreKey)
+    const op2=store.get(location.pathname)
+    tx.oncomplete=()=>{dbh.close();resolve(op1.result||op2.result||null)}
+    tx.onabort=()=>reject(tx.error)
+   }
+  }
+ })
+}
+async function apiJson(url,body){
+ const opts=body===undefined?{method:'GET',cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}
+ const res=await fetch(url,opts)
+ const json=await res.json().catch(()=>({}))
+ return {ok:res.ok,status:res.status,json}
+}
+async function detectServerMode(){
+ if(!/^https?:$/.test(location.protocol))return false
+ try{
+  const ctrl=new AbortController()
+  const timer=setTimeout(()=>ctrl.abort(),1200)
+  const res=await fetch('/api/health',{cache:'no-store',signal:ctrl.signal})
+  clearTimeout(timer)
+  if(!res.ok)return false
+  const info=await res.json()
+  if(info?.ok&&info.app==='project-calendar-local'){
+   serverPlatform=info.platform||(/Win/i.test(navigator.platform||navigator.userAgent)?'windows':'darwin')
+   return true
+  }
+  return false
+ }catch{return false}
+}
+async function readText(dir,name){
+ try{return await (await (await dir.getFileHandle(name)).getFile()).text()}
+ catch(e){if(e.name==='NotFoundError')return null;throw e}
+}
+async function writeText(dir,name,text){
+ const file=await dir.getFileHandle(name,{create:true})
+ const stream=await file.createWritable()
+ try{await stream.write(text);await stream.close()}catch(e){await stream.abort().catch(()=>{});throw e}
+}
+async function writeBackup(data){
+ unsaved=true
+ if(serverMode){
+  if(!serverDir){
+   openSetup('尚未选择数据存储位置，请先选择文件夹。')
+   return
+  }
+  pending=data
+  if(writing)return
+  writing=true;folderBtn.disabled=true;folderBtn.textContent='正在保存…'
+  try{
+   while(pending!==null){
+    const next=pending;pending=null
+    const r=await apiJson('/api/data',{data:next,expectedPrevious:previous})
+    if(!r.ok){
+     if(r.status===409)throw Error(r.json?.error||'文件夹数据已变化，请刷新页面核对版本')
+     if(r.status===428){serverDir=null;serverDirName='';throw Error(r.json?.error||'存储位置不可用，请重新选择')}
+     throw Error(r.json?.error||'保存失败')
+    }
+    previous=next;stamp()
+   }
+   resumeState(false)
+   document.querySelector('main').inert=false
+   reportFolder('已保存 · '+serverDirName+' · '+new Date().toLocaleTimeString(),true)
+   updateFolderHint()
+  }catch(e){
+   pending=null
+   reportFolder('保存失败 · 点击处理')
+   $('save').textContent='日程未保存 · '+e.message
+   openSetup($('save').textContent)
+  }finally{writing=false;folderBtn.disabled=false}
+  return
+ }
+ if(!directory){
+  openSetup('尚未保存，请选择数据存储文件夹。')
+  return
+ }
+ pending=data
+ if(writing)return
+ writing=true;folderBtn.disabled=true;folderBtn.textContent='正在保存…'
+ try{
+  while(pending!==null){
+   const next=pending;pending=null
+   const current=await readText(directory,filename)
+   if(current!==previous)throw Error('文件夹数据已变化，请重新连接并核对版本')
+   if(current===next){stamp();continue}
+   await writeText(directory,filename,next)
+   if(await readText(directory,filename)!==next)throw Error('写入后核对失败')
+   previous=next;stamp()
+  }
+  resumeState(false)
+  document.querySelector('main').inert=false
+  reportFolder('已保存 · '+directory.name+' · '+new Date().toLocaleTimeString(),true)
+  updateFolderHint()
+ }catch(e){directory=null;pending=null;folderBtn.textContent='重新连接存储位置';$('save').textContent='日程未保存 · '+e.message;openSetup($('save').textContent)}
+ finally{writing=false;folderBtn.disabled=false}
+}
+window.addEventListener('beforeunload',e=>{if(writing||unsaved){e.preventDefault();e.returnValue=''}})
+function countSummary(x){return x.p.length+' 个项目、'+x.t.length+' 个任务'+(x.q?.length?'、'+x.q.length+' 条快速任务':'')}
+async function applyServerFolder(info,isInitialConnect=false){
+ const dir=info.dir, dirName=info.dirName, raw=info.exists?info.data:null
+ let fromDisk=false
+ let writeData=null
+ if(raw!==null&&raw!==snapshot){
+  const incoming=JSON.parse(raw)
+  if(!valid(incoming))throw Error('该文件夹中的 '+filename+' 格式异常，未连接')
+  if(isInitialConnect&&!unsaved&&freshPage){
+   fromDisk=true
+  }else{
+   fromDisk=await notice('文件夹「'+dirName+'」已有 '+countSummary(incoming)+'，当前页面有 '+countSummary(db)+'。\n确定从该文件夹读取日程？取消则可选择是否用当前页面覆盖。',true)
+   if(!fromDisk){
+    if(!await notice('将当前页面写入「'+dirName+'」？将覆盖其中的 '+filename+'，不保留历史副本。取消则不更改存储位置。',true))return false
+    writeData=snapshot
+   }
+  }
+ }else if(raw===null){
+  writeData=snapshot
+ }
+ const payload=writeData!==null?{dir,writeData}:{dir}
+ const saved=await apiJson('/api/set-folder',payload)
+ if(!saved.ok)throw Error(saved.json?.error||'设置存储位置失败')
+ serverDir=saved.json.dir
+ serverDirName=saved.json.dirName
+ previous=saved.json.data!==undefined?saved.json.data:snapshot
+ $('save').textContent=''
+ if(fromDisk){
+  db=normalizeColors(JSON.parse(raw));syncRanges()
+  if(freshPage){
+   snapshot=JSON.stringify(db);freshPage=false;stamp();render();reveal()
+  }else{
+   const next=JSON.stringify(db)
+   if(next!==snapshot){undoStack.push(snapshot);if(undoStack.length>30)undoStack.shift();snapshot=next}
+   $('undoBtn').disabled=!undoStack.length
+   stamp();render();reveal()
+  }
+ }else{
+  freshPage=false;stamp();render();reveal()
+ }
+ resumeState(false)
+ document.querySelector('main').inert=false
+ reportFolder('已连接 · '+serverDirName,true)
+ updateFolderHint()
+ return true
+}
+async function connect(dir,auto=false){
+ const initial=snapshot
+ const raw=await readText(dir,filename)
+ let fromDisk=false
+ if(raw!==null&&raw!==snapshot){
+  const incoming=JSON.parse(raw)
+  if(!valid(incoming))throw Error('备份格式异常，未覆盖')
+  if(!unsaved&&(freshPage||lastVerified()===snapshot)){
+   fromDisk=true
+  }else if(auto){
+   reportFolder('版本不同 · 点击核对')
+   $('save').textContent='已暂停文件夹写入，请选择要保留的版本'
+   return
+  }else{
+   fromDisk=await notice('文件夹「'+dir.name+'」有 '+countSummary(incoming)+'，当前页面有 '+countSummary(db)+'。\n确定从文件夹恢复？当前内容可撤销。取消后可另选保存方式。',true)
+   if(!fromDisk&&!await notice('将当前页面写入文件夹？将覆盖 '+filename+'，不保留历史副本。取消则不连接。',true))return
+  }
+ }
+ if(raw===null&&auto){folderBtn.textContent='重新连接存储位置';return}
+ if(writing)throw Error('备份正在写入，请稍后再试')
+ if(snapshot!==initial)throw Error('日程已修改，请再次连接')
+ previous=raw;directory=remembered=dir
+ $('save').textContent=''
+ rememberFolder(dir).catch(()=>{folderBtn.dataset.hint='下次打开请重新选择文件夹'})
+ if(fromDisk){
+  db=normalizeColors(JSON.parse(raw));syncRanges()
+  if(freshPage)snapshot=JSON.stringify(db)
+  await save()
+ }else await writeBackup(snapshot)
+}
+const setup=$('storageSetup')
+let setupMode='required'
+function resumeState(locked,readable=false){
+ $('resumeFolder').hidden=!locked
+ view.inert=locked
+ document.querySelector('footer').inert=locked
+ document.querySelector('header').inert=locked&&!readable
+ view.style.visibility=locked&&!readable?'hidden':''
+ document.querySelector('footer').style.visibility=locked?'hidden':''
+}
+async function waitForAccess(dir){
+ let readable=false
+ if(await dir.queryPermission({mode:'read'})==='granted'){
+  const raw=await readText(dir,filename)
+  if(raw!==null&&(freshPage||raw===snapshot||lastVerified()===snapshot)){
+   const data=JSON.parse(raw)
+   if(!valid(data))throw Error('数据格式异常，未写入')
+   db=normalizeColors(data);syncRanges();snapshot=JSON.stringify(db)
+   render();reveal();readable=true
+  }
+ }
+ resumeState(true,readable)
+ document.querySelector('main').inert=false
+ $('resumeText').textContent='已记住存储位置「'+dir.name+'」'+(readable?'（当前只读，点右侧授权后即可编辑并自动保存；建议通过「日程管理.app」打开以实现免授权直连）':'（直接打开 HTML 时浏览器需再次确认权限；建议通过「日程管理.app」打开免授权直连）')
+ $('resumeAction').textContent=readable?'授权编辑':'打开日程'
+}
+$('resumeAction').onclick=async()=>{
+ $('resumeAction').disabled=true
+ try{await $('chooseDir').onclick()}finally{$('resumeAction').disabled=false}
+}
+document.addEventListener('keydown',e=>{
+ if(!$('resumeFolder').hidden&&!setup.open&&!e.target.closest('dialog,header,#resumeFolder'))e.stopImmediatePropagation()
+},true)
+setup.oncancel=e=>{if(setupMode==='required')e.preventDefault();else document.querySelector('main').inert=false}
+function openSetup(message='',manage=false){
+ setupMode=manage?'manage':'required'
+ document.querySelector('main').inert=!manage
+ if(serverMode){
+  $('setupTitle').textContent=manage?'数据存储位置':(message?'设置日程存储位置':'首次使用 · 选择数据存储位置')
+  $('setupInfo').textContent=manage
+   ?'您的日程已自动实时保存到下方文件夹中的「'+filename+'」。刷新页面或关机重启后都会默认使用此位置。'
+   :(message||'请选择一个文件夹用于保存「'+filename+'」。设置完成后，以后无论是刷新页面还是关机重启再次打开，都会默认使用此位置，无需重复选择。')
+  $('setupPath').textContent=serverDir?(serverDir+(serverPlatform==='windows'?'\\':'/')+filename):''
+  $('setupPath').hidden=!manage||!serverDir
+  $('chooseDir').hidden=false
+  $('chooseDir').textContent=manage?'更改存储位置':'选择存储文件夹'
+  $('revealDir').textContent=serverPlatform==='windows'?'在资源管理器中打开文件夹':'在访达中打开文件夹'
+  $('revealDir').hidden=!manage||!serverDir
+  $('cancelSetup').hidden=!manage
+  $('loadExisting').hidden=!unsaved
+  if(!setup.open)setup.showModal()
+  return
+ }
+ const supported=!!window.showDirectoryPicker
+ const launcherName=/Win/i.test(navigator.platform||navigator.userAgent)?'日程管理-Windows启动.bat':'日程管理.app'
+ $('setupTitle').textContent=manage?'数据存储位置':(supported?'选择日程存储位置':'请通过「'+launcherName+'」或 Chrome / Edge 打开')
+ $('setupInfo').textContent=manage
+  ?'当前已连接文件夹「'+(directory?.name||'')+'」。如需关机重启后免弹窗直连，请直接双击「'+launcherName+'」打开。'
+  :(supported?(message||'请选择任意文件夹用于自动保存「'+filename+'」。提示：双击「'+launcherName+'」打开可实现刷新与关机重启永久免授权直连。'):'当前浏览器不支持本地文件夹授权。请双击「'+launcherName+'」打开，或使用 Chrome / Edge 浏览器。')
+ $('setupPath').hidden=true
+ $('chooseDir').hidden=!supported
+ $('chooseDir').textContent=manage?'更换存储文件夹':(remembered?'继续使用「'+remembered.name+'」':'选择存储文件夹')
+ $('revealDir').hidden=true
+ $('cancelSetup').hidden=!manage
+ $('loadExisting').hidden=!unsaved&&(supported||freshPage)
+ if(!supported&&!freshPage)$('loadExisting').textContent='导出旧版日程'
+ if(!setup.open)setup.showModal()
+}
+$('loadExisting').onclick=backup
+$('cancelSetup').onclick=()=>{if(setup.open)setup.close();document.querySelector('main').inert=false}
+$('revealDir').onclick=()=>{if(serverMode)apiJson('/api/reveal-folder',{}).catch(()=>{})}
+$('chooseDir').onclick=async()=>{
+ const btn=$('chooseDir')
+ btn.disabled=true
+ try{
+  if(serverMode){
+   const r=await apiJson('/api/choose-folder',{})
+   if(!r.ok)throw Error(r.json?.error||'未能打开文件夹选择器')
+   if(r.json?.cancelled)return
+   const ok=await applyServerFolder(r.json,setupMode!=='manage'&&!serverDir)
+   if(ok&&setup.open)setup.close()
+   return
+  }
+  if(!window.showDirectoryPicker)return openSetup()
+  let dir=(setupMode==='manage')?null:remembered
+  if(dir){
+   if(await dir.requestPermission(rw)!=='granted'){remembered=null;openSetup('未获得写入权限，请重新选择存储文件夹。');return}
+  }else dir=await showDirectoryPicker({mode:'readwrite',startIn:'desktop',id:'calendar'})
+  await connect(dir)
+  if(directory){
+   if(setup.open)setup.close()
+  }else if($('save').textContent)openSetup($('save').textContent)
+ }catch(e){if(e.name!=='AbortError'){if(!serverMode)remembered=null;openSetup('未能连接文件夹：'+e.message,setupMode==='manage'&&!!(serverDir||directory))}}
+ finally{btn.disabled=false}
+}
+folderBtn.onclick=()=>{
+ if(serverMode)return openSetup('',!!serverDir)
+ return directory?openSetup('',true):openSetup()
+}
+const APP_VERSION=(document.querySelector('meta[name="app-version"]')?.content||'2.1.0').trim()
+const skippedVersionKey=storage+'.skippedUpdateVersion'
+let latestUpdateInfo=null
+function compareVersions(a,b){
+ const pa=String(a||'0').replace(/^v/i,'').split('.').map(n=>parseInt(n,10)||0)
+ const pb=String(b||'0').replace(/^v/i,'').split('.').map(n=>parseInt(n,10)||0)
+ const len=Math.max(pa.length,pb.length)
+ for(let i=0;i<len;i++){if((pa[i]||0)>(pb[i]||0))return 1;if((pa[i]||0)<(pb[i]||0))return -1}
+ return 0
+}
+function showUpdateBanner(info,forceShow=false){
+ latestUpdateInfo=info
+ const btn=$('updateBtn')
+ const hasNew=!!(info?.version&&compareVersions(info.version,APP_VERSION)>0)
+ if(btn&&serverMode){
+  btn.hidden=false
+  btn.classList.toggle('hasUpdate',hasNew)
+  btn.textContent=hasNew?('有新版本 v'+info.version):('检查更新 v'+APP_VERSION)
+ }
+ if(!hasNew){$('updateBar').hidden=true;return}
+ let skipped=''
+ try{skipped=localStorage.getItem(skippedVersionKey)||''}catch{}
+ if(!forceShow&&skipped===info.version)return
+ $('updateText').textContent='发现新版本 v'+info.version+(info.notes?'：'+info.notes:'')
+ $('updateNowBtn').disabled=false
+ $('updateNowBtn').textContent='立即更新'
+ $('updateBar').hidden=false
+}
+async function checkForUpdates(manual=false){
+ if(!serverMode)return
+ const btn=$('updateBtn')
+ if(manual&&btn){btn.disabled=true;btn.textContent='正在检查更新…'}
+ try{
+  const r=await apiJson('/api/check-update')
+  if(!r.ok)throw Error(r.json?.error||'无法连接更新服务器')
+  const info=r.json
+  const hasNew=!!(info?.version&&compareVersions(info.version,APP_VERSION)>0)
+  showUpdateBanner(info,manual)
+  if(manual&&!hasNew)await notice('当前已是最新版本（v'+APP_VERSION+'）。')
+ }catch(e){
+  if(manual)await notice('检查更新失败：'+e.message+'（离线不影响本地正常使用）')
+ }finally{
+  if(btn){btn.disabled=false;if(!latestUpdateInfo||compareVersions(latestUpdateInfo.version,APP_VERSION)<=0)btn.textContent='检查更新 v'+APP_VERSION}
+ }
+}
+$('updateLaterBtn').onclick=()=>{
+ $('updateBar').hidden=true
+ if(latestUpdateInfo?.version){
+  try{localStorage.setItem(skippedVersionKey,latestUpdateInfo.version)}catch{}
+ }
+}
+$('updateNowBtn').onclick=async()=>{
+ const btn=$('updateNowBtn')
+ btn.disabled=true;btn.textContent='正在下载更新…'
+ try{
+  const r=await apiJson('/api/apply-update',{})
+  if(!r.ok)throw Error(r.json?.error||'更新失败')
+  try{localStorage.removeItem(skippedVersionKey)}catch{}
+  $('updateText').textContent='已更新到 v'+(r.json?.version||latestUpdateInfo?.version||'')+'，正在刷新页面…'
+  setTimeout(()=>location.reload(),500)
+ }catch(e){
+  btn.disabled=false;btn.textContent='立即更新'
+  await notice('更新未能完成：'+e.message+'\n您可稍后重试，当前本地数据不受影响。')
+ }
+}
+$('updateBtn').onclick=()=>checkForUpdates(true)
+async function restoreConnection(){
+ serverMode=await detectServerMode()
+ if(serverMode){
+  $('updateBtn').hidden=false
+  $('updateBtn').textContent='检查更新 v'+APP_VERSION
+  setTimeout(()=>checkForUpdates(false),900)
+  try{
+   const r=await apiJson('/api/storage')
+   if(!r.ok)throw Error(r.json?.error||'无法读取存储配置')
+   const info=r.json
+   if(!info.configured){
+    return openSetup()
+   }
+   if(info.missingDir){
+    return openSetup('之前选择的存储位置已不存在或暂时无法访问：\n'+info.dir+'\n\n请重新选择一个文件夹作为存储位置。')
+   }
+   await applyServerFolder(info,true)
+   return
+  }catch(e){
+   return openSetup('加载存储位置失败：'+e.message)
+  }
+ }
+ if(legacyConflict&&await notice('原文件和浏览器中的日程不同。确定查看原文件内容？取消则查看浏览器内容。',true)){
+  const old=JSON.parse(legacyConflict)
+  if(valid(old)){db=normalizeColors(old);syncRanges();snapshot=JSON.stringify(db);render()}
+ }
+ try{
+  if(!window.showDirectoryPicker)return openSetup()
+  const dir=await rememberFolder()
+  if(!dir||dir.kind!=='directory')return openSetup()
+  remembered=dir
+  if(await dir.queryPermission(rw)!=='granted')return await waitForAccess(dir)
+  await connect(dir,true)
+  if(!directory)openSetup($('save').textContent||'未找到日程数据.json，请核对文件夹后重新连接。')
+ }catch(e){remembered=null;openSetup('自动保存已暂停：'+e.message)}
+}
+render();reveal();restoreConnection().catch(()=>openSetup('未能读取旧版数据，请连接文件夹。'))
+</script></html>
