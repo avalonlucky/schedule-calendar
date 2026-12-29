@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.1.9"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.1.10"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#26262b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:flex;height:100dvh;--red:#ee4345;--line:#e6e6ea}button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:8px;padding:7px 10px;min-width:0}button{cursor:pointer;white-space:nowrap}button:hover{background:#00000009}aside{background:#f5f5f7;width:235px;flex:none;padding:22px 17px;display:flex;flex-direction:column;overflow:auto;border-right:1px solid var(--line)}header,.row{display:flex;align-items:center;gap:6px}.row{justify-content:space-between}strong{font-size:19px}.logo{background:white;border-radius:9px;box-shadow:0 1px 5px #0002;border-top:7px solid var(--red);width:31px;text-align:center;line-height:24px;margin-right:5px}main{flex:1;min-width:0;display:flex;flex-direction:column}header{padding:17px 24px;border-bottom:1px solid var(--line)}input,select,textarea{background:#eeeef1}.box{background:white;box-shadow:0 1px 4px #0002}.primary,.primary:hover{background:var(--red);color:white}.primary:hover{filter:brightness(.95)}#search{margin-left:auto;width:clamp(80px,17vw,230px);background:#f4f4f6}.toolbar{padding:20px 25px}h1{font-size:29px;margin:0;letter-spacing:-1px}h1 span{font-weight:400;color:#777780}.arrow{font-size:22px;line-height:18px}hr{border:0;border-top:1px solid #dddde2;width:100%}small{color:#84848d;font-size:12px}.project{display:flex;align-items:center;gap:7px;padding:3px 0}.project label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.project input{width:16px;height:16px;flex:none;cursor:pointer}.project button{padding:5px;color:#888}.foot{margin-top:auto;padding-top:25px}.foot button{font-size:13px;color:#64646b}#view{flex:1;overflow:auto}.drop{background:#fff4f1!important}dialog{border:0;border-radius:18px;width:min(420px,94vw);padding:23px;box-shadow:0 16px 70px #0003;color:inherit}dialog::backdrop{background:#20203040}form{display:grid;gap:14px}form label{display:grid;gap:6px;color:#64646b;font-size:13px}form input,select,textarea{width:100%;font-size:15px;padding:10px;color:#222;background:#f5f5f7}textarea{resize:vertical}.menu{display:none}.danger{color:var(--red)}#hint{font-size:12px;color:#888;padding:9px 21px;border-top:1px solid var(--line)}
 @media(max-width:850px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:2;box-shadow:5px 0 30px #0002}.show,.menu{display:flex}header,.toolbar{padding:12px 8px}h1{font-size:21px}.wide{display:none}.menu{padding:6px}#hint{padding:8px}.arrow{padding:7px}}
@@ -523,7 +523,11 @@ header .todayBtn[aria-pressed=true]::after,header nav button[aria-pressed=true]:
 .archiveSubTitle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:6px 8px;color:#5a6778;font-size:12.5px;font-weight:500;border-radius:7px}
 .archiveSubTitle:hover{background:#f4f7fb}
 .archiveSubTitle small{font-weight:400;font-size:11.5px;color:#8893a3}
-.archiveGroup .archivedRow{padding:4px 6px 4px 10px}
+.archiveGroup .archivedRow{padding:4px 6px 4px 10px;cursor:grab;border-radius:7px}
+.archiveGroup .archivedRow:hover{background:#f7f9fc}
+.archiveGroup .archivedRow:active{cursor:grabbing}
+.sheet.restoreReady{outline:1.5px dashed #81a7d7;outline-offset:-2px}
+.sheet.restoreOver{outline:2px solid #359969;outline-offset:-2px}
 .archivedName,.archivedQuickInfo,.agenda .subject,.subName{cursor:pointer;user-select:text;-webkit-user-select:text}
 .archivedQuickRow{display:flex;align-items:center;gap:10px;padding:5px 8px 5px 10px;border-radius:7px;cursor:grab}
 .archivedQuickRow:active{cursor:grabbing}
@@ -1370,7 +1374,7 @@ function completedList(q){
   <button class="archiveSubTitle" aria-expanded="${archiveProjectsOpen}" onclick="archiveProjectsOpen=!archiveProjectsOpen;render()"><span>${archiveProjectsOpen?'▾':'▸'}　项目归档　<small>${list.length}</small></span></button>
   ${archiveProjectsOpen?(list.map(p=>{
    let tasks=db.t.filter(t=>t.p===p.id)
-   return `<div class="archivedRow" style="--accent:${p.color}"><div class="archivedName" role="button" tabindex="0" data-project-id="${p.id}" onclick="if(!hasTextSelection())details('${p.id}')"><b class="context">${esc(p.name)}</b><small>${tasks.filter(t=>t.status===2).length}/${tasks.length} 子任务完成　·　${key(new Date(p.completedAt))} 完成</small></div><button class="restore" onclick="setCompleted('${p.id}',false)">恢复</button></div>`
+   return `<div class="archivedRow" data-project-restore="${p.id}" style="--accent:${p.color}" title="向上拖回排期表可恢复"><div class="archivedName" role="button" tabindex="0" data-project-id="${p.id}" onclick="if(!hasTextSelection())details('${p.id}')"><b class="context">${esc(p.name)}</b><small>${tasks.filter(t=>t.status===2).length}/${tasks.length} 子任务完成　·　${key(new Date(p.completedAt))} 完成</small></div><button class="restore" onclick="setCompleted('${p.id}',false)">恢复</button></div>`
   }).join('')||'<div class="archiveEmpty">暂无已完成项目</div>'):''}
  </div>
  <div class="archiveGroup">
@@ -1386,21 +1390,51 @@ function endProjectDrag(){
  projectDrag?.cell?.classList.remove('marked')
  projectDrag=null
  $('archive')?.classList.remove('ready','over')
+ view.querySelector('.sheet')?.classList.remove('restoreReady','restoreOver')
  document.body.classList.remove('projectMoving')
  $('projectGhost').hidden=true
 }
 $('view').addEventListener('pointerdown',e=>{
+ if(e.button!==0||e.pointerType==='touch')return
  const el=e.target.closest('[data-project-drag]')
- if(!el||e.button!==0||e.pointerType==='touch')return
- projectDrag={id:el.dataset.projectDrag,x:e.clientX,y:e.clientY}
+ if(el){
+  projectDrag={id:el.dataset.projectDrag,x:e.clientX,y:e.clientY,fromArchive:false}
+  return
+ }
+ const arch=e.target.closest('[data-project-restore]')
+ if(arch&&!e.target.closest('.restore')){
+  projectDrag={id:arch.dataset.projectRestore,x:e.clientX,y:e.clientY,fromArchive:true,rect:arch.getBoundingClientRect()}
+ }
 })
 document.addEventListener('pointermove',e=>{
  const g=projectDrag,zone=$('archive')
  if(!g||!zone||!(e.buttons&1))return
- if(!g.moving&&Math.hypot(g.x-e.clientX,g.y-e.clientY)<6)return
+ const dx=e.clientX-g.x,dy=e.clientY-g.y
+ if(!g.moving){
+  if(g.fromArchive){
+   const leftRow=e.clientY<g.rect.top-2||e.clientY>g.rect.bottom+2
+   const verticalDrag=Math.abs(dy)>=8&&Math.abs(dy)>=Math.abs(dx)*0.75
+   if(!leftRow&&!verticalDrag)return
+   window.getSelection?.().removeAllRanges()
+  }else if(Math.hypot(dx,dy)<6)return
+ }
  g.moving=true
  document.body.classList.add('projectMoving')
  const ghost=$('projectGhost')
+ const sheet=view.querySelector('.sheet')
+ if(g.fromArchive){
+  const targetEl=document.elementFromPoint(e.clientX,e.clientY)
+  const inArchive=zone.contains(targetEl)
+  const overTop=!!targetEl&&!inArchive&&(view.contains(targetEl)||targetEl===view)
+  g.over=overTop
+  sheet?.classList.add('restoreReady')
+  sheet?.classList.toggle('restoreOver',overTop)
+  ghost.hidden=false
+  ghost.textContent=(overTop?'松开恢复「':'拖到上方恢复「')+getP(g.id).name+'」'
+  ghost.style.left=Math.min(e.clientX+12,innerWidth-ghost.offsetWidth-6)+'px'
+  ghost.style.top=Math.max(4,e.clientY-42)+'px'
+  return
+ }
  g.cell?.classList.remove('marked')
  g.cell=projectTarget(e,g)
  g.cell?.classList.add('marked')
@@ -1414,12 +1448,16 @@ document.addEventListener('pointermove',e=>{
 document.addEventListener('pointerup',e=>{
  const g=projectDrag
  if(!g)return
- const dropped=g.moving&&$('archive')?.contains(document.elementFromPoint(e.clientX,e.clientY))
+ const el=document.elementFromPoint(e.clientX,e.clientY)
+ const zone=$('archive')
+ const droppedArchive=!g.fromArchive&&g.moving&&zone?.contains(el)
+ const droppedRestore=g.fromArchive&&g.moving&&!!el&&!zone?.contains(el)&&(view.contains(el)||el===view)
  endProjectDrag()
  if(!g.moving)return
  suppress=true;setTimeout(()=>suppress=false,100)
- if(dropped)setCompleted(g.id,true)
- else{
+ if(droppedArchive)setCompleted(g.id,true)
+ else if(droppedRestore)setCompleted(g.id,false)
+ else if(!g.fromArchive){
   const cell=projectTarget(e,g)
   if(cell){sameTask(getP(g.id),cell.dataset.day);save()}
  }
