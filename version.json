@@ -1,7 +1,7 @@
 {
-  "version": "2.1.13",
-  "notes": "排期固定显示15天，将整月按钮替换为回到今天按钮（支持快捷键 T）",
+  "version": "2.1.14",
+  "notes": "精简排期左侧项目栏，隐藏完成数与起止日期小字，改为悬浮或点击查看",
   "updatedAt": "2026-12-29",
   "htmlFile": "项目日历.html",
-  "sha256": "283ee46e7ccef345cc87c07e64864967645dd9d2bf7bded5a3d346a66f3cf778"
+  "sha256": "df1d1636d952f47dfed55f99a8f4137dd4f16886f1cdbde29befa9cab967d6c0"
 }
