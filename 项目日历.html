@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.1.7"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="app-version" content="2.1.8"><meta name="schedule-document" content="9b16b231-c35b-4d88-8687-0e84e2ed407c"><meta name="schedule-snapshot" content=""><title>日程管理</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#26262b;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:flex;height:100dvh;--red:#ee4345;--line:#e6e6ea}button,input,select,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:8px;padding:7px 10px;min-width:0}button{cursor:pointer;white-space:nowrap}button:hover{background:#00000009}aside{background:#f5f5f7;width:235px;flex:none;padding:22px 17px;display:flex;flex-direction:column;overflow:auto;border-right:1px solid var(--line)}header,.row{display:flex;align-items:center;gap:6px}.row{justify-content:space-between}strong{font-size:19px}.logo{background:white;border-radius:9px;box-shadow:0 1px 5px #0002;border-top:7px solid var(--red);width:31px;text-align:center;line-height:24px;margin-right:5px}main{flex:1;min-width:0;display:flex;flex-direction:column}header{padding:17px 24px;border-bottom:1px solid var(--line)}input,select,textarea{background:#eeeef1}.box{background:white;box-shadow:0 1px 4px #0002}.primary,.primary:hover{background:var(--red);color:white}.primary:hover{filter:brightness(.95)}#search{margin-left:auto;width:clamp(80px,17vw,230px);background:#f4f4f6}.toolbar{padding:20px 25px}h1{font-size:29px;margin:0;letter-spacing:-1px}h1 span{font-weight:400;color:#777780}.arrow{font-size:22px;line-height:18px}hr{border:0;border-top:1px solid #dddde2;width:100%}small{color:#84848d;font-size:12px}.project{display:flex;align-items:center;gap:7px;padding:3px 0}.project label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.project input{width:16px;height:16px;flex:none;cursor:pointer}.project button{padding:5px;color:#888}.foot{margin-top:auto;padding-top:25px}.foot button{font-size:13px;color:#64646b}#view{flex:1;overflow:auto}.drop{background:#fff4f1!important}dialog{border:0;border-radius:18px;width:min(420px,94vw);padding:23px;box-shadow:0 16px 70px #0003;color:inherit}dialog::backdrop{background:#20203040}form{display:grid;gap:14px}form label{display:grid;gap:6px;color:#64646b;font-size:13px}form input,select,textarea{width:100%;font-size:15px;padding:10px;color:#222;background:#f5f5f7}textarea{resize:vertical}.menu{display:none}.danger{color:var(--red)}#hint{font-size:12px;color:#888;padding:9px 21px;border-top:1px solid var(--line)}
 @media(max-width:850px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:2;box-shadow:5px 0 30px #0002}.show,.menu{display:flex}header,.toolbar{padding:12px 8px}h1{font-size:21px}.wide{display:none}.menu{padding:6px}#hint{padding:8px}.arrow{padding:7px}}
@@ -689,8 +689,20 @@ function quickItemsForDay(day,q=''){
 let quickDragId=null
 function clearQuickDropUI(){
  document.querySelectorAll('.quickDropBefore,.quickDropAfter,.quickDropCell,.quickDragging').forEach(el=>el.classList.remove('quickDropBefore','quickDropAfter','quickDropCell','quickDragging'))
+ $('archive')?.classList.remove('ready','over')
 }
-function moveQuickTask(dragId,targetDay,targetId=null,position='after'){
+function completeQuickByDrag(id){
+ const item=getQ(id)
+ if(!item)return false
+ if(!item.done){
+  item.done=true
+  item.completedAt=Date.now()
+ }
+ archiveOpen=true;archiveQuickOpen=true
+ save()
+ return true
+}
+function moveQuickTask(dragId,targetDay,targetId=null,position='after',restoreIfDone=false){
  const list=db.q||[]
  const fromIdx=list.findIndex(x=>x.id===dragId)
  if(fromIdx<0)return false
@@ -699,6 +711,7 @@ function moveQuickTask(dragId,targetDay,targetId=null,position='after'){
  const prevDay=item.day
  const nextDay=targetDay||prevDay
  item.day=nextDay
+ if(restoreIfDone&&item.done){item.done=false;delete item.completedAt}
  if(targetId){
   const toIdx=list.findIndex(x=>x.id===targetId)
   if(toIdx>=0){
@@ -712,18 +725,44 @@ function moveQuickTask(dragId,targetDay,targetId=null,position='after'){
  save()
  return true
 }
-function onQuickDragStart(e,id){
- if(e.target.closest('.quickCheck')){e.preventDefault();return}
+let quickDragFromArchive=false
+function onQuickDragStart(e,id,fromArchive=false){
+ if(e.target.closest('.quickCheck,.restore,.archivedQuickDel')){e.preventDefault();return}
  quickDragId=id
+ quickDragFromArchive=fromArchive
  e.stopPropagation()
  e.dataTransfer.effectAllowed='move'
  try{e.dataTransfer.setData('text/x-quick-task',id);e.dataTransfer.setData('text/plain',getQ(id)?.title||'')}catch{}
  const row=e.currentTarget
- requestAnimationFrame(()=>row?.classList.add('quickDragging'))
+ requestAnimationFrame(()=>{
+  row?.classList.add('quickDragging')
+  if(!fromArchive)$('archive')?.classList.add('ready')
+ })
 }
 function onQuickDragEnd(){
  quickDragId=null
+ quickDragFromArchive=false
  clearQuickDropUI()
+}
+function onQuickArchiveDragOver(e){
+ if(!quickDragId||quickDragFromArchive)return
+ e.preventDefault();e.stopPropagation()
+ e.dataTransfer.dropEffect='move'
+ document.querySelectorAll('.quickDropCell,.quickDropBefore,.quickDropAfter').forEach(n=>n.classList.remove('quickDropCell','quickDropBefore','quickDropAfter'))
+ $('archive')?.classList.add('ready','over')
+}
+function onQuickArchiveDragLeave(e){
+ if(!quickDragId)return
+ const zone=$('archive')
+ if(zone&&!zone.contains(e.relatedTarget))zone.classList.remove('over')
+}
+function onQuickArchiveDrop(e){
+ if(!quickDragId||quickDragFromArchive)return
+ e.preventDefault();e.stopPropagation()
+ const dragId=quickDragId
+ quickDragId=null;quickDragFromArchive=false
+ clearQuickDropUI()
+ completeQuickByDrag(dragId)
 }
 function onQuickItemDragOver(e,targetId){
  if(!quickDragId||quickDragId===targetId)return
@@ -740,11 +779,11 @@ function onQuickItemDragOver(e,targetId){
 function onQuickItemDrop(e,targetDay,targetId){
  if(!quickDragId)return
  e.preventDefault();e.stopPropagation()
- const dragId=quickDragId
+ const dragId=quickDragId,fromArchive=quickDragFromArchive
  const pos=e.currentTarget.dataset.dropPos||'after'
- quickDragId=null
+ quickDragId=null;quickDragFromArchive=false
  clearQuickDropUI()
- moveQuickTask(dragId,targetDay,targetId,pos)
+ moveQuickTask(dragId,targetDay,targetId,pos,fromArchive)
 }
 function onQuickCellDragOver(e){
  if(!quickDragId)return
@@ -753,16 +792,17 @@ function onQuickCellDragOver(e){
  const cell=e.currentTarget
  if(!cell.classList.contains('quickDropCell')){
   document.querySelectorAll('.quickDropCell,.quickDropBefore,.quickDropAfter').forEach(n=>n.classList.remove('quickDropCell','quickDropBefore','quickDropAfter'))
+  $('archive')?.classList.remove('over')
   cell.classList.add('quickDropCell')
  }
 }
 function onQuickCellDrop(e,targetDay){
  if(!quickDragId)return
  e.preventDefault();e.stopPropagation()
- const dragId=quickDragId
- quickDragId=null
+ const dragId=quickDragId,fromArchive=quickDragFromArchive
+ quickDragId=null;quickDragFromArchive=false
  clearQuickDropUI()
- moveQuickTask(dragId,targetDay,null,'after')
+ moveQuickTask(dragId,targetDay,null,'after',fromArchive)
 }
 function formatTimestamp(ts){
  if(!Number.isFinite(ts))return ''
@@ -1308,8 +1348,8 @@ function completedList(q){
  const list=db.p.filter(p=>p.completedAt&&(!q||p.name.toLowerCase().includes(q)||db.t.some(t=>t.p===p.id&&(t.title+' '+t.note).toLowerCase().includes(q)))).sort((a,b)=>b.completedAt-a.completedAt)
  const qDone=(db.q||[]).filter(item=>item.done&&(!q||(item.title+' '+(item.note||'')).toLowerCase().includes(q))).sort((a,b)=>(b.completedAt||0)-(a.completedAt||0))
  const total=list.length+qDone.length
- return `<section id="archive" aria-label="已完成归档">
- <button id="archiveTitle" aria-expanded="${archiveOpen}" onclick="archiveOpen=!archiveOpen;render()"><span>${archiveOpen?'▾':'▸'}　已完成　<small>${total}</small></span><small>拖动项目到这里完成</small></button>
+ return `<section id="archive" aria-label="已完成归档" ondragover="onQuickArchiveDragOver(event)" ondragleave="onQuickArchiveDragLeave(event)" ondrop="onQuickArchiveDrop(event)">
+ <button id="archiveTitle" aria-expanded="${archiveOpen}" onclick="archiveOpen=!archiveOpen;render()"><span>${archiveOpen?'▾':'▸'}　已完成　<small>${total}</small></span><small>拖动项目或快速任务到这里完成</small></button>
  ${archiveOpen?`<div class="archiveChildren">
  <div class="archiveGroup">
   <button class="archiveSubTitle" aria-expanded="${archiveProjectsOpen}" onclick="archiveProjectsOpen=!archiveProjectsOpen;render()"><span>${archiveProjectsOpen?'▾':'▸'}　项目归档　<small>${list.length}</small></span></button>
@@ -1320,7 +1360,7 @@ function completedList(q){
  </div>
  <div class="archiveGroup">
   <button class="archiveSubTitle" aria-expanded="${archiveQuickOpen}" onclick="archiveQuickOpen=!archiveQuickOpen;render()"><span>${archiveQuickOpen?'▾':'▸'}　⚡ 快速任务　<small>${qDone.length}</small></span><small>点击条目查看详情</small></button>
-  ${archiveQuickOpen?(qDone.map(item=>`<div class="archivedQuickRow" data-quick-id="${item.id}"><span class="archivedQuickMark">✓</span><div class="archivedQuickInfo" role="button" tabindex="0" onclick="if(!hasTextSelection())openQuickModal('${item.id}',this)"><b>${esc(item.title)}</b>${item.note?'<span class="noteHint">📝</span>':''}</div><button class="restore" onclick="toggleQuickTask('${item.id}')">恢复</button><button class="archivedQuickDel" onclick="removeQuickTask('${item.id}')">删除</button></div>`).join('')||'<div class="archiveEmpty">暂无已完成的快速任务</div>'):''}
+  ${archiveQuickOpen?(qDone.map(item=>`<div class="archivedQuickRow" draggable="true" data-quick-id="${item.id}" ondragstart="onQuickDragStart(event,'${item.id}',true)" ondragend="onQuickDragEnd()"><span class="archivedQuickMark">✓</span><div class="archivedQuickInfo" role="button" tabindex="0" onclick="if(!hasTextSelection())openQuickModal('${item.id}',this)"><b>${esc(item.title)}</b>${item.note?'<span class="noteHint">📝</span>':''}</div><button class="restore" onclick="toggleQuickTask('${item.id}')">恢复</button><button class="archivedQuickDel" onclick="removeQuickTask('${item.id}')">删除</button></div>`).join('')||'<div class="archiveEmpty">暂无已完成的快速任务</div>'):''}
  </div></div>`:''}</section>`
 }
 function projectTarget(e,g){

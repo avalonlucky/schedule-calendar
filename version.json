@@ -1,7 +1,7 @@
 {
-  "version": "2.1.7",
-  "notes": "快速任务支持跨日期拖动及同日上下拖动排序",
+  "version": "2.1.8",
+  "notes": "支持将快速任务直接拖入已完成区域标为完成，也可拖回上方日期恢复",
   "updatedAt": "2026-12-29",
   "htmlFile": "项目日历.html",
-  "sha256": "13a6a38d6dd1be8da1a917fb00bd43069ea52e7e0188b3a4c586211f977fb624"
+  "sha256": "287d34b2ba87066427d983edb09ea0a6da90a960b0fd508eb96388a4915acb6c"
 }
