@@ -1095,6 +1095,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSApp.terminate(nil)
         }
 
+        // 先尝试检查是否已有本应用在跑（若有且带文件参数则转发过去）
+        if !headlessMode, let existingPort = findRunningServicePort(basePort: preferredPort, maxAttempts: 1) {
+            if let fileURL = initialOpenURL {
+                forwardFileToRunningInstance(port: existingPort, filePath: fileURL.path)
+            }
+            if let url = URL(string: "http://127.0.0.1:\(existingPort)/") {
+                NSWorkspace.shared.open(url)
+            }
+            NSApp.terminate(nil)
+            return
+        }
+
+        // 在开启 HTTP 监听前先绑定启动时双击传入的文件，杜绝竞态
+        if let fileURL = initialOpenURL {
+            _ = sm.bindExternalOpenedFile(fileURL)
+        }
+
         var boundPort: UInt16? = srv.start(preferredPort: preferredPort, maxAttempts: 1)
         if boundPort == nil {
             if !headlessMode, let existingPort = findRunningServicePort(basePort: preferredPort) {
@@ -1124,10 +1141,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.server = srv
         self.currentPort = finalPort
         self.launched = true
-
-        if let fileURL = initialOpenURL {
-            _ = sm.bindExternalOpenedFile(fileURL)
-        }
 
         if !headlessMode {
             setupStatusBar(storage: sm)
