@@ -1,7 +1,7 @@
 {
-  "version": "2.2.6",
-  "notes": "去除悬浮卡片左侧颜色条并统一为纯净素白纸面色系",
+  "version": "2.2.7",
+  "notes": "项目详情内子任务进展改为默认折叠，支持点击「▸ N条进展」原位展开/收起",
   "updatedAt": "2026-12-29",
   "htmlFile": "项目日历.html",
-  "sha256": "228630652daea17387bc1c640cb0adb11bec743a104f9b3c27a91f1ab6d1addf"
+  "sha256": "53b11c6583be8e3caa6231a806c983a41bef07cac23eb72a982a3658cb444820"
 }
